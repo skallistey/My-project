@@ -659,9 +659,5 @@ SceneRoots:
   m_Roots:
   - {fileID: 1537929348}
   - {fileID: 158414261}
-  - {fileID: 1477050786}
-  - {fileID: 1238498490}
-  - {fileID: 1235445067}
-  - {fileID: 1787258306}
   - {fileID: 1262181934}
   - {fileID: 514054699}

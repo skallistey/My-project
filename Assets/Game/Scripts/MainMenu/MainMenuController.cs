@@ -105,11 +105,11 @@ public sealed class MainMenuController : MonoBehaviour
         SetRect(settingsSectionTitle.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -70), Vector2.zero);
         settingsGeneralContent = new GameObject("Settings General Content", typeof(RectTransform));
         settingsGeneralContent.transform.SetParent(settingsRight.transform, false);
-        SetRect(settingsGeneralContent.GetComponent<RectTransform>(), new Vector2(0, 0), Vector2.one, new Vector2(0, 80), Vector2.zero);
+        SetRect(settingsGeneralContent.GetComponent<RectTransform>(), new Vector2(0, 0), Vector2.one, Vector2.zero, new Vector2(0, -100));
 
         Transform generalContent = settingsGeneralContent.transform;
         GameObject languageRow = CreatePanel(generalContent, "Language Row", new Color(0.12f, 0.17f, 0.13f, 1f));
-        SetRect(languageRow.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -105), new Vector2(0, -25));
+        SetRect(languageRow.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -180), new Vector2(0, -100));
         Text languageLabel = AddText(languageRow.transform, "SETTINGS_LANGUAGE", 24, TextAnchor.MiddleLeft, 50);
         SetRect(languageLabel.GetComponent<RectTransform>(), new Vector2(0, 0), new Vector2(0.48f, 1), new Vector2(18, 0), Vector2.zero);
         Button languageButton = CreateButton(languageRow.transform, "Language Dropdown", ToggleLanguageDropdown, 52);
@@ -118,7 +118,7 @@ public sealed class MainMenuController : MonoBehaviour
         Stretch(languageValueText.GetComponent<RectTransform>());
 
         languageDropdownPanel = CreatePanel(generalContent, "Language Dropdown Options", new Color(0.10f, 0.15f, 0.11f, 1f));
-        SetRect(languageDropdownPanel.GetComponent<RectTransform>(), new Vector2(0.52f, 1), new Vector2(1, 1), new Vector2(0, -265), new Vector2(-18, -105));
+        SetRect(languageDropdownPanel.GetComponent<RectTransform>(), new Vector2(0.52f, 1), new Vector2(1, 1), new Vector2(0, -340), new Vector2(-18, -190));
         Transform languageOptions = CreateVerticalContent(languageDropdownPanel.transform);
         AddButton(languageOptions, "LANGUAGE_RU", () => SelectLanguage("ru"), 44);
         AddButton(languageOptions, "LANGUAGE_UK", () => SelectLanguage("uk"), 44);
@@ -161,9 +161,9 @@ public sealed class MainMenuController : MonoBehaviour
     {
         GameObject section = new GameObject(titleKey + " Content", typeof(RectTransform));
         section.transform.SetParent(parent, false);
-        SetRect(section.GetComponent<RectTransform>(), new Vector2(0, 0), Vector2.one, new Vector2(0, 80), Vector2.zero);
+        SetRect(section.GetComponent<RectTransform>(), new Vector2(0, 0), Vector2.one, Vector2.zero, new Vector2(0, -100));
         Text description = AddText(section.transform, descriptionKey, 22, TextAnchor.UpperLeft, 120);
-        SetRect(description.GetComponent<RectTransform>(), Vector2.zero, Vector2.one, new Vector2(0, -20), new Vector2(0, -20));
+        SetRect(description.GetComponent<RectTransform>(), Vector2.zero, Vector2.one, new Vector2(0, -12), new Vector2(0, -12));
         section.SetActive(false);
         return section;
     }

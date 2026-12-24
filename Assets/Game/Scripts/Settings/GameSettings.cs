@@ -64,6 +64,7 @@ public static class GameSettings
         AudioCategorySettings.EffectsVolume = EffectsVolume;
         AudioCategorySettings.MusicEnabled = MusicEnabled;
         AudioCategorySettings.EffectsEnabled = EffectsEnabled;
+        AudioCategorySettings.ApplyAll();
         ScreenBrightnessOverlay.SetBrightness(PlayerPrefs.GetFloat("settings.brightness", 1f));
     }
 }

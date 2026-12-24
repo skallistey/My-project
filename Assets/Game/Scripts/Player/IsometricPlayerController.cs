@@ -22,7 +22,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     [Header("Pathfinding")]
     [SerializeField, Min(0.2f)] private float gridCellSize = 0.5f;
-    [SerializeField, Min(0.05f)] private float obstacleCheckRadius = 0.32f;
+    [SerializeField, Min(0.05f)] private float obstacleCheckRadius = 0.55f;
     [SerializeField] private LayerMask obstacleLayers = ~0;
 
     [Header("Route Visual")]
@@ -135,18 +135,6 @@ public sealed class IsometricPlayerController : MonoBehaviour
             Vector3 point = foundPath[i].position;
             point.y = transform.position.y;
             waypoints.Add(point);
-        }
-
-        Vector3 exactDestination = destination;
-        exactDestination.y = transform.position.y;
-        if (waypoints.Count == 0 ||
-            Vector3.Distance(waypoints[waypoints.Count - 1], exactDestination) > gridCellSize * 0.25f)
-        {
-            Vector3 from = waypoints[waypoints.Count - 1];
-            Vector3 rayStart = new Vector3(from.x, groundY + 0.55f, from.z);
-            Vector3 rayEnd = new Vector3(exactDestination.x, groundY + 0.55f, exactDestination.z);
-            if (!Physics.Linecast(rayStart, rayEnd, obstacleLayers, QueryTriggerInteraction.Ignore))
-                waypoints.Add(exactDestination);
         }
 
         return waypoints.Count > 0;
@@ -404,9 +392,10 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private Vector2Int WorldToGrid(Vector3 worldPosition)
     {
+        Vector3 gridMinimum = gridOrigin - new Vector3(gridCellSize * 0.5f, 0f, gridCellSize * 0.5f);
         return new Vector2Int(
-            Mathf.RoundToInt((worldPosition.x - gridOrigin.x) / gridCellSize),
-            Mathf.RoundToInt((worldPosition.z - gridOrigin.z) / gridCellSize));
+            Mathf.FloorToInt((worldPosition.x - gridMinimum.x) / gridCellSize),
+            Mathf.FloorToInt((worldPosition.z - gridMinimum.z) / gridCellSize));
     }
 
     private bool IsInsideGrid(Vector2Int point)

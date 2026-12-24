@@ -14,6 +14,7 @@ public sealed class MainMenuController : MonoBehaviour
 {
     private Font font;
     private Transform content;
+    private Transform canvasRoot;
     private GameObject mainPanel;
     private GameObject settingsPanel;
     private GameObject savesPanel;
@@ -53,6 +54,7 @@ public sealed class MainMenuController : MonoBehaviour
 
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         GameObject canvasObject = new GameObject("Main Menu Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasRoot = canvasObject.transform;
         Canvas canvas = canvasObject.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
@@ -152,7 +154,7 @@ public sealed class MainMenuController : MonoBehaviour
         button.onClick.AddListener(() => action?.Invoke());
         go.GetComponent<LayoutElement>().preferredHeight = height;
 
-        Text label = AddText(go.transform, key + " Label", 24, TextAnchor.MiddleCenter, height);
+        Text label = AddText(go.transform, key, 24, TextAnchor.MiddleCenter, height);
         RectTransform labelRect = label.GetComponent<RectTransform>();
         Stretch(labelRect);
         return button;
@@ -289,7 +291,7 @@ public sealed class MainMenuController : MonoBehaviour
     private void RefreshLocalization()
     {
         if (titleText != null) titleText.text = LocalizationManager.Get("GAME_TITLE");
-        RefreshTexts(transform);
+        RefreshTexts(canvasRoot != null ? canvasRoot : transform);
         if (savesPanel != null && savesPanel.activeSelf)
             RebuildSaveList();
     }

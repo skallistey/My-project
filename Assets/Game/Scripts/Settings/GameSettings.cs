@@ -67,6 +67,9 @@ public static class GameSettings
             displayMode == 1 ? FullScreenMode.Windowed : FullScreenMode.ExclusiveFullScreen;
         Screen.SetResolution(width, height, displayMode != 1);
         QualitySettings.vSyncCount = PlayerPrefs.GetInt("settings.vsync", QualitySettings.vSyncCount > 0 ? 1 : 0);
+        int quality = PlayerPrefs.GetInt("settings.quality", QualitySettings.GetQualityLevel());
+        if (QualitySettings.names.Length > 0)
+            QualitySettings.SetQualityLevel(Mathf.Clamp(quality, 0, QualitySettings.names.Length - 1));
         AudioCategorySettings.MusicVolume = MusicVolume;
         AudioCategorySettings.EffectsVolume = EffectsVolume;
         AudioCategorySettings.MusicEnabled = MusicEnabled;

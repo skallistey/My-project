@@ -51,9 +51,18 @@ Saves/
 Подсистемы могут сериализовать свои данные отдельно и добавлять их в `WorldSaveData.sections`:
 
 ```csharp
-WorldSaveData data = ...;
-data.SetSection("farm", JsonUtility.ToJson(farmData));
-string json = data.GetSection("farm");
+public sealed class FarmSaveAdapter : MonoBehaviour, IGameSaveSection
+{
+    public string SaveKey => "farm";
+
+    private void OnEnable() => SaveManager.RegisterSection(this);
+    private void OnDisable() => SaveManager.UnregisterSection(this);
+
+    public string CaptureJson() => JsonUtility.ToJson(BuildFarmSaveData());
+    public void RestoreJson(string json) => ApplyFarmSaveData(JsonUtility.FromJson<FarmSaveData>(json));
+
+    // BuildFarmSaveData / ApplyFarmSaveData реализуются вместе с системой фермерства.
+}
 ```
 
 Рекомендуемые ключи: `player`, `inventory`, `farm`, `quests`, `world`, `buildings`. Каждая подсистема отвечает за собственный формат данных. Перед релизом необходимо подключить игровые системы к общему процессу сохранения и загрузки.

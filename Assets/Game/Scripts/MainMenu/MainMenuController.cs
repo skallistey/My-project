@@ -316,7 +316,7 @@ public sealed class MainMenuController : MonoBehaviour
         Stretch(itemText.GetComponent<RectTransform>());
         Toggle itemToggle = item.GetComponent<Toggle>();
         itemToggle.targetGraphic = item.GetComponent<Image>();
-        itemToggle.graphic = itemText;
+        itemToggle.graphic = null;
         ScrollRect scroll = template.GetComponent<ScrollRect>();
         scroll.viewport = viewport.GetComponent<RectTransform>();
         scroll.content = contentRect;

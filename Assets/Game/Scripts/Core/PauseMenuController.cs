@@ -274,7 +274,7 @@ public sealed class PauseMenuController : MonoBehaviour
                 ? LocalizationManager.Get("PAUSE_SAVE_FAILED")
                 : LocalizationManager.Get("PAUSE_SAVE_SUCCESS");
             if (!string.IsNullOrEmpty(saveId))
-                saveNameInput.text = name;
+                ShowPausePanel();
         }
         catch (System.Exception exception)
         {

@@ -80,6 +80,7 @@ public static class MainMenuResolutionSetup
             {
                 GameObject layout = UnityEngine.Object.Instantiate(sourceCanvas.gameObject);
                 layout.name = "Layout_" + resolution.x + "x" + resolution.y;
+                layout.transform.SetParent(null, true);
                 SceneManager.MoveGameObjectToScene(layout, newScene);
                 layout.transform.SetParent(canvasContainer.transform, false);
                 layout.SetActive(resolution.x == 1920 && resolution.y == 1080);

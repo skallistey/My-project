@@ -1,23 +1,97 @@
 {
   "language": "uk",
   "entries": [
-    {"key":"GAME_TITLE","value":"Маленька ферма"},
-    {"key":"MENU_NEW_GAME","value":"Почати нову гру"},
-    {"key":"MENU_LOAD","value":"Завантажити збереження"},
-    {"key":"MENU_SETTINGS","value":"Налаштування"},
-    {"key":"MENU_EXIT","value":"Вихід"},
-    {"key":"MENU_BACK","value":"Назад"},
-    {"key":"SETTINGS_LANGUAGE","value":"Мова"},
-    {"key":"LANGUAGE_RU","value":"Русский"},
-    {"key":"LANGUAGE_UK","value":"Українська"},
-    {"key":"LANGUAGE_EN","value":"English"},
-    {"key":"CONFIRM_DELETE_SAVE","value":"Видалити вибране збереження? Цю дію не можна скасувати."},
-    {"key":"CONFIRM_NEW_GAME","value":"Створити нову гру? Наявні збереження залишаться без змін."},
-    {"key":"COMMON_CONFIRM","value":"Створити"},
-    {"key":"SAVE_LOAD","value":"Завантажити"},
-    {"key":"SAVE_SLOT_NAME","value":"Збереження {0}"},
-    {"key":"SAVE_DAY","value":"День {0}"},
-    {"key":"SAVE_PLAY_TIME","value":"Час гри: {0}"},
-    {"key":"SAVE_DELETE","value":"Видалити"}
+    {
+      "key": "GAME_TITLE",
+      "value": "Маленька ферма"
+    },
+    {
+      "key": "MENU_NEW_GAME",
+      "value": "Почати нову гру"
+    },
+    {
+      "key": "MENU_LOAD",
+      "value": "Завантажити збереження"
+    },
+    {
+      "key": "MENU_SETTINGS",
+      "value": "Налаштування"
+    },
+    {
+      "key": "MENU_EXIT",
+      "value": "Вихід"
+    },
+    {
+      "key": "MENU_BACK",
+      "value": "Назад"
+    },
+    {
+      "key": "SETTINGS_LANGUAGE",
+      "value": "Мова"
+    },
+    {
+      "key": "LANGUAGE_RU",
+      "value": "Русский"
+    },
+    {
+      "key": "LANGUAGE_UK",
+      "value": "Українська"
+    },
+    {
+      "key": "LANGUAGE_EN",
+      "value": "English"
+    },
+    {
+      "key": "CONFIRM_DELETE_SAVE",
+      "value": "Видалити вибране збереження? Цю дію не можна скасувати."
+    },
+    {
+      "key": "CONFIRM_NEW_GAME",
+      "value": "Створити нову гру? Наявні збереження залишаться без змін."
+    },
+    {
+      "key": "COMMON_CONFIRM",
+      "value": "Створити"
+    },
+    {
+      "key": "SAVE_LOAD",
+      "value": "Завантажити"
+    },
+    {
+      "key": "SAVE_SLOT_NAME",
+      "value": "Збереження {0}"
+    },
+    {
+      "key": "SAVE_DAY",
+      "value": "День {0}"
+    },
+    {
+      "key": "SAVE_PLAY_TIME",
+      "value": "Час гри: {0}"
+    },
+    {
+      "key": "SAVE_DELETE",
+      "value": "Видалити"
+    },
+    {
+      "key": "SETTINGS_GENERAL",
+      "value": "Загальні налаштування"
+    },
+    {
+      "key": "SETTINGS_VIDEO",
+      "value": "Відео"
+    },
+    {
+      "key": "SETTINGS_AUDIO",
+      "value": "Аудіо"
+    },
+    {
+      "key": "SETTINGS_VIDEO_DESCRIPTION",
+      "value": "Налаштування зображення та якості графіки буде додано тут."
+    },
+    {
+      "key": "SETTINGS_AUDIO_DESCRIPTION",
+      "value": "Налаштування гучності музики та звуків буде додано тут."
+    }
   ]
 }

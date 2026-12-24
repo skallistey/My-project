@@ -102,6 +102,7 @@ public sealed class MainMenuController : MonoBehaviour
         AddButton(sidebarContent, "MENU_BACK", ShowMain, 58);
 
         settingsSectionTitle = AddText(settingsRight.transform, "SETTINGS_GENERAL", 34, TextAnchor.MiddleLeft, 70);
+        SetRect(settingsSectionTitle.GetComponent<RectTransform>(), new Vector2(0, 1), Vector2(1, 1), new Vector2(0, -70), Vector2.zero);
         settingsGeneralContent = new GameObject("Settings General Content", typeof(RectTransform));
         settingsGeneralContent.transform.SetParent(settingsRight.transform, false);
         SetRect(settingsGeneralContent.GetComponent<RectTransform>(), new Vector2(0, 0), Vector2.one, new Vector2(0, 80), Vector2.zero);
@@ -113,7 +114,7 @@ public sealed class MainMenuController : MonoBehaviour
         SetRect(languageLabel.GetComponent<RectTransform>(), new Vector2(0, 0), new Vector2(0.48f, 1), new Vector2(18, 0), Vector2.zero);
         Button languageButton = CreateButton(languageRow.transform, "Language Dropdown", ToggleLanguageDropdown, 52);
         SetRect(languageButton.GetComponent<RectTransform>(), new Vector2(0.52f, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -26), new Vector2(-18, 26));
-        languageValueText = AddText(languageButton.transform, "LANGUAGE_CURRENT", 22, TextAnchor.MiddleCenter, 52);
+        languageValueText = AddText(languageButton.transform, "LANGUAGE_RU", 22, TextAnchor.MiddleCenter, 52);
         Stretch(languageValueText.GetComponent<RectTransform>());
 
         languageDropdownPanel = CreatePanel(generalContent, "Language Dropdown Options", new Color(0.10f, 0.15f, 0.11f, 1f));

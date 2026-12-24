@@ -190,6 +190,9 @@ public sealed class MainMenuController : MonoBehaviour
         {
             Resolution item = resolutions[Mathf.Clamp(index, 0, resolutions.Count - 1)];
             Screen.SetResolution(item.width, item.height, Screen.fullScreen);
+            PlayerPrefs.SetInt("settings.resolutionWidth", item.width);
+            PlayerPrefs.SetInt("settings.resolutionHeight", item.height);
+            PlayerPrefs.Save();
         });
 
         CreateOptionLabel(parent, "VIDEO_DISPLAY_MODE", 1);

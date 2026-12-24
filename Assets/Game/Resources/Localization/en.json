@@ -11,6 +11,7 @@
     {"key":"LANGUAGE_RU","value":"Русский"},
     {"key":"LANGUAGE_UK","value":"Українська"},
     {"key":"LANGUAGE_EN","value":"English"},
+    {"key":"CONFIRM_DELETE_SAVE","value":"Delete this save? This action cannot be undone."},
     {"key":"CONFIRM_NEW_GAME","value":"Start a new game? Existing saves will remain untouched."},
     {"key":"COMMON_CONFIRM","value":"Create"},
     {"key":"SAVE_LOAD","value":"Load"},

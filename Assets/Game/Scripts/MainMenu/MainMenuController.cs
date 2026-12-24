@@ -55,7 +55,7 @@ public sealed class MainMenuController : MonoBehaviour
         SetCentered(mainPanel.GetComponent<RectTransform>(), new Vector2(520, 650));
         content = CreateVerticalContent(mainPanel.transform);
 
-        titleText = AddText(content, "GAME TITLE", 42, TextAnchor.MiddleCenter, 100);
+        titleText = AddText(content, "GAME_TITLE", 42, TextAnchor.MiddleCenter, 100);
         AddButton(content, "MENU_NEW_GAME", StartNewGame, 64);
         AddButton(content, "MENU_LOAD", ShowSaves, 64);
         AddButton(content, "MENU_SETTINGS", ShowSettings, 64);
@@ -241,7 +241,7 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void RefreshLocalization()
     {
-        if (titleText != null) titleText.text = "FARM GAME";
+        if (titleText != null) titleText.text = LocalizationManager.Get("GAME_TITLE");
         RefreshTexts(transform);
         if (savesPanel != null && savesPanel.activeSelf)
             RebuildSaveList();

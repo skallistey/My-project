@@ -1249,6 +1249,11 @@ public sealed class MainMenuController : MonoBehaviour
         pendingAction = action;
         returnToSaveList = backToSaves;
         confirmText.text = LocalizationManager.Get(localizationKey);
+        Transform confirmAction = confirmPanel.transform.Find("Content/COMMON_CONFIRM");
+        Text confirmActionLabel = confirmAction != null ? confirmAction.GetComponentInChildren<Text>(true) : null;
+        if (confirmActionLabel != null)
+            confirmActionLabel.text = LocalizationManager.Get(
+                localizationKey == "CONFIRM_DELETE_SAVE" ? "SAVE_DELETE" : "COMMON_CONFIRM");
         SetVisible(mainPanel, false);
         SetVisible(settingsPanel, false);
         SetVisible(savesPanel, false);

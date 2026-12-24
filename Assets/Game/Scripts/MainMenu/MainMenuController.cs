@@ -37,27 +37,14 @@ public sealed class MainMenuController : MonoBehaviour
     private Toggle videoVsyncToggle;
     private Dropdown videoQualityDropdown;
     private readonly List<Resolution> availableResolutions = new List<Resolution>();
-    private bool videoPreviewPending;
-    private float videoPreviewTimeRemaining;
-    private VideoSettingsSnapshot previousVideoSettings;
+    private bool videoPreviewApplied;
     private Text videoPreviewStatus;
-    private Button videoConfirmButton;
-    private Button videoCancelButton;
+    private GameObject unsavedVideoDialog;
     private int draftResolutionIndex;
     private int draftDisplayMode;
     private float draftBrightness;
     private bool draftVsync;
     private int draftQuality;
-
-    private struct VideoSettingsSnapshot
-    {
-        public int width;
-        public int height;
-        public int displayMode;
-        public float brightness;
-        public bool vsync;
-        public int quality;
-    }
 
     private void Start()
     {
@@ -126,7 +113,7 @@ public sealed class MainMenuController : MonoBehaviour
         AddButton(sidebarContent, "SETTINGS_GENERAL", () => ShowSettingsSection("general"), 58);
         AddButton(sidebarContent, "SETTINGS_VIDEO", () => ShowSettingsSection("video"), 58);
         AddButton(sidebarContent, "SETTINGS_AUDIO", () => ShowSettingsSection("audio"), 58);
-        AddButton(sidebarContent, "MENU_BACK", ShowMain, 58);
+        AddButton(sidebarContent, "MENU_BACK", ShowSettingsBackConfirmation, 58);
 
         settingsSectionTitle = AddText(settingsRight.transform, "SETTINGS_GENERAL", 34, TextAnchor.MiddleLeft, 70);
         SetRect(settingsSectionTitle.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -70), Vector2.zero);
@@ -170,6 +157,14 @@ public sealed class MainMenuController : MonoBehaviour
         confirmText = AddText(confirmContent, "CONFIRM_NEW_GAME", 26, TextAnchor.MiddleCenter, 90);
         AddButton(confirmContent, "COMMON_CONFIRM", ExecutePendingAction, 58);
         AddButton(confirmContent, "MENU_BACK", CancelConfirmation, 58);
+
+        unsavedVideoDialog = CreatePanel(canvas.transform, "Unsaved Video Settings Dialog", new Color(0.07f, 0.10f, 0.08f, 0.99f));
+        SetCentered(unsavedVideoDialog.GetComponent<RectTransform>(), new Vector2(620, 280));
+        Transform unsavedContent = CreateVerticalContent(unsavedVideoDialog.transform);
+        AddText(unsavedContent, "VIDEO_UNSAVED_MESSAGE", 24, TextAnchor.MiddleCenter, 100);
+        AddButton(unsavedContent, "VIDEO_DISCARD", DiscardVideoChangesAndLeave, 54);
+        AddButton(unsavedContent, "VIDEO_KEEP_EDITING", KeepEditingVideoSettings, 54);
+        unsavedVideoDialog.SetActive(false);
     }
 
 
@@ -246,37 +241,29 @@ public sealed class MainMenuController : MonoBehaviour
         videoPreviewStatus = AddText(parent, string.Empty, 16, TextAnchor.MiddleCenter, 28);
         SetRect(videoPreviewStatus.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -478), new Vector2(0, -450));
         Button applyButton = CreateButton(parent, "Video Apply", ApplyVideoPreview, 44);
-        SetRect(applyButton.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(0.34f, 1), new Vector2(0, -530), new Vector2(-5, -486));
+        SetRect(applyButton.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(0.5f, 1), new Vector2(0, -530), new Vector2(-6, -486));
         Text applyLabel = AddText(applyButton.transform, "VIDEO_APPLY", 17, TextAnchor.MiddleCenter, 44);
         Stretch(applyLabel.GetComponent<RectTransform>());
 
         Button confirmButton = CreateButton(parent, "Video Confirm", ConfirmVideoPreview, 44);
-        SetRect(confirmButton.GetComponent<RectTransform>(), new Vector2(0.34f, 1), new Vector2(0.67f, 1), new Vector2(5, -530), new Vector2(-5, -486));
+        SetRect(confirmButton.GetComponent<RectTransform>(), new Vector2(0.5f, 1), new Vector2(1, 1), new Vector2(6, -530), new Vector2(0, -486));
         Text confirmLabel = AddText(confirmButton.transform, "VIDEO_CONFIRM", 17, TextAnchor.MiddleCenter, 44);
         Stretch(confirmLabel.GetComponent<RectTransform>());
-        videoConfirmButton = confirmButton;
-
-        Button cancelButton = CreateButton(parent, "Video Cancel", CancelVideoPreview, 44);
-        SetRect(cancelButton.GetComponent<RectTransform>(), new Vector2(0.67f, 1), new Vector2(1, 1), new Vector2(5, -530), new Vector2(0, -486));
-        Text cancelLabel = AddText(cancelButton.transform, "VIDEO_CANCEL", 17, TextAnchor.MiddleCenter, 44);
-        Stretch(cancelLabel.GetComponent<RectTransform>());
-        videoCancelButton = cancelButton;
-        SetVideoPreviewControls(false);
+        videoPreviewApplied = false;
     }
 
     private void ApplyVideoPreview()
     {
-        if (videoPreviewPending) return;
-        previousVideoSettings = CaptureCurrentVideoSettings();
-        ApplyVideoSettings(draftResolutionIndex, draftDisplayMode, draftBrightness, draftVsync, draftQuality);
-        videoPreviewPending = true;
-        videoPreviewTimeRemaining = 15f;
-        SetVideoPreviewControls(true);
+        ApplyDraftVideoSettings();
+        videoPreviewApplied = true;
+        if (videoPreviewStatus != null)
+            videoPreviewStatus.text = LocalizationManager.Get("VIDEO_PREVIEW_APPLIED");
     }
 
     private void ConfirmVideoPreview()
     {
-        if (!videoPreviewPending) return;
+        // Confirm also applies the latest draft, so the player can save without pressing Apply first.
+        ApplyDraftVideoSettings();
         Resolution resolution = availableResolutions[Mathf.Clamp(draftResolutionIndex, 0, availableResolutions.Count - 1)];
         PlayerPrefs.SetInt("settings.resolutionWidth", resolution.width);
         PlayerPrefs.SetInt("settings.resolutionHeight", resolution.height);
@@ -285,39 +272,77 @@ public sealed class MainMenuController : MonoBehaviour
         PlayerPrefs.SetInt("settings.vsync", draftVsync ? 1 : 0);
         PlayerPrefs.SetInt("settings.quality", draftQuality);
         PlayerPrefs.Save();
-        videoPreviewPending = false;
-        SetVideoPreviewControls(false);
-        if (videoPreviewStatus != null) videoPreviewStatus.text = LocalizationManager.Get("VIDEO_SETTINGS_SAVED");
+        videoPreviewApplied = false;
+        if (videoPreviewStatus != null)
+            videoPreviewStatus.text = LocalizationManager.Get("VIDEO_SETTINGS_SAVED");
     }
 
-    private void CancelVideoPreview()
+    private void ApplyDraftVideoSettings()
     {
-        if (!videoPreviewPending) return;
-        ApplyVideoSettings(
-            FindResolutionIndex(previousVideoSettings.width, previousVideoSettings.height),
-            previousVideoSettings.displayMode,
-            previousVideoSettings.brightness,
-            previousVideoSettings.vsync,
-            previousVideoSettings.quality);
-        videoPreviewPending = false;
-        SetVideoPreviewControls(false);
-        LoadDraftVideoSettingsFromCurrent();
-        if (videoPreviewStatus != null) videoPreviewStatus.text = LocalizationManager.Get("VIDEO_SETTINGS_REVERTED");
+        ApplyVideoSettings(draftResolutionIndex, draftDisplayMode, draftBrightness, draftVsync, draftQuality);
     }
 
-    private VideoSettingsSnapshot CaptureCurrentVideoSettings()
+    private bool HasUnsavedVideoChanges()
     {
-        int mode = Screen.fullScreenMode == FullScreenMode.Windowed ? 1 :
-            Screen.fullScreenMode == FullScreenMode.FullScreenWindow ? 2 : 0;
-        return new VideoSettingsSnapshot
+        Resolution resolution = availableResolutions[Mathf.Clamp(draftResolutionIndex, 0, availableResolutions.Count - 1)];
+        return resolution.width != PlayerPrefs.GetInt("settings.resolutionWidth", Screen.currentResolution.width)
+            || resolution.height != PlayerPrefs.GetInt("settings.resolutionHeight", Screen.currentResolution.height)
+            || draftDisplayMode != PlayerPrefs.GetInt("settings.displayMode", Screen.fullScreen ? 0 : 1)
+            || !Mathf.Approximately(draftBrightness, PlayerPrefs.GetFloat("settings.brightness", 1f))
+            || draftVsync != (PlayerPrefs.GetInt("settings.vsync", QualitySettings.vSyncCount > 0 ? 1 : 0) == 1)
+            || draftQuality != PlayerPrefs.GetInt("settings.quality", QualitySettings.GetQualityLevel());
+    }
+
+    private void ShowSettingsBackConfirmation()
+    {
+        if (!HasUnsavedVideoChanges())
         {
-            width = Screen.width,
-            height = Screen.height,
-            displayMode = mode,
-            brightness = PlayerPrefs.GetFloat("settings.brightness", 1f),
-            vsync = QualitySettings.vSyncCount > 0,
-            quality = QualitySettings.GetQualityLevel()
-        };
+            ShowMain();
+            return;
+        }
+        SetVisible(settingsPanel, false);
+        SetVisible(mainPanel, false);
+        SetVisible(savesPanel, false);
+        SetVisible(confirmPanel, false);
+        SetVisible(unsavedVideoDialog, true);
+    }
+
+    private void DiscardVideoChangesAndLeave()
+    {
+        int savedWidth = PlayerPrefs.GetInt("settings.resolutionWidth", Screen.currentResolution.width);
+        int savedHeight = PlayerPrefs.GetInt("settings.resolutionHeight", Screen.currentResolution.height);
+        int savedResolution = FindResolutionIndex(savedWidth, savedHeight);
+        int savedMode = PlayerPrefs.GetInt("settings.displayMode", Screen.fullScreen ? 0 : 1);
+        float savedBrightness = PlayerPrefs.GetFloat("settings.brightness", 1f);
+        bool savedVsync = PlayerPrefs.GetInt("settings.vsync", QualitySettings.vSyncCount > 0 ? 1 : 0) == 1;
+        int savedQuality = PlayerPrefs.GetInt("settings.quality", QualitySettings.GetQualityLevel());
+
+        ApplyVideoSettings(savedResolution, savedMode, savedBrightness, savedVsync, savedQuality);
+        videoPreviewApplied = false;
+        LoadDraftVideoSettingsFromSavedValues(savedResolution, savedMode, savedBrightness, savedVsync, savedQuality);
+        SetVisible(unsavedVideoDialog, false);
+        ShowMain();
+    }
+
+    private void KeepEditingVideoSettings()
+    {
+        SetVisible(unsavedVideoDialog, false);
+        SetVisible(settingsPanel, true);
+        ShowSettingsSection("video");
+    }
+
+    private void LoadDraftVideoSettingsFromSavedValues(int resolution, int mode, float brightness, bool vsync, int quality)
+    {
+        draftResolutionIndex = resolution;
+        draftDisplayMode = Mathf.Clamp(mode, 0, 2);
+        draftBrightness = brightness;
+        draftVsync = vsync;
+        draftQuality = Mathf.Clamp(quality, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
+        videoResolutionDropdown.SetValueWithoutNotify(draftResolutionIndex);
+        videoDisplayModeDropdown.SetValueWithoutNotify(draftDisplayMode);
+        videoBrightnessSlider.SetValueWithoutNotify(draftBrightness);
+        videoVsyncToggle.SetIsOnWithoutNotify(draftVsync);
+        videoQualityDropdown.SetValueWithoutNotify(draftQuality);
     }
 
     private void ApplyVideoSettings(int resolutionIndex, int displayMode, float brightness, bool vsync, int quality)
@@ -342,25 +367,14 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void LoadDraftVideoSettingsFromCurrent()
     {
-        draftResolutionIndex = FindResolutionIndex(Screen.width, Screen.height);
-        draftDisplayMode = Screen.fullScreenMode == FullScreenMode.Windowed ? 1 :
-            Screen.fullScreenMode == FullScreenMode.FullScreenWindow ? 2 : 0;
-        draftBrightness = PlayerPrefs.GetFloat("settings.brightness", 1f);
-        draftVsync = QualitySettings.vSyncCount > 0;
-        draftQuality = QualitySettings.GetQualityLevel();
-        videoResolutionDropdown.SetValueWithoutNotify(draftResolutionIndex);
-        videoDisplayModeDropdown.SetValueWithoutNotify(draftDisplayMode);
-        videoBrightnessSlider.SetValueWithoutNotify(draftBrightness);
-        videoVsyncToggle.SetIsOnWithoutNotify(draftVsync);
-        videoQualityDropdown.SetValueWithoutNotify(draftQuality);
-    }
-
-    private void SetVideoPreviewControls(bool pending)
-    {
-        if (videoConfirmButton != null) videoConfirmButton.interactable = pending;
-        if (videoCancelButton != null) videoCancelButton.interactable = pending;
-        if (videoPreviewStatus != null)
-            videoPreviewStatus.text = pending ? LocalizationManager.Get("VIDEO_CONFIRM_COUNTDOWN").Replace("{0}", "15") : string.Empty;
+        int width = PlayerPrefs.GetInt("settings.resolutionWidth", Screen.width);
+        int height = PlayerPrefs.GetInt("settings.resolutionHeight", Screen.height);
+        int resolution = FindResolutionIndex(width, height);
+        int mode = PlayerPrefs.GetInt("settings.displayMode", Screen.fullScreen ? 0 : 1);
+        float brightness = PlayerPrefs.GetFloat("settings.brightness", 1f);
+        bool vsync = PlayerPrefs.GetInt("settings.vsync", QualitySettings.vSyncCount > 0 ? 1 : 0) == 1;
+        int quality = PlayerPrefs.GetInt("settings.quality", QualitySettings.GetQualityLevel());
+        LoadDraftVideoSettingsFromSavedValues(resolution, mode, brightness, vsync, quality);
     }
 
     private void BuildAudioSettings(Transform parent)
@@ -631,6 +645,7 @@ public sealed class MainMenuController : MonoBehaviour
         SetVisible(settingsPanel, false);
         SetVisible(savesPanel, false);
         SetVisible(confirmPanel, false);
+        SetVisible(unsavedVideoDialog, false);
         if (statusText != null) statusText.text = string.Empty;
         RefreshLocalization();
     }

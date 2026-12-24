@@ -81,7 +81,12 @@ public sealed class MainMenuController : MonoBehaviour
         canvasRoot = canvas.transform;
         Transform scrollView = canvasRoot.Find("Saves Panel/Content/Save List Scroll View");
         if (scrollView == null) return;
-        if (scrollView.Find("Save Entry Template") != null) return;
+        Transform existingTemplate = scrollView.Find("Save Entry Template");
+        if (existingTemplate != null)
+        {
+            ConfigureSaveEntryTemplate(existingTemplate.gameObject);
+            return;
+        }
 
         GameObject template = new GameObject("Save Entry Template",
             typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
@@ -129,7 +134,139 @@ public sealed class MainMenuController : MonoBehaviour
         deleteElement.preferredWidth = 104;
         deleteElement.flexibleWidth = 0;
 
+        ConfigureSaveEntryTemplate(template);
         template.SetActive(false);
+    }
+
+    private void ConfigureSaveEntryTemplate(GameObject template)
+    {
+        // One horizontal save card: details on the left, actions on the right.
+        Image background = template.GetComponent<Image>();
+        if (background != null)
+        {
+            background.color = new Color(0.10f, 0.14f, 0.11f, 1f);
+            background.raycastTarget = true;
+        }
+
+        LayoutElement rowElement = template.GetComponent<LayoutElement>();
+        if (rowElement != null)
+        {
+            rowElement.minHeight = 64;
+            rowElement.preferredHeight = 64;
+            rowElement.flexibleHeight = 0;
+        }
+
+        HorizontalLayoutGroup rowLayout = template.GetComponent<HorizontalLayoutGroup>();
+        if (rowLayout != null)
+        {
+            rowLayout.padding = new RectOffset(12, 12, 6, 6);
+            rowLayout.spacing = 10;
+            rowLayout.childAlignment = TextAnchor.MiddleLeft;
+            rowLayout.childControlWidth = true;
+            rowLayout.childControlHeight = true;
+            rowLayout.childForceExpandWidth = false;
+            rowLayout.childForceExpandHeight = true;
+        }
+
+        Transform details = template.transform.Find("Save Details");
+        if (details != null)
+        {
+            LayoutElement detailsElement = details.GetComponent<LayoutElement>();
+            if (detailsElement != null)
+            {
+                detailsElement.minWidth = 100;
+                detailsElement.preferredWidth = 0;
+                detailsElement.flexibleWidth = 1;
+                detailsElement.flexibleHeight = 0;
+            }
+
+            VerticalLayoutGroup detailsLayout = details.GetComponent<VerticalLayoutGroup>();
+            if (detailsLayout != null)
+            {
+                detailsLayout.padding = new RectOffset(0, 0, 0, 0);
+                detailsLayout.spacing = 2;
+                detailsLayout.childAlignment = TextAnchor.MiddleLeft;
+                detailsLayout.childControlWidth = true;
+                detailsLayout.childControlHeight = true;
+                detailsLayout.childForceExpandWidth = true;
+                detailsLayout.childForceExpandHeight = false;
+            }
+        }
+
+        ConfigureSaveEntryText(template.transform.Find("Save Details/Save Name"), 16, FontStyle.Bold,
+            new Color(0.94f, 0.96f, 0.92f, 1f), 26);
+        ConfigureSaveEntryText(template.transform.Find("Save Details/Save Date"), 12, FontStyle.Normal,
+            new Color(0.70f, 0.76f, 0.69f, 1f), 18);
+        ConfigureSaveEntryButton(template.transform.Find("SAVE_LOAD"), 132,
+            new Color(0.24f, 0.42f, 0.27f, 1f));
+        ConfigureSaveEntryButton(template.transform.Find("SAVE_DELETE"), 112,
+            new Color(0.43f, 0.24f, 0.22f, 1f));
+
+        template.SetActive(false);
+    }
+
+    private static void ConfigureSaveEntryText(Transform textTransform, int fontSize,
+        FontStyle fontStyle, Color color, float preferredHeight)
+    {
+        if (textTransform == null) return;
+        Text text = textTransform.GetComponent<Text>();
+        if (text == null) return;
+
+        text.fontSize = fontSize;
+        text.fontStyle = fontStyle;
+        text.alignment = TextAnchor.MiddleLeft;
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        text.verticalOverflow = VerticalWrapMode.Truncate;
+        text.resizeTextForBestFit = false;
+        text.color = color;
+        text.raycastTarget = false;
+
+        LayoutElement element = textTransform.GetComponent<LayoutElement>();
+        if (element != null)
+        {
+            element.minHeight = preferredHeight;
+            element.preferredHeight = preferredHeight;
+            element.flexibleHeight = 0;
+        }
+    }
+
+    private static void ConfigureSaveEntryButton(Transform buttonTransform, float width, Color color)
+    {
+        if (buttonTransform == null) return;
+        LayoutElement element = buttonTransform.GetComponent<LayoutElement>();
+        if (element != null)
+        {
+            element.minWidth = width;
+            element.preferredWidth = width;
+            element.flexibleWidth = 0;
+            element.minHeight = 44;
+            element.preferredHeight = 44;
+            element.flexibleHeight = 0;
+        }
+
+        Image image = buttonTransform.GetComponent<Image>();
+        if (image != null) image.color = color;
+
+        Button button = buttonTransform.GetComponent<Button>();
+        if (button != null && image != null) button.targetGraphic = image;
+
+        Text label = buttonTransform.GetComponentInChildren<Text>(true);
+        if (label != null)
+        {
+            RectTransform labelRect = label.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = new Vector2(5, 0);
+            labelRect.offsetMax = new Vector2(-5, 0);
+            label.fontSize = 14;
+            label.fontStyle = FontStyle.Bold;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.resizeTextForBestFit = false;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = Color.white;
+            label.raycastTarget = false;
+        }
     }
 
     private bool HasSceneAuthoredInterface()

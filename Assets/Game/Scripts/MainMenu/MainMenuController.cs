@@ -66,11 +66,68 @@ public sealed class MainMenuController : MonoBehaviour
 
     public void BuildSceneUiForEditor()
     {
-        if (HasSceneAuthoredInterface())
-            return;
         EnsureEventSystem();
         LocalizationManager.LoadLanguage(GameSettings.Language);
-        BuildInterface();
+        if (!HasSceneAuthoredInterface())
+            BuildInterface();
+        EnsureSaveEntryTemplateForEditor();
+    }
+
+    public void EnsureSaveEntryTemplateForEditor()
+    {
+        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Canvas canvas = GetComponentInChildren<Canvas>(true);
+        if (canvas == null) return;
+        canvasRoot = canvas.transform;
+        Transform scrollView = canvasRoot.Find("Saves Panel/Content/Save List Scroll View");
+        if (scrollView == null) return;
+        if (scrollView.Find("Save Entry Template") != null) return;
+
+        GameObject template = new GameObject("Save Entry Template",
+            typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+        template.transform.SetParent(scrollView, false);
+        template.GetComponent<Image>().color = new Color(0.10f, 0.14f, 0.11f, 1f);
+        LayoutElement rowElement = template.GetComponent<LayoutElement>();
+        rowElement.preferredHeight = 58;
+        rowElement.flexibleHeight = 0;
+        HorizontalLayoutGroup rowLayout = template.GetComponent<HorizontalLayoutGroup>();
+        rowLayout.padding = new RectOffset(10, 10, 5, 5);
+        rowLayout.spacing = 8;
+        rowLayout.childControlWidth = true;
+        rowLayout.childControlHeight = true;
+        rowLayout.childForceExpandWidth = false;
+        rowLayout.childForceExpandHeight = true;
+
+        GameObject details = new GameObject("Save Details", typeof(RectTransform),
+            typeof(VerticalLayoutGroup), typeof(LayoutElement));
+        details.transform.SetParent(template.transform, false);
+        LayoutElement detailsElement = details.GetComponent<LayoutElement>();
+        detailsElement.flexibleWidth = 1;
+        detailsElement.minWidth = 80;
+        VerticalLayoutGroup detailsLayout = details.GetComponent<VerticalLayoutGroup>();
+        detailsLayout.spacing = 2;
+        detailsLayout.childControlWidth = true;
+        detailsLayout.childControlHeight = true;
+        detailsLayout.childForceExpandWidth = true;
+        detailsLayout.childForceExpandHeight = false;
+
+        Text name = AddText(details.transform, "Save Name", 16, TextAnchor.MiddleLeft, 26);
+        name.text = "Название сохранения";
+        name.fontStyle = FontStyle.Bold;
+        Text date = AddText(details.transform, "Save Date", 12, TextAnchor.MiddleLeft, 18);
+        date.text = "Дата и время сохранения";
+        date.color = new Color(0.78f, 0.82f, 0.78f, 1f);
+
+        Button load = AddButton(template.transform, "SAVE_LOAD", null, 42);
+        LayoutElement loadElement = load.GetComponent<LayoutElement>();
+        loadElement.preferredWidth = 104;
+        loadElement.flexibleWidth = 0;
+        Button delete = AddButton(template.transform, "SAVE_DELETE", null, 42);
+        LayoutElement deleteElement = delete.GetComponent<LayoutElement>();
+        deleteElement.preferredWidth = 104;
+        deleteElement.flexibleWidth = 0;
+
+        template.SetActive(false);
     }
 
     private bool HasSceneAuthoredInterface()
@@ -129,6 +186,7 @@ public sealed class MainMenuController : MonoBehaviour
         confirmText = FindUi("Confirm Panel/Content/CONFIRM_NEW_GAME").GetComponent<Text>();
         savesContent = FindUi("Saves Panel/Content");
         savesListContent = FindUi("Saves Panel/Content/Save List Scroll View/Viewport/Save List Content");
+        EnsureSaveEntryTemplateForEditor();
 
         BindButton("Main Panel/Content/MENU_NEW_GAME", StartNewGame);
         BindButton("Main Panel/Content/MENU_LOAD", ShowSaves);
@@ -1044,31 +1102,40 @@ public sealed class MainMenuController : MonoBehaviour
         for (int i = savesListContent.childCount - 1; i >= 0; i--)
             Destroy(savesListContent.GetChild(i).gameObject);
 
+        Transform template = canvasRoot.Find("Saves Panel/Content/Save List Scroll View/Save Entry Template");
+        if (template == null)
+        {
+            EnsureSaveEntryTemplateForEditor();
+            template = canvasRoot.Find("Saves Panel/Content/Save List Scroll View/Save Entry Template");
+        }
+        if (template == null) return;
+
         List<SaveInfo> slots = SaveManager.GetSaveSlots();
         foreach (SaveInfo info in slots)
         {
-            GameObject row = new GameObject("Save Entry " + info.saveId, typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
-            row.transform.SetParent(savesListContent, false);
-            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 5;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            row.GetComponent<LayoutElement>().preferredHeight = 38;
+            GameObject row = Instantiate(template.gameObject, savesListContent, false);
+            row.name = "Save Entry " + info.saveId;
+            row.SetActive(true);
 
-            Text label = AddText(row.transform, info.displayName + " Label", 14, TextAnchor.MiddleLeft, 38);
-            label.text = GetLocalizedSaveName(info.displayName) + "  |  " + FormatDate(info.lastPlayedUtc);
-            LayoutElement labelLayout = label.GetComponent<LayoutElement>();
-            labelLayout.flexibleWidth = 1;
-            AddButton(row.transform, "SAVE_LOAD", () => SaveManager.LoadSave(info.saveId), 34).GetComponent<LayoutElement>().preferredWidth = 88;
-            AddButton(row.transform, "SAVE_DELETE", () =>
+            Text name = row.transform.Find("Save Details/Save Name").GetComponent<Text>();
+            Text date = row.transform.Find("Save Details/Save Date").GetComponent<Text>();
+            name.text = GetLocalizedSaveName(info.displayName);
+            date.text = FormatDate(info.lastPlayedUtc);
+
+            Button load = row.transform.Find("SAVE_LOAD").GetComponent<Button>();
+            load.onClick.RemoveAllListeners();
+            load.onClick.AddListener(() => SaveManager.LoadSave(info.saveId));
+
+            Button delete = row.transform.Find("SAVE_DELETE").GetComponent<Button>();
+            delete.onClick.RemoveAllListeners();
+            delete.onClick.AddListener(() =>
             {
                 ShowConfirmation("CONFIRM_DELETE_SAVE", () =>
                 {
                     SaveManager.DeleteSave(info.saveId);
                     ShowSaves();
                 }, true);
-            }, 34).GetComponent<LayoutElement>().preferredWidth = 88;
+            });
         }
     }
 

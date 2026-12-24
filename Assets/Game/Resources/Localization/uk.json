@@ -15,6 +15,9 @@
     {"key":"CONFIRM_NEW_GAME","value":"Створити нову гру? Наявні збереження залишаться без змін."},
     {"key":"COMMON_CONFIRM","value":"Створити"},
     {"key":"SAVE_LOAD","value":"Завантажити"},
+    {"key":"SAVE_SLOT_NAME","value":"Збереження {0}"},
+    {"key":"SAVE_DAY","value":"День {0}"},
+    {"key":"SAVE_PLAY_TIME","value":"Час гри: {0}"},
     {"key":"SAVE_DELETE","value":"Видалити"}
   ]
 }

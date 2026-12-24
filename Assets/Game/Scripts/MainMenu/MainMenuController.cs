@@ -325,9 +325,37 @@ public sealed class MainMenuController : MonoBehaviour
         GameObject go = new GameObject("Setting Slider " + row, typeof(RectTransform), typeof(Slider));
         go.transform.SetParent(parent, false);
         SetRect(go.GetComponent<RectTransform>(), new Vector2(0.5f, 1), new Vector2(1, 1), new Vector2(0, -90 - row * 82), new Vector2(-8, -42 - row * 82));
+
+        GameObject background = new GameObject("Track", typeof(RectTransform), typeof(Image));
+        background.transform.SetParent(go.transform, false);
+        RectTransform trackRect = background.GetComponent<RectTransform>();
+        trackRect.anchorMin = new Vector2(0, 0.35f); trackRect.anchorMax = new Vector2(1, 0.65f);
+        trackRect.offsetMin = new Vector2(4, 0); trackRect.offsetMax = new Vector2(-4, 0);
+        Image trackImage = background.GetComponent<Image>();
+        trackImage.color = new Color(0.08f, 0.12f, 0.09f, 1f);
+
+        GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+        fill.transform.SetParent(background.transform, false);
+        RectTransform fillRect = fill.GetComponent<RectTransform>();
+        fillRect.anchorMin = Vector2.zero; fillRect.anchorMax = Vector2.one;
+        fillRect.offsetMin = Vector2.zero; fillRect.offsetMax = Vector2.zero;
+        Image fillImage = fill.GetComponent<Image>();
+        fillImage.color = new Color(0.48f, 0.68f, 0.42f, 1f);
+
+        GameObject handle = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+        handle.transform.SetParent(go.transform, false);
+        RectTransform handleRect = handle.GetComponent<RectTransform>();
+        handleRect.sizeDelta = new Vector2(18, 28);
+        Image handleImage = handle.GetComponent<Image>();
+        handleImage.color = new Color(0.85f, 0.92f, 0.82f, 1f);
+
         Slider slider = go.GetComponent<Slider>();
         slider.minValue = 0;
         slider.maxValue = 1;
+        slider.fillRect = fillRect;
+        slider.handleRect = handleRect;
+        slider.targetGraphic = handleImage;
+        slider.direction = Slider.Direction.LeftToRight;
         slider.value = value;
         return slider;
     }
@@ -343,7 +371,7 @@ public sealed class MainMenuController : MonoBehaviour
         toggle.targetGraphic = background;
         Text state = AddText(go.transform, "Toggle State", 18, TextAnchor.MiddleCenter, 44);
         Stretch(state.GetComponent<RectTransform>());
-        toggle.graphic = state;
+        toggle.graphic = null;
         toggle.isOn = value;
         toggle.onValueChanged.AddListener(on => state.text = on ? LocalizationManager.Get("COMMON_ON") : LocalizationManager.Get("COMMON_OFF"));
         state.text = value ? LocalizationManager.Get("COMMON_ON") : LocalizationManager.Get("COMMON_OFF");

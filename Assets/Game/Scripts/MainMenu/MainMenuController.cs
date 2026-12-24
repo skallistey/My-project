@@ -140,6 +140,21 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void ConfigureSaveEntryTemplate(GameObject template)
     {
+        // Keep the hidden source template normalized; layout groups control its children.
+        RectTransform templateRect = template.GetComponent<RectTransform>();
+        if (templateRect != null)
+        {
+            templateRect.localScale = Vector3.one;
+            templateRect.anchorMin = new Vector2(0f, 1f);
+            templateRect.anchorMax = new Vector2(1f, 1f);
+            templateRect.pivot = new Vector2(0.5f, 1f);
+            templateRect.anchoredPosition = Vector2.zero;
+            templateRect.sizeDelta = new Vector2(0f, 64f);
+        }
+
+        foreach (Transform child in template.GetComponentsInChildren<Transform>(true))
+            child.localScale = Vector3.one;
+
         // One horizontal save card: details on the left, actions on the right.
         Image background = template.GetComponent<Image>();
         if (background != null)

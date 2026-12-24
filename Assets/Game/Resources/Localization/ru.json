@@ -1,0 +1,18 @@
+{
+  "language": "ru",
+  "entries": [
+    {"key":"MENU_NEW_GAME","value":"Начать новую игру"},
+    {"key":"MENU_LOAD","value":"Загрузить сохранение"},
+    {"key":"MENU_SETTINGS","value":"Настройки"},
+    {"key":"MENU_EXIT","value":"Выход"},
+    {"key":"MENU_BACK","value":"Назад"},
+    {"key":"SETTINGS_LANGUAGE","value":"Язык"},
+    {"key":"LANGUAGE_RU","value":"Русский"},
+    {"key":"LANGUAGE_UK","value":"Українська"},
+    {"key":"LANGUAGE_EN","value":"English"},
+    {"key":"CONFIRM_NEW_GAME","value":"Создать новую игру? Существующие сохранения останутся без изменений."},
+    {"key":"COMMON_CONFIRM","value":"Создать"},
+    {"key":"SAVE_LOAD","value":"Загрузить"},
+    {"key":"SAVE_DELETE","value":"Удалить"}
+  ]
+}

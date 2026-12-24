@@ -13,6 +13,7 @@ public static class CreateIsometricPrototypeScene
 {
     private const string RootFolder = "Assets/Game";
     private const string SceneFolder = RootFolder + "/Scenes";
+    private const string MaterialsFolder = RootFolder + "/Materials";
     private const string ScenePath = SceneFolder + "/IsometricPrototype.unity";
 
     [MenuItem("My Project/Create Isometric Prototype Scene")]
@@ -20,6 +21,7 @@ public static class CreateIsometricPrototypeScene
     {
         EnsureFolder("Assets", "Game");
         EnsureFolder(RootFolder, "Scenes");
+        EnsureFolder(RootFolder, "Materials");
 
         Scene scene = EditorSceneManager.NewScene(
             NewSceneSetup.EmptyScene,
@@ -31,6 +33,7 @@ public static class CreateIsometricPrototypeScene
         CreateLighting();
         CreateCamera(player.transform);
 
+        AssetDatabase.SaveAssets();
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddSceneToBuildSettings(ScenePath);
 
@@ -139,6 +142,9 @@ public static class CreateIsometricPrototypeScene
         else if (material.HasProperty("_Color"))
             material.SetColor("_Color", color);
 
+        string assetPath = AssetDatabase.GenerateUniqueAssetPath(
+            MaterialsFolder + "/" + materialName.Replace(" ", "_") + ".mat");
+        AssetDatabase.CreateAsset(material, assetPath);
         return material;
     }
 

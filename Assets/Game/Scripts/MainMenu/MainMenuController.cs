@@ -248,7 +248,7 @@ public sealed class MainMenuController : MonoBehaviour
             row.GetComponent<LayoutElement>().preferredHeight = 56;
 
             Text label = AddText(row.transform, info.displayName + " Label", 18, TextAnchor.MiddleLeft, 56);
-            label.text = info.displayName + "  |  " + FormatDate(info.lastPlayedUtc);
+            label.text = GetLocalizedSaveName(info.displayName) + "  |  " + FormatDate(info.lastPlayedUtc);
             LayoutElement labelLayout = label.GetComponent<LayoutElement>();
             labelLayout.flexibleWidth = 1;
             AddButton(row.transform, "SAVE_LOAD", () => SaveManager.LoadSave(info.saveId), 56).GetComponent<LayoutElement>().preferredWidth = 130;
@@ -261,6 +261,14 @@ public sealed class MainMenuController : MonoBehaviour
                 }, true);
             }, 56).GetComponent<LayoutElement>().preferredWidth = 130;
         }
+    }
+
+    private static string GetLocalizedSaveName(string displayName)
+    {
+        if (!string.IsNullOrEmpty(displayName) && displayName.StartsWith("Save ", StringComparison.Ordinal) &&
+            int.TryParse(displayName.Substring(5), out int number))
+            return LocalizationManager.Get("SAVE_SLOT_NAME").Replace("{0}", number.ToString());
+        return displayName;
     }
 
     private static string FormatDate(string utc)

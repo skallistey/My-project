@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -69,10 +70,21 @@ public static class GameSettings
 
 public static class AudioCategorySettings
 {
+    private static readonly List<AudioSource> MusicSources = new List<AudioSource>();
+    private static readonly List<AudioSource> EffectSources = new List<AudioSource>();
+
     public static float MusicVolume { get; set; } = 1f;
     public static float EffectsVolume { get; set; } = 1f;
     public static bool MusicEnabled { get; set; } = true;
     public static bool EffectsEnabled { get; set; } = true;
+
+    public static void Register(AudioSource source, bool isMusic)
+    {
+        if (source == null) return;
+        List<AudioSource> list = isMusic ? MusicSources : EffectSources;
+        if (!list.Contains(source)) list.Add(source);
+        ApplyTo(source, isMusic);
+    }
 
     public static void ApplyTo(AudioSource source, bool isMusic)
     {
@@ -80,6 +92,20 @@ public static class AudioCategorySettings
         source.volume = isMusic
             ? (MusicEnabled ? MusicVolume : 0f)
             : (EffectsEnabled ? EffectsVolume : 0f);
+    }
+
+    public static void ApplyAll()
+    {
+        for (int i = MusicSources.Count - 1; i >= 0; i--)
+        {
+            if (MusicSources[i] == null) MusicSources.RemoveAt(i);
+            else ApplyTo(MusicSources[i], true);
+        }
+        for (int i = EffectSources.Count - 1; i >= 0; i--)
+        {
+            if (EffectSources[i] == null) EffectSources.RemoveAt(i);
+            else ApplyTo(EffectSources[i], false);
+        }
     }
 }
 

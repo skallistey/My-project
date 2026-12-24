@@ -64,6 +64,73 @@ public static class GameFoundationSetup
             "OK");
     }
 
+    [MenuItem("Game Foundation/Build Main Menu UI in Canvas")]
+    public static void BuildMainMenuUiInCanvas()
+    {
+        if (!System.IO.File.Exists(MenuScenePath))
+        {
+            EditorUtility.DisplayDialog("Main Menu", "MainMenu.unity was not found. Create the Main Menu scene first.", "OK");
+            return;
+        }
+
+        var menuScene = SceneManager.GetSceneByPath(MenuScenePath);
+        bool openedHere = !menuScene.IsValid() || !menuScene.isLoaded;
+        var previousActiveScene = SceneManager.GetActiveScene();
+        if (openedHere)
+            menuScene = EditorSceneManager.OpenScene(MenuScenePath, OpenSceneMode.Additive);
+
+        try
+        {
+            GameObject menuRoot = null;
+            foreach (GameObject root in menuScene.GetRootGameObjects())
+            {
+                if (root.name == "MainMenu")
+                {
+                    menuRoot = root;
+                    break;
+                }
+            }
+
+            if (menuRoot == null)
+            {
+                EditorUtility.DisplayDialog("Main Menu", "MainMenu root was not found. The scene was not changed.", "OK");
+                return;
+            }
+
+            MainMenuController controller = menuRoot.GetComponent<MainMenuController>();
+            if (controller == null)
+                controller = menuRoot.AddComponent<MainMenuController>();
+
+            if (menuRoot.GetComponentInChildren<Canvas>(true) == null)
+            {
+                GameObject canvasObject = new GameObject(
+                    "Main Menu Canvas",
+                    typeof(RectTransform),
+                    typeof(Canvas),
+                    typeof(CanvasScaler),
+                    typeof(GraphicRaycaster));
+                canvasObject.transform.SetParent(menuRoot.transform, false);
+            }
+
+            controller.BuildSceneUiForEditor();
+            EditorSceneManager.MarkSceneDirty(menuScene);
+            EditorSceneManager.SaveScene(menuScene);
+            EditorUtility.DisplayDialog(
+                "Main Menu UI built",
+                "The menu panels and controls are now saved as objects under MainMenu / Main Menu Canvas. You can edit their RectTransform, layout, colors and text in the Hierarchy and Inspector.",
+                "OK");
+        }
+        finally
+        {
+            if (openedHere && menuScene.IsValid() && menuScene.isLoaded && SceneManager.sceneCount > 1)
+            {
+                EditorSceneManager.CloseScene(menuScene, true);
+                if (previousActiveScene.IsValid() && previousActiveScene.isLoaded)
+                    SceneManager.SetActiveScene(previousActiveScene);
+            }
+        }
+    }
+
     [MenuItem("Game Foundation/Add Canvas to Existing Main Menu")]
     public static void AddCanvasToExistingMainMenu()
     {

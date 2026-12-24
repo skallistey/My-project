@@ -220,7 +220,7 @@ public sealed class MainMenuController : MonoBehaviour
         Slider slider = FindUi("Settings Panel/Settings Right Content/Audio Settings Content/" + controlName).GetComponent<Slider>();
         slider.SetValueWithoutNotify(value);
         slider.onValueChanged.RemoveAllListeners();
-        slider.onValueChanged.AddListener(changed);
+        slider.onValueChanged.AddListener(value => changed(value));
     }
 
     private void BindAudioToggle(string controlName, string preference, bool value, Action<bool> changed)
@@ -228,7 +228,7 @@ public sealed class MainMenuController : MonoBehaviour
         Toggle toggle = FindUi("Settings Panel/Settings Right Content/Audio Settings Content/" + controlName).GetComponent<Toggle>();
         toggle.SetIsOnWithoutNotify(value);
         toggle.onValueChanged.RemoveAllListeners();
-        toggle.onValueChanged.AddListener(changed);
+        toggle.onValueChanged.AddListener(value => changed(value));
         Text state = toggle.GetComponentInChildren<Text>(true);
         if (state != null)
         {

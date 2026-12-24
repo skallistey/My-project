@@ -47,7 +47,16 @@ public static class LocalizationManager
         if (loadedLanguage != GameSettings.Language)
             LoadLanguage(GameSettings.Language);
 
-        return Texts.TryGetValue(key, out string value) ? value : key;
+        if (Texts.TryGetValue(key, out string value))
+            return value;
+
+        Debug.LogWarning("Missing localization entry: " + key + " (" + GameSettings.Language + ")");
+        switch (GameSettings.Language)
+        {
+            case "uk": return "Текст ще не перекладено";
+            case "en": return "Text not yet translated";
+            default: return "Текст ещё не переведён";
+        }
     }
 
     public static void LoadLanguage(string language)

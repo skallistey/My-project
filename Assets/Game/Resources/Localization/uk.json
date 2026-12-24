@@ -92,6 +92,66 @@
     {
       "key": "SETTINGS_AUDIO_DESCRIPTION",
       "value": "Налаштування гучності музики та звуків буде додано тут."
+    },
+    {
+      "key": "VIDEO_RESOLUTION",
+      "value": "Роздільна здатність"
+    },
+    {
+      "key": "VIDEO_DISPLAY_MODE",
+      "value": "Режим відображення"
+    },
+    {
+      "key": "VIDEO_FULLSCREEN",
+      "value": "Повний екран"
+    },
+    {
+      "key": "VIDEO_WINDOWED",
+      "value": "Віконний"
+    },
+    {
+      "key": "VIDEO_BORDERLESS",
+      "value": "Безрамковий"
+    },
+    {
+      "key": "VIDEO_BRIGHTNESS",
+      "value": "Яскравість"
+    },
+    {
+      "key": "VIDEO_VSYNC",
+      "value": "Вертикальна синхронізація"
+    },
+    {
+      "key": "VIDEO_QUALITY",
+      "value": "Якість графіки"
+    },
+    {
+      "key": "AUDIO_MUSIC",
+      "value": "Гучність музики"
+    },
+    {
+      "key": "AUDIO_MUSIC_ENABLED",
+      "value": "Музика"
+    },
+    {
+      "key": "AUDIO_EFFECTS",
+      "value": "Гучність ефектів"
+    },
+    {
+      "key": "AUDIO_EFFECTS_ENABLED",
+      "value": "Звукові ефекти"
+    },
+    {
+      "key": "AUDIO_MASTER",
+      "value": "Загальна гучність"
+    },
+    {
+      "key": "COMMON_ON",
+      "value": "Увімкнено"
+    },
+    {
+      "key": "COMMON_OFF",
+      "value": "Вимкнено"
     }
   ]
 }

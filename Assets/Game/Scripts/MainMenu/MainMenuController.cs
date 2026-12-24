@@ -77,14 +77,14 @@ public sealed class MainMenuController : MonoBehaviour
         statusText = AddText(content, string.Empty, 18, TextAnchor.MiddleCenter, 48);
 
         settingsPanel = CreatePanel(canvas.transform, "Settings Panel", new Color(0.07f, 0.10f, 0.08f, 0.96f));
-        SetCentered(settingsPanel.GetComponent<RectTransform>(), new Vector2(600, 500));
+        SetCentered(settingsPanel.GetComponent<RectTransform>(), new Vector2(520, 650));
         Transform settingsContent = CreateVerticalContent(settingsPanel.transform);
-        AddText(settingsContent, "MENU_SETTINGS", 36, TextAnchor.MiddleCenter, 70);
-        AddText(settingsContent, "SETTINGS_LANGUAGE", 24, TextAnchor.MiddleCenter, 48);
-        AddButton(settingsContent, "LANGUAGE_RU", () => LocalizationManager.SetLanguage("ru"), 54);
-        AddButton(settingsContent, "LANGUAGE_UK", () => LocalizationManager.SetLanguage("uk"), 54);
-        AddButton(settingsContent, "LANGUAGE_EN", () => LocalizationManager.SetLanguage("en"), 54);
-        AddButton(settingsContent, "MENU_BACK", ShowMain, 58);
+        AddText(settingsContent, "MENU_SETTINGS", 42, TextAnchor.MiddleCenter, 90);
+        AddText(settingsContent, "SETTINGS_LANGUAGE", 26, TextAnchor.MiddleCenter, 60);
+        AddButton(settingsContent, "LANGUAGE_RU", () => LocalizationManager.SetLanguage("ru"), 64);
+        AddButton(settingsContent, "LANGUAGE_UK", () => LocalizationManager.SetLanguage("uk"), 64);
+        AddButton(settingsContent, "LANGUAGE_EN", () => LocalizationManager.SetLanguage("en"), 64);
+        AddButton(settingsContent, "MENU_BACK", ShowMain, 64);
 
         savesPanel = CreatePanel(canvas.transform, "Saves Panel", new Color(0.07f, 0.10f, 0.08f, 0.96f));
         SetCentered(savesPanel.GetComponent<RectTransform>(), new Vector2(850, 720));
@@ -176,6 +176,7 @@ public sealed class MainMenuController : MonoBehaviour
         SetVisible(settingsPanel, true);
         SetVisible(savesPanel, false);
         SetVisible(confirmPanel, false);
+        RefreshLocalization();
     }
 
     private void ShowSaves()

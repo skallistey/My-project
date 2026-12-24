@@ -52,13 +52,187 @@ public sealed class MainMenuController : MonoBehaviour
         GameSettings.Apply();
         LocalizationManager.LoadLanguage(GameSettings.Language);
         LocalizationManager.LanguageChanged += RefreshLocalization;
-        BuildInterface();
+        if (HasSceneAuthoredInterface())
+            BindSceneAuthoredInterface();
+        else
+            BuildInterface();
         ShowMain();
     }
 
     private void OnDestroy()
     {
         LocalizationManager.LanguageChanged -= RefreshLocalization;
+    }
+
+#if UNITY_EDITOR
+    public void BuildSceneUiForEditor()
+    {
+        if (HasSceneAuthoredInterface())
+            return;
+        EnsureEventSystem();
+        GameSettings.Apply();
+        LocalizationManager.LoadLanguage(GameSettings.Language);
+        BuildInterface();
+        UnityEditor.EditorUtility.SetDirty(gameObject);
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+    }
+#endif
+
+    private bool HasSceneAuthoredInterface()
+    {
+        Transform canvas = transform.Find("Main Menu Canvas");
+        return canvas != null && canvas.Find("Main Panel") != null;
+    }
+
+    private Transform FindUi(string path)
+    {
+        return canvasRoot != null ? canvasRoot.Find(path) : null;
+    }
+
+    private Button FindButton(string path)
+    {
+        Transform item = FindUi(path);
+        return item != null ? item.GetComponent<Button>() : null;
+    }
+
+    private void BindButton(string path, Action action)
+    {
+        Button button = FindButton(path);
+        if (button == null) return;
+        button.onClick.RemoveAllListeners();
+        button.onClick.AddListener(() => action?.Invoke());
+    }
+
+    private void BindSceneAuthoredInterface()
+    {
+        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Canvas canvas = GetComponentInChildren<Canvas>(true);
+        canvasRoot = canvas.transform;
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+        if (scaler == null) scaler = canvas.gameObject.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = 0.5f;
+        if (canvas.GetComponent<GraphicRaycaster>() == null) canvas.gameObject.AddComponent<GraphicRaycaster>();
+
+        mainPanel = FindUi("Main Panel").gameObject;
+        settingsPanel = FindUi("Settings Panel").gameObject;
+        savesPanel = FindUi("Saves Panel").gameObject;
+        confirmPanel = FindUi("Confirm Panel").gameObject;
+        unsavedVideoDialog = FindUi("Unsaved Video Settings Dialog").gameObject;
+        titleText = FindUi("Main Panel/Content/GAME_TITLE").GetComponent<Text>();
+        statusText = FindUi("Main Panel/Content/").GetComponentInChildren<Text>();
+        settingsGeneralContent = FindUi("Settings Panel/Settings Right Content/Settings General Content").gameObject;
+        settingsVideoContent = FindUi("Settings Panel/Settings Right Content/Video Settings Content").gameObject;
+        settingsAudioContent = FindUi("Settings Panel/Settings Right Content/Audio Settings Content").gameObject;
+        settingsSectionTitle = FindUi("Settings Panel/Settings Right Content/SETTINGS_GENERAL").GetComponent<Text>();
+        languageDropdownPanel = FindUi("Settings Panel/Settings Right Content/Settings General Content/Language Dropdown Options").gameObject;
+        languageValueText = FindUi("Settings Panel/Settings Right Content/Settings General Content/Language Row/Language Dropdown/LANGUAGE_RU").GetComponent<Text>();
+        confirmText = FindUi("Confirm Panel/Content/CONFIRM_NEW_GAME").GetComponent<Text>();
+        savesContent = FindUi("Saves Panel/Content");
+        savesListContent = FindUi("Saves Panel/Content/Save List Scroll View/Viewport/Save List Content");
+
+        BindButton("Main Panel/Content/MENU_NEW_GAME", StartNewGame);
+        BindButton("Main Panel/Content/MENU_LOAD", ShowSaves);
+        BindButton("Main Panel/Content/MENU_SETTINGS", ShowSettings);
+        BindButton("Main Panel/Content/MENU_EXIT", ExitGame);
+        BindButton("Settings Panel/Settings Sidebar/Content/SETTINGS_GENERAL", () => ShowSettingsSection("general"));
+        BindButton("Settings Panel/Settings Sidebar/Content/SETTINGS_VIDEO", () => ShowSettingsSection("video"));
+        BindButton("Settings Panel/Settings Sidebar/Content/SETTINGS_AUDIO", () => ShowSettingsSection("audio"));
+        BindButton("Settings Panel/Settings Sidebar/Content/MENU_BACK", ShowSettingsBackConfirmation);
+        BindButton("Settings Panel/Settings Right Content/Settings General Content/Language Row/Language Dropdown", ToggleLanguageDropdown);
+        BindButton("Settings Panel/Settings Right Content/Settings General Content/Language Dropdown Options/Content/LANGUAGE_RU", () => SelectLanguage("ru"));
+        BindButton("Settings Panel/Settings Right Content/Settings General Content/Language Dropdown Options/Content/LANGUAGE_UK", () => SelectLanguage("uk"));
+        BindButton("Settings Panel/Settings Right Content/Settings General Content/Language Dropdown Options/Content/LANGUAGE_EN", () => SelectLanguage("en"));
+        BindButton("Saves Panel/Content/MENU_BACK", ShowMain);
+        BindButton("Confirm Panel/Content/COMMON_CONFIRM", ExecutePendingAction);
+        BindButton("Confirm Panel/Content/MENU_BACK", CancelConfirmation);
+        BindButton("Unsaved Video Settings Dialog/Content/VIDEO_DISCARD", DiscardVideoChangesAndLeave);
+        BindButton("Unsaved Video Settings Dialog/Content/VIDEO_KEEP_EDITING", KeepEditingVideoSettings);
+        BindButton("Settings Panel/Settings Right Content/Video Settings Content/Video Apply", ApplyVideoPreview);
+        BindButton("Settings Panel/Settings Right Content/Video Settings Content/Video Confirm", ConfirmVideoPreview);
+
+        videoResolutionDropdown = FindUi("Settings Panel/Settings Right Content/Video Settings Content/Setting Dropdown 0").GetComponent<Dropdown>();
+        videoDisplayModeDropdown = FindUi("Settings Panel/Settings Right Content/Video Settings Content/Setting Dropdown 1").GetComponent<Dropdown>();
+        videoBrightnessSlider = FindUi("Settings Panel/Settings Right Content/Video Settings Content/Setting Slider 2").GetComponent<Slider>();
+        videoVsyncToggle = FindUi("Settings Panel/Settings Right Content/Video Settings Content/Setting Toggle 3").GetComponent<Toggle>();
+        videoQualityDropdown = FindUi("Settings Panel/Settings Right Content/Video Settings Content/Setting Dropdown 4").GetComponent<Dropdown>();
+        Transform videoRoot = settingsVideoContent.transform;
+        videoPreviewStatus = videoRoot.GetComponentsInChildren<Text>(true)[5];
+        availableResolutions.Clear();
+        availableResolutions.AddRange(Screen.resolutions);
+        if (availableResolutions.Count == 0) availableResolutions.Add(Screen.currentResolution);
+        List<string> resolutionOptions = new List<string>();
+        int currentResolution = 0;
+        for (int i = 0; i < availableResolutions.Count; i++)
+        {
+            Resolution resolution = availableResolutions[i];
+            resolutionOptions.Add(resolution.width + " x " + resolution.height);
+            if (resolution.width == Screen.width && resolution.height == Screen.height) currentResolution = i;
+        }
+        videoResolutionDropdown.ClearOptions();
+        videoResolutionDropdown.AddOptions(resolutionOptions);
+        draftResolutionIndex = currentResolution;
+        videoResolutionDropdown.SetValueWithoutNotify(currentResolution);
+        videoResolutionDropdown.onValueChanged.RemoveAllListeners();
+        videoResolutionDropdown.onValueChanged.AddListener(index => draftResolutionIndex = Mathf.Clamp(index, 0, availableResolutions.Count - 1));
+
+        videoDisplayModeDropdown.ClearOptions();
+        videoDisplayModeDropdown.AddOptions(new List<string> { LocalizationManager.Get("VIDEO_FULLSCREEN"), LocalizationManager.Get("VIDEO_WINDOWED"), LocalizationManager.Get("VIDEO_BORDERLESS") });
+        draftDisplayMode = Mathf.Clamp(PlayerPrefs.GetInt("settings.displayMode", Screen.fullScreen ? 0 : 1), 0, 2);
+        videoDisplayModeDropdown.SetValueWithoutNotify(draftDisplayMode);
+        videoDisplayModeDropdown.onValueChanged.RemoveAllListeners();
+        videoDisplayModeDropdown.onValueChanged.AddListener(mode => draftDisplayMode = mode);
+
+        draftBrightness = PlayerPrefs.GetFloat("settings.brightness", 1f);
+        videoBrightnessSlider.SetValueWithoutNotify(draftBrightness);
+        videoBrightnessSlider.onValueChanged.RemoveAllListeners();
+        videoBrightnessSlider.onValueChanged.AddListener(value => draftBrightness = value);
+        draftVsync = PlayerPrefs.GetInt("settings.vsync", QualitySettings.vSyncCount > 0 ? 1 : 0) == 1;
+        videoVsyncToggle.SetIsOnWithoutNotify(draftVsync);
+        videoVsyncToggle.onValueChanged.RemoveAllListeners();
+        videoVsyncToggle.onValueChanged.AddListener(value => draftVsync = value);
+        videoQualityDropdown.ClearOptions();
+        videoQualityDropdown.AddOptions(new List<string>(QualitySettings.names));
+        draftQuality = Mathf.Clamp(PlayerPrefs.GetInt("settings.quality", QualitySettings.GetQualityLevel()), 0, Mathf.Max(0, QualitySettings.names.Length - 1));
+        videoQualityDropdown.SetValueWithoutNotify(draftQuality);
+        videoQualityDropdown.onValueChanged.RemoveAllListeners();
+        videoQualityDropdown.onValueChanged.AddListener(value => draftQuality = value);
+
+        BindAudioControl("Setting Slider 0", "settings.musicVolume", PlayerPrefs.GetFloat("settings.musicVolume", 1f), value => { PlayerPrefs.SetFloat("settings.musicVolume", value); PlayerPrefs.Save(); AudioCategorySettings.MusicVolume = value; AudioCategorySettings.ApplyAll(); });
+        BindAudioToggle("Setting Toggle 1", "settings.musicEnabled", PlayerPrefs.GetInt("settings.musicEnabled", 1) == 1, value => { PlayerPrefs.SetInt("settings.musicEnabled", value ? 1 : 0); PlayerPrefs.Save(); AudioCategorySettings.MusicEnabled = value; AudioCategorySettings.ApplyAll(); });
+        BindAudioControl("Setting Slider 2", "settings.effectsVolume", PlayerPrefs.GetFloat("settings.effectsVolume", 1f), value => { PlayerPrefs.SetFloat("settings.effectsVolume", value); PlayerPrefs.Save(); AudioCategorySettings.EffectsVolume = value; AudioCategorySettings.ApplyAll(); });
+        BindAudioToggle("Setting Toggle 3", "settings.effectsEnabled", PlayerPrefs.GetInt("settings.effectsEnabled", 1) == 1, value => { PlayerPrefs.SetInt("settings.effectsEnabled", value ? 1 : 0); PlayerPrefs.Save(); AudioCategorySettings.EffectsEnabled = value; AudioCategorySettings.ApplyAll(); });
+        Slider master = FindUi("Settings Panel/Settings Right Content/Audio Settings Content/Setting Slider 4").GetComponent<Slider>();
+        master.SetValueWithoutNotify(GameSettings.MasterVolume);
+        master.onValueChanged.RemoveAllListeners();
+        master.onValueChanged.AddListener(value => GameSettings.MasterVolume = value);
+        ShowSettingsSection("general");
+    }
+
+    private void BindAudioControl(string controlName, string preference, float value, Action<float> changed)
+    {
+        Slider slider = FindUi("Settings Panel/Settings Right Content/Audio Settings Content/" + controlName).GetComponent<Slider>();
+        slider.SetValueWithoutNotify(value);
+        slider.onValueChanged.RemoveAllListeners();
+        slider.onValueChanged.AddListener(changed);
+    }
+
+    private void BindAudioToggle(string controlName, string preference, bool value, Action<bool> changed)
+    {
+        Toggle toggle = FindUi("Settings Panel/Settings Right Content/Audio Settings Content/" + controlName).GetComponent<Toggle>();
+        toggle.SetIsOnWithoutNotify(value);
+        toggle.onValueChanged.RemoveAllListeners();
+        toggle.onValueChanged.AddListener(changed);
+        Text state = toggle.GetComponentInChildren<Text>(true);
+        if (state != null)
+        {
+            state.gameObject.name = value ? "COMMON_ON" : "COMMON_OFF";
+            state.text = LocalizationManager.Get(state.gameObject.name);
+            toggle.onValueChanged.AddListener(on => { state.gameObject.name = on ? "COMMON_ON" : "COMMON_OFF"; state.text = LocalizationManager.Get(state.gameObject.name); });
+        }
     }
 
     private void BuildInterface()

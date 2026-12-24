@@ -772,7 +772,8 @@ public sealed class MainMenuController : MonoBehaviour
                 key = key.Substring(0, key.Length - 6);
             if (key.StartsWith("MENU_") || key.StartsWith("SETTINGS_") ||
                 key.StartsWith("LANGUAGE_") || key.StartsWith("COMMON_") ||
-                key.StartsWith("CONFIRM_") || key.StartsWith("SAVE_") ||\n                key.StartsWith("VIDEO_") || key.StartsWith("AUDIO_"))
+                key.StartsWith("CONFIRM_") || key.StartsWith("SAVE_") ||
+                key.StartsWith("VIDEO_") || key.StartsWith("AUDIO_"))
                 text.text = LocalizationManager.Get(key);
         }
     }

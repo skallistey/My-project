@@ -239,19 +239,19 @@ public sealed class MainMenuController : MonoBehaviour
     {
         CreateOptionLabel(parent, "AUDIO_MUSIC", 0);
         Slider music = CreateSlider(parent, 0, PlayerPrefs.GetFloat("settings.musicVolume", 1f));
-        music.onValueChanged.AddListener(value => { PlayerPrefs.SetFloat("settings.musicVolume", value); PlayerPrefs.Save(); AudioCategorySettings.MusicVolume = value; });
+        music.onValueChanged.AddListener(value => { PlayerPrefs.SetFloat("settings.musicVolume", value); PlayerPrefs.Save(); AudioCategorySettings.MusicVolume = value; AudioCategorySettings.ApplyAll(); });
 
         CreateOptionLabel(parent, "AUDIO_MUSIC_ENABLED", 1);
         Toggle musicEnabled = CreateToggle(parent, 1, PlayerPrefs.GetInt("settings.musicEnabled", 1) == 1);
-        musicEnabled.onValueChanged.AddListener(value => { PlayerPrefs.SetInt("settings.musicEnabled", value ? 1 : 0); PlayerPrefs.Save(); AudioCategorySettings.MusicEnabled = value; });
+        musicEnabled.onValueChanged.AddListener(value => { PlayerPrefs.SetInt("settings.musicEnabled", value ? 1 : 0); PlayerPrefs.Save(); AudioCategorySettings.MusicEnabled = value; AudioCategorySettings.ApplyAll(); });
 
         CreateOptionLabel(parent, "AUDIO_EFFECTS", 2);
         Slider effects = CreateSlider(parent, 2, PlayerPrefs.GetFloat("settings.effectsVolume", 1f));
-        effects.onValueChanged.AddListener(value => { PlayerPrefs.SetFloat("settings.effectsVolume", value); PlayerPrefs.Save(); AudioCategorySettings.EffectsVolume = value; });
+        effects.onValueChanged.AddListener(value => { PlayerPrefs.SetFloat("settings.effectsVolume", value); PlayerPrefs.Save(); AudioCategorySettings.EffectsVolume = value; AudioCategorySettings.ApplyAll(); });
 
         CreateOptionLabel(parent, "AUDIO_EFFECTS_ENABLED", 3);
         Toggle effectsEnabled = CreateToggle(parent, 3, PlayerPrefs.GetInt("settings.effectsEnabled", 1) == 1);
-        effectsEnabled.onValueChanged.AddListener(value => { PlayerPrefs.SetInt("settings.effectsEnabled", value ? 1 : 0); PlayerPrefs.Save(); AudioCategorySettings.EffectsEnabled = value; });
+        effectsEnabled.onValueChanged.AddListener(value => { PlayerPrefs.SetInt("settings.effectsEnabled", value ? 1 : 0); PlayerPrefs.Save(); AudioCategorySettings.EffectsEnabled = value; AudioCategorySettings.ApplyAll(); });
 
         CreateOptionLabel(parent, "AUDIO_MASTER", 4);
         Slider master = CreateSlider(parent, 4, GameSettings.MasterVolume);

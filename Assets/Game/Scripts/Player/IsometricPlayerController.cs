@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// Управление персонажем по принципу point-and-click:
@@ -86,11 +87,21 @@ public sealed class IsometricPlayerController : MonoBehaviour
         if (gameCamera == null)
             Debug.LogError("IsometricPlayerController: Main Camera was not found. Tag the gameplay camera as MainCamera.", this);
 
+        // The world obstacles are static in this scene. Build the walkability grid once,
+        // instead of running thousands of physics overlap checks on every mouse click.
+        if (groundCollider != null)
+            BuildGrid();
+
         CreateRouteLine();
     }
 
     private void Update()
     {
+        // Time.timeScale does not stop Update or input polling. Explicitly freeze
+        // all player-side input, movement and route rendering while the pause UI is open.
+        if (PauseMenuController.IsPaused || Time.timeScale <= 0f)
+            return;
+
         HandleMouseClick();
 
         MoveAlongPath();
@@ -102,6 +113,10 @@ public sealed class IsometricPlayerController : MonoBehaviour
         Mouse mouse = Mouse.current;
         if (mouse == null || !mouse.leftButton.wasPressedThisFrame ||
             gameCamera == null || groundCollider == null)
+            return;
+
+        // Do not interpret clicks on any UI element as world movement commands.
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
             return;
 
         Ray ray = gameCamera.ScreenPointToRay(mouse.position.ReadValue());

@@ -64,19 +64,14 @@ public sealed class MainMenuController : MonoBehaviour
         LocalizationManager.LanguageChanged -= RefreshLocalization;
     }
 
-#if UNITY_EDITOR
     public void BuildSceneUiForEditor()
     {
         if (HasSceneAuthoredInterface())
             return;
         EnsureEventSystem();
-        GameSettings.Apply();
         LocalizationManager.LoadLanguage(GameSettings.Language);
         BuildInterface();
-        UnityEditor.EditorUtility.SetDirty(gameObject);
-        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
     }
-#endif
 
     private bool HasSceneAuthoredInterface()
     {

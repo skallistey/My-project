@@ -52,6 +52,7 @@ public sealed class PauseMenuController : MonoBehaviour
         }
         else if (instance != null)
         {
+            LocalizationManager.LanguageChanged -= instance.RefreshLocalization;
             instance.ClosePause();
             if (instance.canvasObject != null)
                 Destroy(instance.canvasObject);
@@ -328,6 +329,7 @@ public sealed class PauseMenuController : MonoBehaviour
 
         Image face = CreateImage(image.transform, "Wood Button Face",
             new Color(0.48f, 0.29f, 0.14f, 1f));
+        face.raycastTarget = false;
         StretchWithInsets(face.rectTransform, 5);
         Text label = CreateText(face.transform, "Label", string.Empty, 27,
             FontStyle.Bold, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,

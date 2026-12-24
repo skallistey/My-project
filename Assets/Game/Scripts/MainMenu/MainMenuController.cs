@@ -24,6 +24,13 @@ public sealed class MainMenuController : MonoBehaviour
     private Action pendingAction;
     private bool returnToSaveList;
     private Text confirmText;
+    private GameObject settingsGeneralContent;
+    private GameObject settingsVideoContent;
+    private GameObject settingsAudioContent;
+    private Text settingsSectionTitle;
+    private Text languageValueText;
+    private GameObject languageDropdownPanel;
+    private string activeSettingsSection = "general";
 
     private void Start()
     {
@@ -76,15 +83,50 @@ public sealed class MainMenuController : MonoBehaviour
         AddButton(content, "MENU_EXIT", ExitGame, 64);
         statusText = AddText(content, string.Empty, 18, TextAnchor.MiddleCenter, 48);
 
-        settingsPanel = CreatePanel(canvas.transform, "Settings Panel", new Color(0.07f, 0.10f, 0.08f, 0.96f));
-        SetCentered(settingsPanel.GetComponent<RectTransform>(), new Vector2(520, 650));
-        Transform settingsContent = CreateVerticalContent(settingsPanel.transform);
-        AddText(settingsContent, "MENU_SETTINGS", 42, TextAnchor.MiddleCenter, 90);
-        AddText(settingsContent, "SETTINGS_LANGUAGE", 26, TextAnchor.MiddleCenter, 60);
-        AddButton(settingsContent, "LANGUAGE_RU", () => LocalizationManager.SetLanguage("ru"), 64);
-        AddButton(settingsContent, "LANGUAGE_UK", () => LocalizationManager.SetLanguage("uk"), 64);
-        AddButton(settingsContent, "LANGUAGE_EN", () => LocalizationManager.SetLanguage("en"), 64);
-        AddButton(settingsContent, "MENU_BACK", ShowMain, 64);
+        // Settings use a fixed frame with a permanent left navigation and a separate right content area.
+        settingsPanel = CreatePanel(canvas.transform, "Settings Panel", new Color(0.07f, 0.10f, 0.08f, 0.97f));
+        SetCentered(settingsPanel.GetComponent<RectTransform>(), new Vector2(1000, 650));
+
+        GameObject settingsSidebar = CreatePanel(settingsPanel.transform, "Settings Sidebar", new Color(0.045f, 0.07f, 0.055f, 1f));
+        SetRect(settingsSidebar.GetComponent<RectTransform>(), new Vector2(0, 0), new Vector2(0, 1), new Vector2(0, 0), new Vector2(260, 0));
+
+        GameObject settingsRight = new GameObject("Settings Right Content", typeof(RectTransform));
+        settingsRight.transform.SetParent(settingsPanel.transform, false);
+        SetRect(settingsRight.GetComponent<RectTransform>(), new Vector2(0, 0), Vector2.one, new Vector2(285, 25), new Vector2(-25, -25));
+
+        Transform sidebarContent = CreateVerticalContent(settingsSidebar.transform);
+        AddText(sidebarContent, "MENU_SETTINGS", 30, TextAnchor.MiddleCenter, 72);
+        AddButton(sidebarContent, "SETTINGS_GENERAL", () => ShowSettingsSection("general"), 58);
+        AddButton(sidebarContent, "SETTINGS_VIDEO", () => ShowSettingsSection("video"), 58);
+        AddButton(sidebarContent, "SETTINGS_AUDIO", () => ShowSettingsSection("audio"), 58);
+        AddButton(sidebarContent, "MENU_BACK", ShowMain, 58);
+
+        settingsSectionTitle = AddText(settingsRight.transform, "SETTINGS_GENERAL", 34, TextAnchor.MiddleLeft, 70);
+        settingsGeneralContent = new GameObject("Settings General Content", typeof(RectTransform));
+        settingsGeneralContent.transform.SetParent(settingsRight.transform, false);
+        SetRect(settingsGeneralContent.GetComponent<RectTransform>(), new Vector2(0, 0), Vector2.one, new Vector2(0, 80), Vector2.zero);
+
+        Transform generalContent = settingsGeneralContent.transform;
+        GameObject languageRow = CreatePanel(generalContent, "Language Row", new Color(0.12f, 0.17f, 0.13f, 1f));
+        SetRect(languageRow.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -105), new Vector2(0, -25));
+        Text languageLabel = AddText(languageRow.transform, "SETTINGS_LANGUAGE", 24, TextAnchor.MiddleLeft, 50);
+        SetRect(languageLabel.GetComponent<RectTransform>(), new Vector2(0, 0), new Vector2(0.48f, 1), new Vector2(18, 0), Vector2.zero);
+        Button languageButton = CreateButton(languageRow.transform, "Language Dropdown", ToggleLanguageDropdown, 52);
+        SetRect(languageButton.GetComponent<RectTransform>(), new Vector2(0.52f, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -26), new Vector2(-18, 26));
+        languageValueText = AddText(languageButton.transform, "LANGUAGE_CURRENT", 22, TextAnchor.MiddleCenter, 52);
+        Stretch(languageValueText.GetComponent<RectTransform>());
+
+        languageDropdownPanel = CreatePanel(generalContent, "Language Dropdown Options", new Color(0.10f, 0.15f, 0.11f, 1f));
+        SetRect(languageDropdownPanel.GetComponent<RectTransform>(), new Vector2(0.52f, 1), new Vector2(1, 1), new Vector2(0, -265), new Vector2(-18, -105));
+        Transform languageOptions = CreateVerticalContent(languageDropdownPanel.transform);
+        AddButton(languageOptions, "LANGUAGE_RU", () => SelectLanguage("ru"), 44);
+        AddButton(languageOptions, "LANGUAGE_UK", () => SelectLanguage("uk"), 44);
+        AddButton(languageOptions, "LANGUAGE_EN", () => SelectLanguage("en"), 44);
+        languageDropdownPanel.SetActive(false);
+
+        settingsVideoContent = CreateSettingsPlaceholder(settingsRight.transform, "SETTINGS_VIDEO", "SETTINGS_VIDEO_DESCRIPTION");
+        settingsAudioContent = CreateSettingsPlaceholder(settingsRight.transform, "SETTINGS_AUDIO", "SETTINGS_AUDIO_DESCRIPTION");
+        ShowSettingsSection("general");
 
         savesPanel = CreatePanel(canvas.transform, "Saves Panel", new Color(0.07f, 0.10f, 0.08f, 0.96f));
         SetCentered(savesPanel.GetComponent<RectTransform>(), new Vector2(850, 720));
@@ -98,6 +140,74 @@ public sealed class MainMenuController : MonoBehaviour
         confirmText = AddText(confirmContent, "CONFIRM_NEW_GAME", 26, TextAnchor.MiddleCenter, 90);
         AddButton(confirmContent, "COMMON_CONFIRM", ExecutePendingAction, 58);
         AddButton(confirmContent, "MENU_BACK", CancelConfirmation, 58);
+    }
+
+
+    private Button CreateButton(Transform parent, string objectName, Action action, float height)
+    {
+        GameObject go = new GameObject(objectName, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+        go.transform.SetParent(parent, false);
+        Image image = go.GetComponent<Image>();
+        image.color = new Color(0.24f, 0.34f, 0.25f, 1f);
+        Button button = go.GetComponent<Button>();
+        button.targetGraphic = image;
+        button.onClick.AddListener(() => action?.Invoke());
+        go.GetComponent<LayoutElement>().preferredHeight = height;
+        return button;
+    }
+
+    private GameObject CreateSettingsPlaceholder(Transform parent, string titleKey, string descriptionKey)
+    {
+        GameObject section = new GameObject(titleKey + " Content", typeof(RectTransform));
+        section.transform.SetParent(parent, false);
+        SetRect(section.GetComponent<RectTransform>(), new Vector2(0, 0), Vector2.one, new Vector2(0, 80), Vector2.zero);
+        Text description = AddText(section.transform, descriptionKey, 22, TextAnchor.UpperLeft, 120);
+        SetRect(description.GetComponent<RectTransform>(), Vector2.zero, Vector2.one, new Vector2(0, -20), new Vector2(0, -20));
+        section.SetActive(false);
+        return section;
+    }
+
+    private void ShowSettingsSection(string section)
+    {
+        activeSettingsSection = section;
+        if (settingsSectionTitle != null)
+        {
+            string key = section == "video" ? "SETTINGS_VIDEO" : section == "audio" ? "SETTINGS_AUDIO" : "SETTINGS_GENERAL";
+            settingsSectionTitle.text = LocalizationManager.Get(key);
+        }
+        if (settingsGeneralContent != null) settingsGeneralContent.SetActive(section == "general");
+        if (settingsVideoContent != null) settingsVideoContent.SetActive(section == "video");
+        if (settingsAudioContent != null) settingsAudioContent.SetActive(section == "audio");
+        if (languageDropdownPanel != null) languageDropdownPanel.SetActive(false);
+        RefreshLanguageValue();
+    }
+
+    private void ToggleLanguageDropdown()
+    {
+        if (languageDropdownPanel != null)
+            languageDropdownPanel.SetActive(!languageDropdownPanel.activeSelf);
+    }
+
+    private void SelectLanguage(string language)
+    {
+        LocalizationManager.SetLanguage(language);
+        if (languageDropdownPanel != null) languageDropdownPanel.SetActive(false);
+        RefreshLanguageValue();
+    }
+
+    private void RefreshLanguageValue()
+    {
+        if (languageValueText == null) return;
+        string key = GameSettings.Language == "uk" ? "LANGUAGE_UK" : GameSettings.Language == "en" ? "LANGUAGE_EN" : "LANGUAGE_RU";
+        languageValueText.text = LocalizationManager.Get(key) + "  ▼";
+    }
+
+    private static void SetRect(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+    {
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.offsetMin = offsetMin;
+        rect.offsetMax = offsetMax;
     }
 
     private Transform savesContent;
@@ -293,6 +403,7 @@ public sealed class MainMenuController : MonoBehaviour
     {
         if (titleText != null) titleText.text = LocalizationManager.Get("GAME_TITLE");
         RefreshTexts(canvasRoot != null ? canvasRoot : transform);
+        if (settingsPanel != null && settingsPanel.activeSelf) ShowSettingsSection(activeSettingsSection);
         if (savesPanel != null && savesPanel.activeSelf)
             RebuildSaveList();
     }

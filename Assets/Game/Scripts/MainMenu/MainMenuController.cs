@@ -102,7 +102,7 @@ public sealed class MainMenuController : MonoBehaviour
         AddButton(sidebarContent, "MENU_BACK", ShowMain, 58);
 
         settingsSectionTitle = AddText(settingsRight.transform, "SETTINGS_GENERAL", 34, TextAnchor.MiddleLeft, 70);
-        SetRect(settingsSectionTitle.GetComponent<RectTransform>(), new Vector2(0, 1), Vector2(1, 1), new Vector2(0, -70), Vector2.zero);
+        SetRect(settingsSectionTitle.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -70), Vector2.zero);
         settingsGeneralContent = new GameObject("Settings General Content", typeof(RectTransform));
         settingsGeneralContent.transform.SetParent(settingsRight.transform, false);
         SetRect(settingsGeneralContent.GetComponent<RectTransform>(), new Vector2(0, 0), Vector2.one, new Vector2(0, 80), Vector2.zero);

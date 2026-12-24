@@ -1,5 +1,4 @@
 #if UNITY_EDITOR
-using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -23,12 +22,9 @@ public static class CreateIsometricPrototypeScene
         EnsureFolder(RootFolder, "Scenes");
         EnsureFolder(RootFolder, "Materials");
 
-        Scene scene = EditorSceneManager.NewScene(
-            NewSceneSetup.EmptyScene,
-            NewSceneMode.Single);
-
-        CreateGround();
-        GameObject player = CreatePlayer();
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        Collider ground = CreateGround();
+        GameObject player = CreatePlayer(ground);
         CreateObstacles();
         CreateLighting();
         CreateCamera(player.transform);
@@ -42,29 +38,27 @@ public static class CreateIsometricPrototypeScene
         EditorUtility.DisplayDialog(
             "Изометрический прототип",
             "Тестовая сцена создана. Исходная сцена Starter Assets не изменена.\n\n" +
-            "Управление: WASD или стрелки.",
+            "Управление: щёлкните левой кнопкой мыши по земле, чтобы персонаж пошёл к точке.",
             "OK");
     }
 
-    private static void CreateGround()
+    private static Collider CreateGround()
     {
         GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name = "Ground";
         ground.transform.localScale = new Vector3(2f, 1f, 2f);
-        ground.GetComponent<Renderer>().sharedMaterial = CreateMaterial(
-            "Ground Prototype Material",
-            new Color(0.28f, 0.38f, 0.30f));
+        ground.GetComponent<Renderer>().sharedMaterial =
+            CreateMaterial("Ground Prototype Material", new Color(0.28f, 0.38f, 0.30f));
+        return ground.GetComponent<Collider>();
     }
 
-    private static GameObject CreatePlayer()
+    private static GameObject CreatePlayer(Collider ground)
     {
         GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         player.name = "Player";
         player.tag = "Player";
         player.transform.position = new Vector3(0f, 1f, 0f);
-
-        CapsuleCollider primitiveCollider = player.GetComponent<CapsuleCollider>();
-        Object.DestroyImmediate(primitiveCollider);
+        Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
 
         CharacterController characterController = player.AddComponent<CharacterController>();
         characterController.height = 2f;
@@ -72,11 +66,13 @@ public static class CreateIsometricPrototypeScene
         characterController.center = Vector3.zero;
         characterController.stepOffset = 0.3f;
 
-        player.AddComponent<IsometricPlayerController>();
-        player.GetComponent<Renderer>().sharedMaterial = CreateMaterial(
-            "Player Prototype Material",
-            new Color(0.22f, 0.48f, 0.85f));
+        IsometricPlayerController movement = player.AddComponent<IsometricPlayerController>();
+        SerializedObject serializedMovement = new SerializedObject(movement);
+        serializedMovement.FindProperty("groundCollider").objectReferenceValue = ground;
+        serializedMovement.ApplyModifiedPropertiesWithoutUndo();
 
+        player.GetComponent<Renderer>().sharedMaterial =
+            CreateMaterial("Player Prototype Material", new Color(0.22f, 0.48f, 0.85f));
         return player;
     }
 
@@ -94,9 +90,8 @@ public static class CreateIsometricPrototypeScene
         block.name = objectName;
         block.transform.position = position;
         block.transform.localScale = scale;
-        block.GetComponent<Renderer>().sharedMaterial = CreateMaterial(
-            objectName + " Material",
-            new Color(0.48f, 0.43f, 0.36f));
+        block.GetComponent<Renderer>().sharedMaterial =
+            CreateMaterial(objectName + " Material", new Color(0.48f, 0.43f, 0.36f));
     }
 
     private static void CreateLighting()
@@ -158,10 +153,8 @@ public static class CreateIsometricPrototypeScene
     private static void AddSceneToBuildSettings(string scenePath)
     {
         foreach (EditorBuildSettingsScene existing in EditorBuildSettings.scenes)
-        {
             if (existing.path == scenePath)
                 return;
-        }
 
         var scenes = new EditorBuildSettingsScene[EditorBuildSettings.scenes.Length + 1];
         EditorBuildSettings.scenes.CopyTo(scenes, 0);

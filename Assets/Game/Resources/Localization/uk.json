@@ -11,6 +11,7 @@
     {"key":"LANGUAGE_RU","value":"Русский"},
     {"key":"LANGUAGE_UK","value":"Українська"},
     {"key":"LANGUAGE_EN","value":"English"},
+    {"key":"CONFIRM_DELETE_SAVE","value":"Видалити вибране збереження? Цю дію не можна скасувати."},
     {"key":"CONFIRM_NEW_GAME","value":"Створити нову гру? Наявні збереження залишаться без змін."},
     {"key":"COMMON_CONFIRM","value":"Створити"},
     {"key":"SAVE_LOAD","value":"Завантажити"},

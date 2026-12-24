@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
+using UnityEngine.InputSystem.UI;\nusing UnityEngine.UI;
 
 /// <summary>
 /// Одноразовая настройка стартовой сцены и Build Settings.
@@ -32,6 +32,23 @@ public static class GameFoundationSetup
 
         GameObject menu = new GameObject("MainMenu");
         menu.AddComponent<MainMenuController>();
+
+        // Create a real scene Canvas so the menu UI root is visible in the Hierarchy
+        // and can be configured in the Unity Editor. MainMenuController builds its panels beneath it.
+        GameObject canvasObject = new GameObject(
+            "Main Menu Canvas",
+            typeof(RectTransform),
+            typeof(Canvas),
+            typeof(CanvasScaler),
+            typeof(GraphicRaycaster));
+        canvasObject.transform.SetParent(menu.transform, false);
+        Canvas menuCanvas = canvasObject.GetComponent<Canvas>();
+        menuCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        CanvasScaler menuScaler = canvasObject.GetComponent<CanvasScaler>();
+        menuScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        menuScaler.referenceResolution = new Vector2(1920, 1080);
+        menuScaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        menuScaler.matchWidthOrHeight = 0.5f;
 
         GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         eventSystem.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();

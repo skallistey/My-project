@@ -28,6 +28,8 @@ public sealed class PauseMenuController : MonoBehaviour
     private Button confirmSaveButton;
     private Button cancelSaveButton;
     private bool isPaused;
+
+    public static bool IsPaused => instance != null && instance.isPaused;
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
 

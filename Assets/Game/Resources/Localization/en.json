@@ -92,6 +92,66 @@
     {
       "key": "SETTINGS_AUDIO_DESCRIPTION",
       "value": "Music and sound volume settings will be added here."
+    },
+    {
+      "key": "VIDEO_RESOLUTION",
+      "value": "Screen resolution"
+    },
+    {
+      "key": "VIDEO_DISPLAY_MODE",
+      "value": "Display mode"
+    },
+    {
+      "key": "VIDEO_FULLSCREEN",
+      "value": "Fullscreen"
+    },
+    {
+      "key": "VIDEO_WINDOWED",
+      "value": "Windowed"
+    },
+    {
+      "key": "VIDEO_BORDERLESS",
+      "value": "Borderless"
+    },
+    {
+      "key": "VIDEO_BRIGHTNESS",
+      "value": "Brightness"
+    },
+    {
+      "key": "VIDEO_VSYNC",
+      "value": "Vertical sync"
+    },
+    {
+      "key": "VIDEO_QUALITY",
+      "value": "Graphics quality"
+    },
+    {
+      "key": "AUDIO_MUSIC",
+      "value": "Music volume"
+    },
+    {
+      "key": "AUDIO_MUSIC_ENABLED",
+      "value": "Music"
+    },
+    {
+      "key": "AUDIO_EFFECTS",
+      "value": "Effects volume"
+    },
+    {
+      "key": "AUDIO_EFFECTS_ENABLED",
+      "value": "Sound effects"
+    },
+    {
+      "key": "AUDIO_MASTER",
+      "value": "Master volume"
+    },
+    {
+      "key": "COMMON_ON",
+      "value": "On"
+    },
+    {
+      "key": "COMMON_OFF",
+      "value": "Off"
     }
   ]
 }

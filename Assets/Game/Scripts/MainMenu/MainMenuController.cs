@@ -41,7 +41,7 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void BuildInterface()
     {
-        font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         GameObject canvasObject = new GameObject("Main Menu Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         Canvas canvas = canvasObject.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;

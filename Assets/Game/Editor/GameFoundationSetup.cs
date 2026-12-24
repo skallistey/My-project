@@ -6,8 +6,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
-using UnityEditor.Build;
-using UnityEditor.Build.Reporting;
 
 /// <summary>
 /// Одноразовая настройка стартовой сцены и Build Settings.
@@ -17,8 +15,6 @@ public static class GameFoundationSetup
 {
     private const string MenuScenePath = "Assets/Game/Scenes/MainMenu.unity";
     private const string MenuSceneName = "MainMenu";
-    private const string MenuSceneGuid = "f2a8c1d46e7b4a9f9c3d5e1a7b8c2d40";
-
     [MenuItem("Game Foundation/Create Main Menu Scene")]
     public static void CreateMainMenuScene()
     {

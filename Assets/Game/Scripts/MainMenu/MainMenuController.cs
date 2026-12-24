@@ -111,10 +111,12 @@ public sealed class MainMenuController : MonoBehaviour
         detailsLayout.childForceExpandWidth = true;
         detailsLayout.childForceExpandHeight = false;
 
-        Text name = AddText(details.transform, "Save Name", 16, TextAnchor.MiddleLeft, 26);
+        Text name = AddText(details.transform, string.Empty, 16, TextAnchor.MiddleLeft, 26);
+        name.gameObject.name = "Save Name";
         name.text = "Название сохранения";
         name.fontStyle = FontStyle.Bold;
-        Text date = AddText(details.transform, "Save Date", 12, TextAnchor.MiddleLeft, 18);
+        Text date = AddText(details.transform, string.Empty, 12, TextAnchor.MiddleLeft, 18);
+        date.gameObject.name = "Save Date";
         date.text = "Дата и время сохранения";
         date.color = new Color(0.78f, 0.82f, 0.78f, 1f);
 

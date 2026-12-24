@@ -1,6 +1,7 @@
 {
   "language": "en",
   "entries": [
+    {"key":"GAME_TITLE","value":"Little Farm"},
     {"key":"MENU_NEW_GAME","value":"New Game"},
     {"key":"MENU_LOAD","value":"Load Game"},
     {"key":"MENU_SETTINGS","value":"Settings"},

@@ -60,6 +60,13 @@ public static class GameSettings
     public static void Apply()
     {
         AudioListener.volume = MasterVolume;
+        int width = PlayerPrefs.GetInt("settings.resolutionWidth", Screen.currentResolution.width);
+        int height = PlayerPrefs.GetInt("settings.resolutionHeight", Screen.currentResolution.height);
+        int displayMode = PlayerPrefs.GetInt("settings.displayMode", Screen.fullScreen ? 0 : 1);
+        Screen.fullScreenMode = displayMode == 2 ? FullScreenMode.FullScreenWindow :
+            displayMode == 1 ? FullScreenMode.Windowed : FullScreenMode.ExclusiveFullScreen;
+        Screen.SetResolution(width, height, displayMode != 1);
+        QualitySettings.vSyncCount = PlayerPrefs.GetInt("settings.vsync", QualitySettings.vSyncCount > 0 ? 1 : 0);
         AudioCategorySettings.MusicVolume = MusicVolume;
         AudioCategorySettings.EffectsVolume = EffectsVolume;
         AudioCategorySettings.MusicEnabled = MusicEnabled;

@@ -87,15 +87,15 @@ public sealed class MainMenuController : MonoBehaviour
         Stretch(background.GetComponent<RectTransform>());
 
         mainPanel = CreatePanel(canvas.transform, "Main Panel", new Color(0.07f, 0.10f, 0.08f, 0.92f));
-        SetCentered(mainPanel.GetComponent<RectTransform>(), new Vector2(520, 650));
+        SetCentered(mainPanel.GetComponent<RectTransform>(), new Vector2(440, 560));
         content = CreateVerticalContent(mainPanel.transform);
 
-        titleText = AddText(content, "GAME_TITLE", 42, TextAnchor.MiddleCenter, 100);
-        AddButton(content, "MENU_NEW_GAME", StartNewGame, 64);
-        AddButton(content, "MENU_LOAD", ShowSaves, 64);
-        AddButton(content, "MENU_SETTINGS", ShowSettings, 64);
-        AddButton(content, "MENU_EXIT", ExitGame, 64);
-        statusText = AddText(content, string.Empty, 18, TextAnchor.MiddleCenter, 48);
+        titleText = AddText(content, "GAME_TITLE", 34, TextAnchor.MiddleCenter, 78);
+        AddButton(content, "MENU_NEW_GAME", StartNewGame, 48);
+        AddButton(content, "MENU_LOAD", ShowSaves, 48);
+        AddButton(content, "MENU_SETTINGS", ShowSettings, 48);
+        AddButton(content, "MENU_EXIT", ExitGame, 48);
+        statusText = AddText(content, string.Empty, 16, TextAnchor.MiddleCenter, 32);
 
         // Settings use a fixed frame with a permanent left navigation and a separate right content area.
         settingsPanel = CreatePanel(canvas.transform, "Settings Panel", new Color(0.07f, 0.10f, 0.08f, 0.97f));
@@ -151,18 +151,22 @@ public sealed class MainMenuController : MonoBehaviour
         ShowSettingsSection("general");
 
         savesPanel = CreatePanel(canvas.transform, "Saves Panel", new Color(0.07f, 0.10f, 0.08f, 0.96f));
-        SetCentered(savesPanel.GetComponent<RectTransform>(), new Vector2(760, 600));
+        SetCentered(savesPanel.GetComponent<RectTransform>(), new Vector2(700, 620));
         savesContent = CreateVerticalContent(savesPanel.transform);
-        AddText(savesContent, "MENU_LOAD", 30, TextAnchor.MiddleCenter, 54);
+        VerticalLayoutGroup savesLayout = savesContent.GetComponent<VerticalLayoutGroup>();
+        savesLayout.spacing = 8;
+        AddText(savesContent, "MENU_LOAD", 26, TextAnchor.MiddleCenter, 42);
         CreateSaveListScrollView(savesContent);
-        AddButton(savesContent, "MENU_BACK", ShowMain, 44);
+        AddButton(savesContent, "MENU_BACK", ShowMain, 36);
 
         confirmPanel = CreatePanel(canvas.transform, "Confirm Panel", new Color(0.07f, 0.10f, 0.08f, 0.98f));
-        SetCentered(confirmPanel.GetComponent<RectTransform>(), new Vector2(520, 250));
+        SetCentered(confirmPanel.GetComponent<RectTransform>(), new Vector2(440, 210));
         Transform confirmContent = CreateVerticalContent(confirmPanel.transform);
-        confirmText = AddText(confirmContent, "CONFIRM_NEW_GAME", 22, TextAnchor.MiddleCenter, 72);
-        AddButton(confirmContent, "COMMON_CONFIRM", ExecutePendingAction, 44);
-        AddButton(confirmContent, "MENU_BACK", CancelConfirmation, 44);
+        VerticalLayoutGroup confirmLayout = confirmContent.GetComponent<VerticalLayoutGroup>();
+        confirmLayout.spacing = 8;
+        confirmText = AddText(confirmContent, "CONFIRM_NEW_GAME", 19, TextAnchor.MiddleCenter, 58);
+        AddButton(confirmContent, "COMMON_CONFIRM", ExecutePendingAction, 38);
+        AddButton(confirmContent, "MENU_BACK", CancelConfirmation, 38);
 
         unsavedVideoDialog = CreatePanel(canvas.transform, "Unsaved Video Settings Dialog", new Color(0.07f, 0.10f, 0.08f, 0.99f));
         SetCentered(unsavedVideoDialog.GetComponent<RectTransform>(), new Vector2(540, 250));
@@ -704,7 +708,7 @@ public sealed class MainMenuController : MonoBehaviour
         button.onClick.AddListener(() => action?.Invoke());
         go.GetComponent<LayoutElement>().preferredHeight = height;
 
-        Text label = AddText(go.transform, key, 20, TextAnchor.MiddleCenter, height);
+        Text label = AddText(go.transform, key, 17, TextAnchor.MiddleCenter, height);
         RectTransform labelRect = label.GetComponent<RectTransform>();
         Stretch(labelRect);
         return button;
@@ -782,14 +786,19 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void CreateSaveListScrollView(Transform parent)
     {
-        GameObject scrollObject = new GameObject("Save List Scroll View", typeof(RectTransform), typeof(Image), typeof(Mask), typeof(ScrollRect), typeof(LayoutElement));
+        GameObject scrollObject = new GameObject("Save List Scroll View", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
         scrollObject.transform.SetParent(parent, false);
         scrollObject.GetComponent<Image>().color = new Color(0.045f, 0.07f, 0.055f, 0.9f);
-        scrollObject.GetComponent<Mask>().showMaskGraphic = true;
-        scrollObject.GetComponent<LayoutElement>().preferredHeight = 420;
+        scrollObject.GetComponent<LayoutElement>().preferredHeight = 455;
+
+        GameObject viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
+        viewport.transform.SetParent(scrollObject.transform, false);
+        SetRect(viewport.GetComponent<RectTransform>(), Vector2.zero, Vector2.one, new Vector2(0, 0), new Vector2(-18, 0));
+        viewport.GetComponent<Image>().color = Color.white;
+        viewport.GetComponent<Mask>().showMaskGraphic = false;
 
         GameObject listContent = new GameObject("Save List Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
-        listContent.transform.SetParent(scrollObject.transform, false);
+        listContent.transform.SetParent(viewport.transform, false);
         RectTransform contentRect = listContent.GetComponent<RectTransform>();
         contentRect.anchorMin = new Vector2(0, 1);
         contentRect.anchorMax = new Vector2(1, 1);
@@ -806,13 +815,31 @@ public sealed class MainMenuController : MonoBehaviour
         listLayout.childForceExpandHeight = false;
         listContent.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        ScrollRect scroll = scrollObject.GetComponent<ScrollRect>();
-        scroll.viewport = scrollObject.GetComponent<RectTransform>();
+        GameObject scrollbarObject = new GameObject("Save List Scrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
+        scrollbarObject.transform.SetParent(scrollObject.transform, false);
+        SetRect(scrollbarObject.GetComponent<RectTransform>(), new Vector2(1, 0), Vector2.one, new Vector2(-14, 4), new Vector2(-2, -4));
+        Image scrollbarBackground = scrollbarObject.GetComponent<Image>();
+        scrollbarBackground.color = new Color(0.05f, 0.08f, 0.06f, 1f);
+        GameObject handle = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+        handle.transform.SetParent(scrollbarObject.transform, false);
+        Stretch(handle.GetComponent<RectTransform>());
+        Image handleImage = handle.GetComponent<Image>();
+        handleImage.color = new Color(0.55f, 0.72f, 0.49f, 1f);
+
+        Scrollbar scrollbar = scrollbarObject.GetComponent<Scrollbar>();
+        scrollbar.direction = Scrollbar.Direction.BottomToTop;
+        scrollbar.handleRect = handle.GetComponent<RectTransform>();
+        scrollbar.targetGraphic = handleImage;
+
+        ScrollRect scroll = scrollObject.AddComponent<ScrollRect>();
+        scroll.viewport = viewport.GetComponent<RectTransform>();
         scroll.content = contentRect;
         scroll.horizontal = false;
         scroll.vertical = true;
         scroll.movementType = ScrollRect.MovementType.Clamped;
-        scroll.scrollSensitivity = 45;
+        scroll.scrollSensitivity = 65;
+        scroll.verticalScrollbar = scrollbar;
+        scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
         savesListContent = listContent.transform;
     }
 
@@ -832,13 +859,13 @@ public sealed class MainMenuController : MonoBehaviour
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
-            row.GetComponent<LayoutElement>().preferredHeight = 44;
+            row.GetComponent<LayoutElement>().preferredHeight = 38;
 
-            Text label = AddText(row.transform, info.displayName + " Label", 16, TextAnchor.MiddleLeft, 44);
+            Text label = AddText(row.transform, info.displayName + " Label", 14, TextAnchor.MiddleLeft, 38);
             label.text = GetLocalizedSaveName(info.displayName) + "  |  " + FormatDate(info.lastPlayedUtc);
             LayoutElement labelLayout = label.GetComponent<LayoutElement>();
             labelLayout.flexibleWidth = 1;
-            AddButton(row.transform, "SAVE_LOAD", () => SaveManager.LoadSave(info.saveId), 40).GetComponent<LayoutElement>().preferredWidth = 104;
+            AddButton(row.transform, "SAVE_LOAD", () => SaveManager.LoadSave(info.saveId), 34).GetComponent<LayoutElement>().preferredWidth = 88;
             AddButton(row.transform, "SAVE_DELETE", () =>
             {
                 ShowConfirmation("CONFIRM_DELETE_SAVE", () =>
@@ -846,7 +873,7 @@ public sealed class MainMenuController : MonoBehaviour
                     SaveManager.DeleteSave(info.saveId);
                     ShowSaves();
                 }, true);
-            }, 40).GetComponent<LayoutElement>().preferredWidth = 104;
+            }, 34).GetComponent<LayoutElement>().preferredWidth = 88;
         }
     }
 

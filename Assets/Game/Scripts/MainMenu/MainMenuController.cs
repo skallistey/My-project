@@ -154,6 +154,7 @@ public sealed class MainMenuController : MonoBehaviour
         SetCentered(savesPanel.GetComponent<RectTransform>(), new Vector2(760, 600));
         savesContent = CreateVerticalContent(savesPanel.transform);
         AddText(savesContent, "MENU_LOAD", 30, TextAnchor.MiddleCenter, 54);
+        CreateSaveListScrollView(savesContent);
         AddButton(savesContent, "MENU_BACK", ShowMain, 44);
 
         confirmPanel = CreatePanel(canvas.transform, "Confirm Panel", new Color(0.07f, 0.10f, 0.08f, 0.98f));
@@ -649,6 +650,7 @@ public sealed class MainMenuController : MonoBehaviour
     }
 
     private Transform savesContent;
+    private Transform savesListContent;
 
     private Transform CreateVerticalContent(Transform parent)
     {
@@ -778,20 +780,53 @@ public sealed class MainMenuController : MonoBehaviour
         else ShowMain();
     }
 
+    private void CreateSaveListScrollView(Transform parent)
+    {
+        GameObject scrollObject = new GameObject("Save List Scroll View", typeof(RectTransform), typeof(Image), typeof(Mask), typeof(ScrollRect), typeof(LayoutElement));
+        scrollObject.transform.SetParent(parent, false);
+        scrollObject.GetComponent<Image>().color = new Color(0.045f, 0.07f, 0.055f, 0.9f);
+        scrollObject.GetComponent<Mask>().showMaskGraphic = true;
+        scrollObject.GetComponent<LayoutElement>().preferredHeight = 420;
+
+        GameObject listContent = new GameObject("Save List Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+        listContent.transform.SetParent(scrollObject.transform, false);
+        RectTransform contentRect = listContent.GetComponent<RectTransform>();
+        contentRect.anchorMin = new Vector2(0, 1);
+        contentRect.anchorMax = new Vector2(1, 1);
+        contentRect.pivot = new Vector2(0.5f, 1);
+        contentRect.anchoredPosition = Vector2.zero;
+        contentRect.sizeDelta = Vector2.zero;
+
+        VerticalLayoutGroup listLayout = listContent.GetComponent<VerticalLayoutGroup>();
+        listLayout.padding = new RectOffset(8, 8, 6, 6);
+        listLayout.spacing = 5;
+        listLayout.childControlWidth = true;
+        listLayout.childControlHeight = true;
+        listLayout.childForceExpandWidth = true;
+        listLayout.childForceExpandHeight = false;
+        listContent.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        ScrollRect scroll = scrollObject.GetComponent<ScrollRect>();
+        scroll.viewport = scrollObject.GetComponent<RectTransform>();
+        scroll.content = contentRect;
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 45;
+        savesListContent = listContent.transform;
+    }
+
     private void RebuildSaveList()
     {
-        for (int i = savesContent.childCount - 1; i >= 0; i--)
-        {
-            Transform child = savesContent.GetChild(i);
-            if (child.name.StartsWith("Save Entry", StringComparison.Ordinal))
-                Destroy(child.gameObject);
-        }
+        if (savesListContent == null) return;
+        for (int i = savesListContent.childCount - 1; i >= 0; i--)
+            Destroy(savesListContent.GetChild(i).gameObject);
 
         List<SaveInfo> slots = SaveManager.GetSaveSlots();
         foreach (SaveInfo info in slots)
         {
             GameObject row = new GameObject("Save Entry " + info.saveId, typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
-            row.transform.SetParent(savesContent, false);
+            row.transform.SetParent(savesListContent, false);
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
             layout.spacing = 5;
             layout.childControlWidth = true;

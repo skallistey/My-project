@@ -293,10 +293,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5ac0e626bc12704ea0ca13fb5838653, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IsometricCameraFollow
-  target: {fileID: 158414261}
-  offset: {x: 10, y: 10, z: -10}
-  lookAtOffset: {x: 0, y: 1, z: 0}
-  followSmoothTime: 0.12
   orthographicSize: 8
 --- !u!81 &514054697
 AudioListener:

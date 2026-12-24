@@ -11,6 +11,7 @@
     {"key":"LANGUAGE_RU","value":"Русский"},
     {"key":"LANGUAGE_UK","value":"Українська"},
     {"key":"LANGUAGE_EN","value":"English"},
+    {"key":"CONFIRM_DELETE_SAVE","value":"Удалить выбранное сохранение? Это действие нельзя отменить."},
     {"key":"CONFIRM_NEW_GAME","value":"Создать новую игру? Существующие сохранения останутся без изменений."},
     {"key":"COMMON_CONFIRM","value":"Создать"},
     {"key":"SAVE_LOAD","value":"Загрузить"},

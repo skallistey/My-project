@@ -450,9 +450,11 @@ public sealed class MainMenuController : MonoBehaviour
         RectTransform templateRect = template.GetComponent<RectTransform>();
         if (enhancedScroll)
         {
-            templateRect.anchorMin = Vector2.zero;
-            templateRect.anchorMax = Vector2.zero;
-            templateRect.pivot = new Vector2(0.5f, 1f);
+            // Unity Dropdown positions its cloned template from the field's top edge.
+            // Keep the standard top-stretched anchors so the popup opens directly below the field.
+            templateRect.anchorMin = new Vector2(0, 1);
+            templateRect.anchorMax = new Vector2(1, 1);
+            templateRect.pivot = new Vector2(0, 1);
             templateRect.anchoredPosition = Vector2.zero;
             templateRect.sizeDelta = new Vector2(0, 270);
         }
@@ -505,7 +507,7 @@ public sealed class MainMenuController : MonoBehaviour
             GameObject scrollbarObject = new GameObject("Resolution Scrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
             scrollbarObject.transform.SetParent(template.transform, false);
             RectTransform scrollbarRect = scrollbarObject.GetComponent<RectTransform>();
-            SetRect(scrollbarRect, new Vector2(1, 0), Vector2.one, new Vector2(-14, 2), new Vector2(0, -2));
+            SetRect(scrollbarRect, new Vector2(1, 0), Vector2.one, new Vector2(-16, 2), new Vector2(-2, -2));
             Image scrollbarBackground = scrollbarObject.GetComponent<Image>();
             scrollbarBackground.color = new Color(0.05f, 0.08f, 0.06f, 1f);
 
@@ -520,7 +522,7 @@ public sealed class MainMenuController : MonoBehaviour
             scrollbar.handleRect = handle.GetComponent<RectTransform>();
             scrollbar.targetGraphic = handleImage;
             scroll.verticalScrollbar = scrollbar;
-            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
         }
         dropdown.template = templateRect;
         dropdown.itemText = itemText;

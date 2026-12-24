@@ -41,6 +41,16 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void BuildInterface()
     {
+        // The menu uses a Screen Space Overlay canvas, but the Game view still needs an active camera.
+        // This camera only clears the display; it does not render or affect the gameplay scene.
+        GameObject cameraObject = new GameObject("Main Menu Camera");
+        Camera menuCamera = cameraObject.AddComponent<Camera>();
+        menuCamera.clearFlags = CameraClearFlags.SolidColor;
+        menuCamera.backgroundColor = new Color(0.10f, 0.16f, 0.12f, 1f);
+        menuCamera.cullingMask = 0;
+        menuCamera.depth = -100;
+        menuCamera.orthographic = true;
+
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         GameObject canvasObject = new GameObject("Main Menu Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         Canvas canvas = canvasObject.GetComponent<Canvas>();

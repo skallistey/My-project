@@ -202,7 +202,7 @@ public sealed class MainMenuController : MonoBehaviour
             LocalizationManager.Get("VIDEO_WINDOWED"),
             LocalizationManager.Get("VIDEO_BORDERLESS")
         });
-        displayMode.value = Screen.fullScreen ? 0 : 1;
+        displayMode.value = PlayerPrefs.GetInt("settings.displayMode", Screen.fullScreen ? 0 : 1);
         displayMode.onValueChanged.AddListener(mode =>
         {
             if (mode == 0) Screen.fullScreenMode = FullScreenMode.ExclusiveFullScreen;
@@ -234,8 +234,13 @@ public sealed class MainMenuController : MonoBehaviour
         CreateOptionLabel(parent, "VIDEO_QUALITY", 4);
         Dropdown quality = CreateDropdown(parent, 4);
         quality.AddOptions(new List<string>(QualitySettings.names));
-        quality.value = Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, Mathf.Max(0, QualitySettings.names.Length - 1));
-        quality.onValueChanged.AddListener(QualitySettings.SetQualityLevel);
+        quality.value = Mathf.Clamp(PlayerPrefs.GetInt("settings.quality", QualitySettings.GetQualityLevel()), 0, Mathf.Max(0, QualitySettings.names.Length - 1));
+        quality.onValueChanged.AddListener(value =>
+        {
+            QualitySettings.SetQualityLevel(value);
+            PlayerPrefs.SetInt("settings.quality", value);
+            PlayerPrefs.Save();
+        });
     }
 
     private void BuildAudioSettings(Transform parent)

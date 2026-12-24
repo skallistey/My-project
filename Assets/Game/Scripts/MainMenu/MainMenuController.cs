@@ -31,6 +31,33 @@ public sealed class MainMenuController : MonoBehaviour
     private Text languageValueText;
     private GameObject languageDropdownPanel;
     private string activeSettingsSection = "general";
+    private Dropdown videoResolutionDropdown;
+    private Dropdown videoDisplayModeDropdown;
+    private Slider videoBrightnessSlider;
+    private Toggle videoVsyncToggle;
+    private Dropdown videoQualityDropdown;
+    private readonly List<Resolution> availableResolutions = new List<Resolution>();
+    private bool videoPreviewPending;
+    private float videoPreviewTimeRemaining;
+    private VideoSettingsSnapshot previousVideoSettings;
+    private Text videoPreviewStatus;
+    private Button videoConfirmButton;
+    private Button videoCancelButton;
+    private int draftResolutionIndex;
+    private int draftDisplayMode;
+    private float draftBrightness;
+    private bool draftVsync;
+    private int draftQuality;
+
+    private struct VideoSettingsSnapshot
+    {
+        public int width;
+        public int height;
+        public int displayMode;
+        public float brightness;
+        public bool vsync;
+        public int quality;
+    }
 
     private void Start()
     {
@@ -171,76 +198,169 @@ public sealed class MainMenuController : MonoBehaviour
     private void BuildVideoSettings(Transform parent)
     {
         CreateOptionLabel(parent, "VIDEO_RESOLUTION", 0);
-        Dropdown resolution = CreateDropdown(parent, 0);
-        List<Resolution> resolutions = new List<Resolution>(Screen.resolutions);
-        if (resolutions.Count == 0)
-            resolutions.Add(Screen.currentResolution);
-        resolution.ClearOptions();
-        List<string> options = new List<string>();
-        int selected = 0;
-        for (int i = 0; i < resolutions.Count; i++)
+        videoResolutionDropdown = CreateDropdown(parent, 0);
+        availableResolutions.Clear();
+        availableResolutions.AddRange(Screen.resolutions);
+        if (availableResolutions.Count == 0) availableResolutions.Add(Screen.currentResolution);
+        List<string> resolutionOptions = new List<string>();
+        int currentResolution = 0;
+        for (int i = 0; i < availableResolutions.Count; i++)
         {
-            Resolution item = resolutions[i];
-            options.Add(item.width + " x " + item.height);
-            if (item.width == Screen.width && item.height == Screen.height) selected = i;
+            Resolution item = availableResolutions[i];
+            resolutionOptions.Add(item.width + " x " + item.height);
+            if (item.width == Screen.width && item.height == Screen.height) currentResolution = i;
         }
-        resolution.AddOptions(options);
-        resolution.value = selected;
-        resolution.onValueChanged.AddListener(index =>
-        {
-            Resolution item = resolutions[Mathf.Clamp(index, 0, resolutions.Count - 1)];
-            Screen.SetResolution(item.width, item.height, Screen.fullScreen);
-            PlayerPrefs.SetInt("settings.resolutionWidth", item.width);
-            PlayerPrefs.SetInt("settings.resolutionHeight", item.height);
-            PlayerPrefs.Save();
-        });
+        videoResolutionDropdown.AddOptions(resolutionOptions);
+        draftResolutionIndex = currentResolution;
+        videoResolutionDropdown.SetValueWithoutNotify(currentResolution);
+        videoResolutionDropdown.onValueChanged.AddListener(index => draftResolutionIndex = Mathf.Clamp(index, 0, availableResolutions.Count - 1));
 
         CreateOptionLabel(parent, "VIDEO_DISPLAY_MODE", 1);
-        Dropdown displayMode = CreateDropdown(parent, 1);
-        displayMode.AddOptions(new List<string> {
+        videoDisplayModeDropdown = CreateDropdown(parent, 1);
+        videoDisplayModeDropdown.AddOptions(new List<string> {
             LocalizationManager.Get("VIDEO_FULLSCREEN"),
             LocalizationManager.Get("VIDEO_WINDOWED"),
             LocalizationManager.Get("VIDEO_BORDERLESS")
         });
-        displayMode.value = PlayerPrefs.GetInt("settings.displayMode", Screen.fullScreen ? 0 : 1);
-        displayMode.onValueChanged.AddListener(mode =>
-        {
-            if (mode == 0) Screen.fullScreenMode = FullScreenMode.ExclusiveFullScreen;
-            else if (mode == 1) Screen.fullScreenMode = FullScreenMode.Windowed;
-            else Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
-            Screen.fullScreen = mode != 1;
-            PlayerPrefs.SetInt("settings.displayMode", mode);
-            PlayerPrefs.Save();
-        });
+        draftDisplayMode = PlayerPrefs.GetInt("settings.displayMode", Screen.fullScreen ? 0 : 1);
+        videoDisplayModeDropdown.SetValueWithoutNotify(Mathf.Clamp(draftDisplayMode, 0, 2));
+        videoDisplayModeDropdown.onValueChanged.AddListener(mode => draftDisplayMode = mode);
 
         CreateOptionLabel(parent, "VIDEO_BRIGHTNESS", 2);
-        Slider brightness = CreateSlider(parent, 2, PlayerPrefs.GetFloat("settings.brightness", 1f));
-        brightness.onValueChanged.AddListener(value =>
-        {
-            PlayerPrefs.SetFloat("settings.brightness", value);
-            PlayerPrefs.Save();
-            ScreenBrightnessOverlay.SetBrightness(value);
-        });
+        draftBrightness = PlayerPrefs.GetFloat("settings.brightness", 1f);
+        videoBrightnessSlider = CreateSlider(parent, 2, draftBrightness);
+        videoBrightnessSlider.onValueChanged.AddListener(value => draftBrightness = value);
 
         CreateOptionLabel(parent, "VIDEO_VSYNC", 3);
-        Toggle vsync = CreateToggle(parent, 3, QualitySettings.vSyncCount > 0);
-        vsync.onValueChanged.AddListener(value =>
-        {
-            QualitySettings.vSyncCount = value ? 1 : 0;
-            PlayerPrefs.SetInt("settings.vsync", value ? 1 : 0);
-            PlayerPrefs.Save();
-        });
+        draftVsync = PlayerPrefs.GetInt("settings.vsync", QualitySettings.vSyncCount > 0 ? 1 : 0) == 1;
+        videoVsyncToggle = CreateToggle(parent, 3, draftVsync);
+        videoVsyncToggle.onValueChanged.AddListener(value => draftVsync = value);
 
         CreateOptionLabel(parent, "VIDEO_QUALITY", 4);
-        Dropdown quality = CreateDropdown(parent, 4);
-        quality.AddOptions(new List<string>(QualitySettings.names));
-        quality.value = Mathf.Clamp(PlayerPrefs.GetInt("settings.quality", QualitySettings.GetQualityLevel()), 0, Mathf.Max(0, QualitySettings.names.Length - 1));
-        quality.onValueChanged.AddListener(value =>
+        videoQualityDropdown = CreateDropdown(parent, 4);
+        videoQualityDropdown.AddOptions(new List<string>(QualitySettings.names));
+        draftQuality = Mathf.Clamp(PlayerPrefs.GetInt("settings.quality", QualitySettings.GetQualityLevel()), 0, Mathf.Max(0, QualitySettings.names.Length - 1));
+        videoQualityDropdown.SetValueWithoutNotify(draftQuality);
+        videoQualityDropdown.onValueChanged.AddListener(value => draftQuality = value);
+
+        videoPreviewStatus = AddText(parent, string.Empty, 16, TextAnchor.MiddleCenter, 28);
+        SetRect(videoPreviewStatus.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -478), new Vector2(0, -450));
+        Button applyButton = CreateButton(parent, "Video Apply", ApplyVideoPreview, 44);
+        SetRect(applyButton.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(0.34f, 1), new Vector2(0, -530), new Vector2(-5, -486));
+        Text applyLabel = AddText(applyButton.transform, "VIDEO_APPLY", 17, TextAnchor.MiddleCenter, 44);
+        Stretch(applyLabel.GetComponent<RectTransform>());
+
+        Button confirmButton = CreateButton(parent, "Video Confirm", ConfirmVideoPreview, 44);
+        SetRect(confirmButton.GetComponent<RectTransform>(), new Vector2(0.34f, 1), new Vector2(0.67f, 1), new Vector2(5, -530), new Vector2(-5, -486));
+        Text confirmLabel = AddText(confirmButton.transform, "VIDEO_CONFIRM", 17, TextAnchor.MiddleCenter, 44);
+        Stretch(confirmLabel.GetComponent<RectTransform>());
+        videoConfirmButton = confirmButton;
+
+        Button cancelButton = CreateButton(parent, "Video Cancel", CancelVideoPreview, 44);
+        SetRect(cancelButton.GetComponent<RectTransform>(), new Vector2(0.67f, 1), new Vector2(1, 1), new Vector2(5, -530), new Vector2(0, -486));
+        Text cancelLabel = AddText(cancelButton.transform, "VIDEO_CANCEL", 17, TextAnchor.MiddleCenter, 44);
+        Stretch(cancelLabel.GetComponent<RectTransform>());
+        videoCancelButton = cancelButton;
+        SetVideoPreviewControls(false);
+    }
+
+    private void ApplyVideoPreview()
+    {
+        if (videoPreviewPending) return;
+        previousVideoSettings = CaptureCurrentVideoSettings();
+        ApplyVideoSettings(draftResolutionIndex, draftDisplayMode, draftBrightness, draftVsync, draftQuality);
+        videoPreviewPending = true;
+        videoPreviewTimeRemaining = 15f;
+        SetVideoPreviewControls(true);
+    }
+
+    private void ConfirmVideoPreview()
+    {
+        if (!videoPreviewPending) return;
+        Resolution resolution = availableResolutions[Mathf.Clamp(draftResolutionIndex, 0, availableResolutions.Count - 1)];
+        PlayerPrefs.SetInt("settings.resolutionWidth", resolution.width);
+        PlayerPrefs.SetInt("settings.resolutionHeight", resolution.height);
+        PlayerPrefs.SetInt("settings.displayMode", draftDisplayMode);
+        PlayerPrefs.SetFloat("settings.brightness", draftBrightness);
+        PlayerPrefs.SetInt("settings.vsync", draftVsync ? 1 : 0);
+        PlayerPrefs.SetInt("settings.quality", draftQuality);
+        PlayerPrefs.Save();
+        videoPreviewPending = false;
+        SetVideoPreviewControls(false);
+        if (videoPreviewStatus != null) videoPreviewStatus.text = LocalizationManager.Get("VIDEO_SETTINGS_SAVED");
+    }
+
+    private void CancelVideoPreview()
+    {
+        if (!videoPreviewPending) return;
+        ApplyVideoSettings(
+            FindResolutionIndex(previousVideoSettings.width, previousVideoSettings.height),
+            previousVideoSettings.displayMode,
+            previousVideoSettings.brightness,
+            previousVideoSettings.vsync,
+            previousVideoSettings.quality);
+        videoPreviewPending = false;
+        SetVideoPreviewControls(false);
+        LoadDraftVideoSettingsFromCurrent();
+        if (videoPreviewStatus != null) videoPreviewStatus.text = LocalizationManager.Get("VIDEO_SETTINGS_REVERTED");
+    }
+
+    private VideoSettingsSnapshot CaptureCurrentVideoSettings()
+    {
+        int mode = Screen.fullScreenMode == FullScreenMode.Windowed ? 1 :
+            Screen.fullScreenMode == FullScreenMode.FullScreenWindow ? 2 : 0;
+        return new VideoSettingsSnapshot
         {
-            QualitySettings.SetQualityLevel(value);
-            PlayerPrefs.SetInt("settings.quality", value);
-            PlayerPrefs.Save();
-        });
+            width = Screen.width,
+            height = Screen.height,
+            displayMode = mode,
+            brightness = PlayerPrefs.GetFloat("settings.brightness", 1f),
+            vsync = QualitySettings.vSyncCount > 0,
+            quality = QualitySettings.GetQualityLevel()
+        };
+    }
+
+    private void ApplyVideoSettings(int resolutionIndex, int displayMode, float brightness, bool vsync, int quality)
+    {
+        Resolution resolution = availableResolutions[Mathf.Clamp(resolutionIndex, 0, availableResolutions.Count - 1)];
+        FullScreenMode mode = displayMode == 1 ? FullScreenMode.Windowed :
+            displayMode == 2 ? FullScreenMode.FullScreenWindow : FullScreenMode.ExclusiveFullScreen;
+        Screen.fullScreenMode = mode;
+        Screen.SetResolution(resolution.width, resolution.height, mode);
+        QualitySettings.vSyncCount = vsync ? 1 : 0;
+        if (QualitySettings.names.Length > 0)
+            QualitySettings.SetQualityLevel(Mathf.Clamp(quality, 0, QualitySettings.names.Length - 1));
+        ScreenBrightnessOverlay.SetBrightness(brightness);
+    }
+
+    private int FindResolutionIndex(int width, int height)
+    {
+        for (int i = 0; i < availableResolutions.Count; i++)
+            if (availableResolutions[i].width == width && availableResolutions[i].height == height) return i;
+        return Mathf.Clamp(draftResolutionIndex, 0, availableResolutions.Count - 1);
+    }
+
+    private void LoadDraftVideoSettingsFromCurrent()
+    {
+        draftResolutionIndex = FindResolutionIndex(Screen.width, Screen.height);
+        draftDisplayMode = Screen.fullScreenMode == FullScreenMode.Windowed ? 1 :
+            Screen.fullScreenMode == FullScreenMode.FullScreenWindow ? 2 : 0;
+        draftBrightness = PlayerPrefs.GetFloat("settings.brightness", 1f);
+        draftVsync = QualitySettings.vSyncCount > 0;
+        draftQuality = QualitySettings.GetQualityLevel();
+        videoResolutionDropdown.SetValueWithoutNotify(draftResolutionIndex);
+        videoDisplayModeDropdown.SetValueWithoutNotify(draftDisplayMode);
+        videoBrightnessSlider.SetValueWithoutNotify(draftBrightness);
+        videoVsyncToggle.SetIsOnWithoutNotify(draftVsync);
+        videoQualityDropdown.SetValueWithoutNotify(draftQuality);
+    }
+
+    private void SetVideoPreviewControls(bool pending)
+    {
+        if (videoConfirmButton != null) videoConfirmButton.interactable = pending;
+        if (videoCancelButton != null) videoCancelButton.interactable = pending;
+        if (videoPreviewStatus != null)
+            videoPreviewStatus.text = pending ? LocalizationManager.Get("VIDEO_CONFIRM_COUNTDOWN").Replace("{0}", "15") : string.Empty;
     }
 
     private void BuildAudioSettings(Transform parent)

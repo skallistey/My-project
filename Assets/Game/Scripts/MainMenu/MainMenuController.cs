@@ -277,11 +277,36 @@ public sealed class MainMenuController : MonoBehaviour
         Text caption = AddText(go.transform, "Dropdown Caption", 18, TextAnchor.MiddleCenter, 44);
         Stretch(caption.GetComponent<RectTransform>());
         dropdown.captionText = caption;
-        GameObject template = CreatePanel(go.transform, "Template", new Color(0.08f, 0.12f, 0.09f, 1f));
+
+        GameObject template = new GameObject("Template", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+        template.transform.SetParent(go.transform, false);
         RectTransform templateRect = template.GetComponent<RectTransform>();
         SetRect(templateRect, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 150));
-        template.SetActive(false);
+        template.GetComponent<Image>().color = new Color(0.08f, 0.12f, 0.09f, 1f);
+        GameObject viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
+        viewport.transform.SetParent(template.transform, false);
+        Stretch(viewport.GetComponent<RectTransform>());
+        viewport.GetComponent<Image>().color = Color.white;
+        viewport.GetComponent<Mask>().showMaskGraphic = false;
+        GameObject item = new GameObject("Item", typeof(RectTransform), typeof(Toggle), typeof(Image));
+        item.transform.SetParent(viewport.transform, false);
+        RectTransform itemRect = item.GetComponent<RectTransform>();
+        itemRect.anchorMin = new Vector2(0, 1); itemRect.anchorMax = new Vector2(1, 1);
+        itemRect.pivot = new Vector2(0.5f, 1); itemRect.sizeDelta = new Vector2(0, 36);
+        item.GetComponent<Image>().color = new Color(0.18f, 0.25f, 0.19f, 1f);
+        Text itemText = AddText(item.transform, "Item Label", 17, TextAnchor.MiddleLeft, 36);
+        Stretch(itemText.GetComponent<RectTransform>());
+        Toggle itemToggle = item.GetComponent<Toggle>();
+        itemToggle.targetGraphic = item.GetComponent<Image>();
+        itemToggle.graphic = itemText;
+        ScrollRect scroll = template.GetComponent<ScrollRect>();
+        scroll.viewport = viewport.GetComponent<RectTransform>();
+        scroll.content = viewport.GetComponent<RectTransform>();
+        scroll.horizontal = false;
         dropdown.template = templateRect;
+        dropdown.itemText = itemText;
+        dropdown.itemImage = item.GetComponent<Image>();
+        template.SetActive(false);
         return dropdown;
     }
 

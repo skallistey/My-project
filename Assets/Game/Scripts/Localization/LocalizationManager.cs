@@ -17,8 +17,10 @@ public sealed class LocalizationFile
 }
 
 /// <summary>
-/// Простая локализация на JSON-таблицах. Новые языки добавляются без изменения игровых скриптов.
-/// Таблицы размещаются в Resources/Localization/{ru,uk,en}.json.
+/// JSON localization system.
+/// Main tables: Resources/Localization/{ru,uk,en}.json
+/// Optional domain tables: Resources/Localization/{language}/{Domain}.json
+/// All tables use the same LocalizationFile JSON structure.
 /// </summary>
 public static class LocalizationManager
 {
@@ -42,44 +44,95 @@ public static class LocalizationManager
         LanguageChanged?.Invoke();
     }
 
-    public static string Get(string key)
+    /// <summary>
+    /// Returns a localized string. Optional arguments replace {0}, {1}, etc.
+    /// Example: Get("QUEST_PROGRESS", 3, 5).
+    /// </summary>
+    public static string Get(string key, params object[] args)
     {
         if (loadedLanguage != GameSettings.Language)
             LoadLanguage(GameSettings.Language);
 
-        if (Texts.TryGetValue(key, out string value))
+        if (string.IsNullOrEmpty(key))
+            return GetMissingText();
+
+        if (!Texts.TryGetValue(key, out string value))
+        {
+            Debug.LogWarning("Missing localization entry: " + key + " (" + GameSettings.Language + ")");
+            return GetMissingText();
+        }
+
+        if (args == null || args.Length == 0)
             return value;
 
-        Debug.LogWarning("Missing localization entry: " + key + " (" + GameSettings.Language + ")");
-        switch (GameSettings.Language)
+        try
         {
-            case "uk": return "Текст ще не перекладено";
-            case "en": return "Text not yet translated";
-            default: return "Текст ещё не переведён";
+            return string.Format(value, args);
+        }
+        catch (FormatException exception)
+        {
+            Debug.LogWarning("Invalid localization format for key '" + key + "': " + exception.Message);
+            return value;
         }
     }
 
     public static void LoadLanguage(string language)
     {
         Texts.Clear();
-        TextAsset asset = Resources.Load<TextAsset>("Localization/" + language);
 
-        if (asset == null && language != "en")
-            asset = Resources.Load<TextAsset>("Localization/en");
+        // Keep the original flat file as the required base table for each language.
+        TextAsset baseAsset = Resources.Load<TextAsset>("Localization/" + language);
+        if (baseAsset == null && language != "en")
+            baseAsset = Resources.Load<TextAsset>("Localization/en");
 
-        if (asset != null)
+        if (baseAsset != null)
+            AddEntries(baseAsset, "Localization/" + language + ".json");
+
+        // Optional domain tables are loaded from Localization/{language}/.
+        // Examples: Quests.json, Dialogues.json, Items.json and Plants.json.
+        TextAsset[] domainAssets = Resources.LoadAll<TextAsset>("Localization/" + language);
+        foreach (TextAsset asset in domainAssets)
         {
-            LocalizationFile file = JsonUtility.FromJson<LocalizationFile>(asset.text);
-            if (file != null && file.entries != null)
-            {
-                foreach (LocalizationEntry entry in file.entries)
-                {
-                    if (entry != null && !string.IsNullOrEmpty(entry.key))
-                        Texts[entry.key] = entry.value ?? string.Empty;
-                }
-            }
+            if (asset == null || asset == baseAsset)
+                continue;
+
+            AddEntries(asset, asset.name);
         }
 
         loadedLanguage = language;
+    }
+
+    private static void AddEntries(TextAsset asset, string sourceName)
+    {
+        LocalizationFile file = JsonUtility.FromJson<LocalizationFile>(asset.text);
+        if (file == null || file.entries == null)
+        {
+            Debug.LogWarning("Invalid localization file: " + sourceName);
+            return;
+        }
+
+        foreach (LocalizationEntry entry in file.entries)
+        {
+            if (entry == null || string.IsNullOrWhiteSpace(entry.key))
+                continue;
+
+            if (Texts.ContainsKey(entry.key))
+            {
+                Debug.LogWarning("Duplicate localization key '" + entry.key + "' in " + sourceName + ". The first value is kept.");
+                continue;
+            }
+
+            Texts.Add(entry.key, entry.value ?? string.Empty);
+        }
+    }
+
+    private static string GetMissingText()
+    {
+        switch (GameSettings.Language)
+        {
+            case "uk": return "Текст ще не перекладено";
+            case "en": return "Text not yet translated";
+            default: return "Текст ещё не переведён";
+        }
     }
 }

@@ -59,3 +59,15 @@ internal sealed class SaveInfoWrapper
 {
     public SaveInfo info;
 }
+
+
+/// <summary>
+/// Контракт подключения будущих игровых подсистем к общему сохранению.
+/// Реализация регистрируется в OnEnable и снимается в OnDisable.
+/// </summary>
+public interface IGameSaveSection
+{
+    string SaveKey { get; }
+    string CaptureJson();
+    void RestoreJson(string json);
+}

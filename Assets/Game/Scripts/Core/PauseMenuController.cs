@@ -12,7 +12,8 @@ using UnityEngine.InputSystem;
 /// </summary>
 public sealed class PauseMenuController : MonoBehaviour
 {
-    private const string GameplaySceneName = "IsometricPrototype";
+    private const string GameplaySceneName = "IsometricWorld";
+    private const string LegacyGameplaySceneName = "IsometricPrototype";
     private static PauseMenuController instance;
 
     private GameObject canvasObject;
@@ -40,7 +41,7 @@ public sealed class PauseMenuController : MonoBehaviour
 
     private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name == GameplaySceneName)
+        if (scene.name == GameplaySceneName || scene.name == LegacyGameplaySceneName)
         {
             if (instance == null)
             {

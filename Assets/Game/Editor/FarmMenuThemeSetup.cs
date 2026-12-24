@@ -67,6 +67,7 @@ public static class FarmMenuThemeSetup
                 ". The CC0 source is " + BackgroundUrl);
             request.Dispose();
             request = null;
+            ApplyThemeOnly(null);
             return;
         }
 
@@ -95,11 +96,12 @@ public static class FarmMenuThemeSetup
         AssetDatabase.ImportAsset(BackgroundPath, ImportAssetOptions.ForceSynchronousImport);
         Sprite farmSprite = AssetDatabase.LoadAssetAtPath<Sprite>(BackgroundPath);
         if (farmSprite == null)
-        {
             Debug.LogError("Farm menu background was downloaded but Unity could not import it as a Sprite.");
-            return;
-        }
+        ApplyThemeOnly(farmSprite);
+    }
 
+    private static void ApplyThemeOnly(Sprite farmSprite)
+    {
         Scene scene = SceneManager.GetSceneByPath(ScenePath);
         bool openedHere = !scene.IsValid() || !scene.isLoaded;
         if (openedHere)
@@ -111,7 +113,9 @@ public static class FarmMenuThemeSetup
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             EditorPrefs.SetBool(AppliedKey, true);
-            Debug.Log("Farm theme applied to all six MainMenu layouts. All elements remain editable in the scene.");
+            Debug.Log(farmSprite != null
+                ? "Farm theme and CC0 background applied to all six MainMenu layouts."
+                : "Farm menu styling applied. Background image could not be downloaded; a sky-blue fallback is in place.");
         }
         finally
         {
@@ -137,7 +141,9 @@ public static class FarmMenuThemeSetup
                     image.sprite = farmSprite;
                     image.type = Image.Type.Simple;
                     image.preserveAspect = false;
-                    image.color = Color.white;
+                    image.color = farmSprite != null
+                        ? Color.white
+                        : new Color(0.55f, 0.81f, 0.93f, 1f);
                     image.raycastTarget = false;
                     item.SetAsFirstSibling();
                     continue;

@@ -1,6 +1,7 @@
 {
   "language": "ru",
   "entries": [
+    {"key":"GAME_TITLE","value":"Маленькая ферма"},
     {"key":"MENU_NEW_GAME","value":"Начать новую игру"},
     {"key":"MENU_LOAD","value":"Загрузить сохранение"},
     {"key":"MENU_SETTINGS","value":"Настройки"},

@@ -101,7 +101,7 @@ public sealed class MainMenuController : MonoBehaviour
         rowLayout.childControlWidth = true;
         rowLayout.childControlHeight = true;
         rowLayout.childForceExpandWidth = false;
-        rowLayout.childForceExpandHeight = true;
+        rowLayout.childForceExpandHeight = false;
 
         GameObject details = new GameObject("Save Details", typeof(RectTransform),
             typeof(VerticalLayoutGroup), typeof(LayoutElement));
@@ -149,7 +149,7 @@ public sealed class MainMenuController : MonoBehaviour
             templateRect.anchorMax = new Vector2(1f, 1f);
             templateRect.pivot = new Vector2(0.5f, 1f);
             templateRect.anchoredPosition = Vector2.zero;
-            templateRect.sizeDelta = new Vector2(0f, 64f);
+            templateRect.sizeDelta = new Vector2(0f, 80f);
         }
 
         foreach (Transform child in template.GetComponentsInChildren<Transform>(true))
@@ -166,8 +166,8 @@ public sealed class MainMenuController : MonoBehaviour
         LayoutElement rowElement = template.GetComponent<LayoutElement>();
         if (rowElement != null)
         {
-            rowElement.minHeight = 64;
-            rowElement.preferredHeight = 64;
+            rowElement.minHeight = 80;
+            rowElement.preferredHeight = 80;
             rowElement.flexibleHeight = 0;
         }
 

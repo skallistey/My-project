@@ -92,6 +92,66 @@
     {
       "key": "SETTINGS_AUDIO_DESCRIPTION",
       "value": "Настройки громкости музыки и звуков будут добавлены здесь."
+    },
+    {
+      "key": "VIDEO_RESOLUTION",
+      "value": "Разрешение экрана"
+    },
+    {
+      "key": "VIDEO_DISPLAY_MODE",
+      "value": "Режим отображения"
+    },
+    {
+      "key": "VIDEO_FULLSCREEN",
+      "value": "Полный экран"
+    },
+    {
+      "key": "VIDEO_WINDOWED",
+      "value": "Оконный"
+    },
+    {
+      "key": "VIDEO_BORDERLESS",
+      "value": "Безрамочный"
+    },
+    {
+      "key": "VIDEO_BRIGHTNESS",
+      "value": "Яркость"
+    },
+    {
+      "key": "VIDEO_VSYNC",
+      "value": "Вертикальная синхронизация"
+    },
+    {
+      "key": "VIDEO_QUALITY",
+      "value": "Качество графики"
+    },
+    {
+      "key": "AUDIO_MUSIC",
+      "value": "Громкость музыки"
+    },
+    {
+      "key": "AUDIO_MUSIC_ENABLED",
+      "value": "Музыка"
+    },
+    {
+      "key": "AUDIO_EFFECTS",
+      "value": "Громкость эффектов"
+    },
+    {
+      "key": "AUDIO_EFFECTS_ENABLED",
+      "value": "Звуковые эффекты"
+    },
+    {
+      "key": "AUDIO_MASTER",
+      "value": "Общая громкость"
+    },
+    {
+      "key": "COMMON_ON",
+      "value": "Включено"
+    },
+    {
+      "key": "COMMON_OFF",
+      "value": "Выключено"
     }
   ]
 }

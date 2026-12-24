@@ -73,48 +73,69 @@ public static class GameFoundationSetup
             return;
         }
 
-        // Open additively so the user's currently open scene is not replaced.
-        var menuScene = EditorSceneManager.OpenScene(MenuScenePath, OpenSceneMode.Additive);
-        GameObject menuRoot = null;
-        foreach (GameObject root in menuScene.GetRootGameObjects())
+        // If MainMenu is already open, edit that loaded scene directly.
+        // Otherwise open it additively and close it only when another scene remains loaded.
+        var menuScene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(MenuScenePath);
+        bool openedHere = !menuScene.IsValid() || !menuScene.isLoaded;
+        var previousActiveScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+
+        if (openedHere)
+            menuScene = EditorSceneManager.OpenScene(MenuScenePath, OpenSceneMode.Additive);
+
+        try
         {
-            if (root.name == "MainMenu")
+            GameObject menuRoot = null;
+            foreach (GameObject root in menuScene.GetRootGameObjects())
             {
-                menuRoot = root;
-                break;
+                if (root.name == "MainMenu")
+                {
+                    menuRoot = root;
+                    break;
+                }
+            }
+
+            if (menuRoot == null)
+            {
+                EditorUtility.DisplayDialog("Main Menu", "The MainMenu root object was not found. The scene was left unchanged.", "OK");
+                return;
+            }
+
+            Canvas existingCanvas = menuRoot.GetComponentInChildren<Canvas>(true);
+            if (existingCanvas == null)
+            {
+                GameObject canvasObject = new GameObject(
+                    "Main Menu Canvas",
+                    typeof(RectTransform),
+                    typeof(Canvas),
+                    typeof(CanvasScaler),
+                    typeof(GraphicRaycaster));
+                canvasObject.transform.SetParent(menuRoot.transform, false);
+                Canvas menuCanvas = canvasObject.GetComponent<Canvas>();
+                menuCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                CanvasScaler menuScaler = canvasObject.GetComponent<CanvasScaler>();
+                menuScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                menuScaler.referenceResolution = new Vector2(1920, 1080);
+                menuScaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                menuScaler.matchWidthOrHeight = 0.5f;
+            }
+
+            EditorSceneManager.MarkSceneDirty(menuScene);
+            EditorSceneManager.SaveScene(menuScene);
+            EditorUtility.DisplayDialog("Main Menu", "Canvas is present in MainMenu.unity. It is visible in the scene Hierarchy.", "OK");
+        }
+        finally
+        {
+            if (openedHere && menuScene.IsValid() && menuScene.isLoaded)
+            {
+                // Unity does not allow closing the only loaded scene.
+                if (UnityEngine.SceneManagement.SceneManager.sceneCount > 1)
+                {
+                    EditorSceneManager.CloseScene(menuScene, true);
+                    if (previousActiveScene.IsValid() && previousActiveScene.isLoaded)
+                        UnityEngine.SceneManagement.SceneManager.SetActiveScene(previousActiveScene);
+                }
             }
         }
-
-        if (menuRoot == null)
-        {
-            EditorSceneManager.CloseScene(menuScene, true);
-            EditorUtility.DisplayDialog("Main Menu", "The MainMenu root object was not found. The scene was left unchanged.", "OK");
-            return;
-        }
-
-        Canvas existingCanvas = menuRoot.GetComponentInChildren<Canvas>(true);
-        if (existingCanvas == null)
-        {
-            GameObject canvasObject = new GameObject(
-                "Main Menu Canvas",
-                typeof(RectTransform),
-                typeof(Canvas),
-                typeof(CanvasScaler),
-                typeof(GraphicRaycaster));
-            canvasObject.transform.SetParent(menuRoot.transform, false);
-            Canvas menuCanvas = canvasObject.GetComponent<Canvas>();
-            menuCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            CanvasScaler menuScaler = canvasObject.GetComponent<CanvasScaler>();
-            menuScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            menuScaler.referenceResolution = new Vector2(1920, 1080);
-            menuScaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            menuScaler.matchWidthOrHeight = 0.5f;
-        }
-
-        EditorSceneManager.MarkSceneDirty(menuScene);
-        EditorSceneManager.SaveScene(menuScene);
-        EditorSceneManager.CloseScene(menuScene, true);
-        EditorUtility.DisplayDialog("Main Menu", "Canvas was added to MainMenu.unity. It is now visible in the scene Hierarchy.", "OK");
     }
 
     [MenuItem("Game Foundation/Update Build Settings")]

@@ -15,6 +15,9 @@
     {"key":"CONFIRM_NEW_GAME","value":"Создать новую игру? Существующие сохранения останутся без изменений."},
     {"key":"COMMON_CONFIRM","value":"Создать"},
     {"key":"SAVE_LOAD","value":"Загрузить"},
+    {"key":"SAVE_SLOT_NAME","value":"Сохранение {0}"},
+    {"key":"SAVE_DAY","value":"День {0}"},
+    {"key":"SAVE_PLAY_TIME","value":"Время игры: {0}"},
     {"key":"SAVE_DELETE","value":"Удалить"}
   ]
 }

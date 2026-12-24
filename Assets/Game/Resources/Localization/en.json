@@ -15,6 +15,9 @@
     {"key":"CONFIRM_NEW_GAME","value":"Start a new game? Existing saves will remain untouched."},
     {"key":"COMMON_CONFIRM","value":"Create"},
     {"key":"SAVE_LOAD","value":"Load"},
+    {"key":"SAVE_SLOT_NAME","value":"Save {0}"},
+    {"key":"SAVE_DAY","value":"Day {0}"},
+    {"key":"SAVE_PLAY_TIME","value":"Play time: {0}"},
     {"key":"SAVE_DELETE","value":"Delete"}
   ]
 }

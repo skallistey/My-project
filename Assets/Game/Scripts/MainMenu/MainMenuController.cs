@@ -81,7 +81,12 @@ public sealed class MainMenuController : MonoBehaviour
         canvasRoot = canvas.transform;
         Transform scrollView = canvasRoot.Find("Saves Panel/Content/Save List Scroll View");
         if (scrollView == null) return;
-        if (scrollView.Find("Save Entry Template") != null) return;
+        Transform existingTemplate = scrollView.Find("Save Entry Template");
+        if (existingTemplate != null)
+        {
+            ConfigureSaveEntryTemplate(existingTemplate.gameObject);
+            return;
+        }
 
         GameObject template = new GameObject("Save Entry Template",
             typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
@@ -129,7 +134,71 @@ public sealed class MainMenuController : MonoBehaviour
         deleteElement.preferredWidth = 104;
         deleteElement.flexibleWidth = 0;
 
+        ConfigureSaveEntryTemplate(template);
         template.SetActive(false);
+    }
+
+    private void ConfigureSaveEntryTemplate(GameObject template)
+    {
+        LayoutElement rowElement = template.GetComponent<LayoutElement>();
+        if (rowElement != null)
+        {
+            rowElement.minHeight = 64;
+            rowElement.preferredHeight = 64;
+            rowElement.flexibleHeight = 0;
+        }
+
+        HorizontalLayoutGroup rowLayout = template.GetComponent<HorizontalLayoutGroup>();
+        if (rowLayout != null)
+        {
+            rowLayout.padding = new RectOffset(12, 12, 6, 6);
+            rowLayout.spacing = 8;
+            rowLayout.childControlWidth = true;
+            rowLayout.childControlHeight = true;
+            rowLayout.childForceExpandWidth = false;
+            rowLayout.childForceExpandHeight = true;
+        }
+
+        Transform details = template.transform.Find("Save Details");
+        if (details != null)
+        {
+            LayoutElement detailsElement = details.GetComponent<LayoutElement>();
+            if (detailsElement != null)
+            {
+                detailsElement.minWidth = 80;
+                detailsElement.flexibleWidth = 1;
+            }
+        }
+
+        ConfigureSaveEntryButton(template.transform.Find("SAVE_LOAD"), 132);
+        ConfigureSaveEntryButton(template.transform.Find("SAVE_DELETE"), 132);
+        template.SetActive(false);
+    }
+
+    private static void ConfigureSaveEntryButton(Transform buttonTransform, float width)
+    {
+        if (buttonTransform == null) return;
+        LayoutElement element = buttonTransform.GetComponent<LayoutElement>();
+        if (element != null)
+        {
+            element.minWidth = width;
+            element.preferredWidth = width;
+            element.flexibleWidth = 0;
+            element.minHeight = 44;
+            element.preferredHeight = 44;
+            element.flexibleHeight = 0;
+        }
+
+        Text label = buttonTransform.GetComponentInChildren<Text>(true);
+        if (label != null)
+        {
+            label.fontSize = 14;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.resizeTextForBestFit = false;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.raycastTarget = false;
+        }
     }
 
     private bool HasSceneAuthoredInterface()

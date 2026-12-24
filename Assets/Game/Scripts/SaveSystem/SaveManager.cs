@@ -212,7 +212,23 @@ public static class SaveManager
         string temporaryPath = path + ".tmp";
         File.WriteAllText(temporaryPath, contents);
         if (File.Exists(path))
-            File.Delete(path);
-        File.Move(temporaryPath, path);
+        {
+            string backupPath = path + ".bak";
+            try
+            {
+                if (File.Exists(backupPath)) File.Delete(backupPath);
+                File.Replace(temporaryPath, path, backupPath);
+                if (File.Exists(backupPath)) File.Delete(backupPath);
+            }
+            catch (PlatformNotSupportedException)
+            {
+                File.Delete(path);
+                File.Move(temporaryPath, path);
+            }
+        }
+        else
+        {
+            File.Move(temporaryPath, path);
+        }
     }
 }

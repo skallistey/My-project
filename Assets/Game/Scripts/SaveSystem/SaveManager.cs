@@ -75,7 +75,7 @@ public static class SaveManager
         SaveInfo info = new SaveInfo
         {
             saveId = id,
-            displayName = string.IsNullOrWhiteSpace(displayName) ? "Save " + (GetSaveSlots().Count + 1) : displayName,
+            displayName = string.IsNullOrWhiteSpace(displayName) ? LocalizationManager.Get("SAVE_SLOT_NAME").Replace("{0}", (GetSaveSlots().Count + 1).ToString()) : displayName,
             createdUtc = now.ToString("o"),
             lastPlayedUtc = now.ToString("o"),
             saveVersion = CurrentSaveVersion,

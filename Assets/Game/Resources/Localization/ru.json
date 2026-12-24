@@ -162,20 +162,24 @@
       "value": "Подтвердить"
     },
     {
-      "key": "VIDEO_CANCEL",
-      "value": "Отмена"
-    },
-    {
-      "key": "VIDEO_CONFIRM_COUNTDOWN",
-      "value": "Подтвердите настройки в течение {0} сек."
-    },
-    {
       "key": "VIDEO_SETTINGS_SAVED",
       "value": "Настройки видео сохранены."
     },
     {
-      "key": "VIDEO_SETTINGS_REVERTED",
-      "value": "Предыдущие настройки восстановлены."
+      "key": "VIDEO_UNSAVED_MESSAGE",
+      "value": "Изменения настроек видео не сохранены. Если выйти, они будут отменены. Выйти без сохранения?"
+    },
+    {
+      "key": "VIDEO_DISCARD",
+      "value": "Отменить изменения и выйти"
+    },
+    {
+      "key": "VIDEO_KEEP_EDITING",
+      "value": "Продолжить настройку"
+    },
+    {
+      "key": "VIDEO_PREVIEW_APPLIED",
+      "value": "Настройки применены. Нажмите «Подтвердить», чтобы сохранить."
     }
   ]
 }

@@ -190,7 +190,7 @@ public sealed class MainMenuController : MonoBehaviour
     {
         GameObject section = new GameObject(objectName, typeof(RectTransform));
         section.transform.SetParent(parent, false);
-        SetRect(section.GetComponent<RectTransform>(), new Vector2(0, 0), Vector2.one, Vector2.zero, new Vector2(0, -100));
+        SetRect(section.GetComponent<RectTransform>(), new Vector2(0, 0), Vector2.one, Vector2.zero, new Vector2(0, -20));
         section.SetActive(false);
         return section;
     }

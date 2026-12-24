@@ -1,0 +1,20 @@
+{
+  "language": "en",
+  "entries": [
+    {"key":"GAME_TITLE","value":"Little Farm"},
+    {"key":"MENU_NEW_GAME","value":"New Game"},
+    {"key":"MENU_LOAD","value":"Load Game"},
+    {"key":"MENU_SETTINGS","value":"Settings"},
+    {"key":"MENU_EXIT","value":"Exit"},
+    {"key":"MENU_BACK","value":"Back"},
+    {"key":"SETTINGS_LANGUAGE","value":"Language"},
+    {"key":"LANGUAGE_RU","value":"Русский"},
+    {"key":"LANGUAGE_UK","value":"Українська"},
+    {"key":"LANGUAGE_EN","value":"English"},
+    {"key":"CONFIRM_DELETE_SAVE","value":"Delete this save? This action cannot be undone."},
+    {"key":"CONFIRM_NEW_GAME","value":"Start a new game? Existing saves will remain untouched."},
+    {"key":"COMMON_CONFIRM","value":"Create"},
+    {"key":"SAVE_LOAD","value":"Load"},
+    {"key":"SAVE_DELETE","value":"Delete"}
+  ]
+}

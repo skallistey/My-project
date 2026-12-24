@@ -1,0 +1,319 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/// <summary>
+/// Главное меню создаёт интерфейс программно, поэтому визуальную тему можно менять
+/// независимо от систем сохранения, настроек и игрового мира.
+/// </summary>
+public sealed class MainMenuController : MonoBehaviour
+{
+    private Font font;
+    private Transform content;
+    private GameObject mainPanel;
+    private GameObject settingsPanel;
+    private GameObject savesPanel;
+    private GameObject confirmPanel;
+    private Text titleText;
+    private Text statusText;
+    private Action pendingAction;
+    private bool returnToSaveList;
+    private Text confirmText;
+
+    private void Start()
+    {
+        EnsureEventSystem();
+        GameSettings.Apply();
+        LocalizationManager.LoadLanguage(GameSettings.Language);
+        LocalizationManager.LanguageChanged += RefreshLocalization;
+        BuildInterface();
+        ShowMain();
+    }
+
+    private void OnDestroy()
+    {
+        LocalizationManager.LanguageChanged -= RefreshLocalization;
+    }
+
+    private void BuildInterface()
+    {
+        font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        GameObject canvasObject = new GameObject("Main Menu Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        GameObject background = CreatePanel(canvas.transform, "Background", new Color(0.10f, 0.16f, 0.12f, 1f));
+        Stretch(background.GetComponent<RectTransform>());
+
+        mainPanel = CreatePanel(canvas.transform, "Main Panel", new Color(0.07f, 0.10f, 0.08f, 0.92f));
+        SetCentered(mainPanel.GetComponent<RectTransform>(), new Vector2(520, 650));
+        content = CreateVerticalContent(mainPanel.transform);
+
+        titleText = AddText(content, "GAME_TITLE", 42, TextAnchor.MiddleCenter, 100);
+        AddButton(content, "MENU_NEW_GAME", StartNewGame, 64);
+        AddButton(content, "MENU_LOAD", ShowSaves, 64);
+        AddButton(content, "MENU_SETTINGS", ShowSettings, 64);
+        AddButton(content, "MENU_EXIT", ExitGame, 64);
+        statusText = AddText(content, string.Empty, 18, TextAnchor.MiddleCenter, 48);
+
+        settingsPanel = CreatePanel(canvas.transform, "Settings Panel", new Color(0.07f, 0.10f, 0.08f, 0.96f));
+        SetCentered(settingsPanel.GetComponent<RectTransform>(), new Vector2(600, 500));
+        Transform settingsContent = CreateVerticalContent(settingsPanel.transform);
+        AddText(settingsContent, "MENU_SETTINGS", 36, TextAnchor.MiddleCenter, 70);
+        AddText(settingsContent, "SETTINGS_LANGUAGE", 24, TextAnchor.MiddleCenter, 48);
+        AddButton(settingsContent, "LANGUAGE_RU", () => LocalizationManager.SetLanguage("ru"), 54);
+        AddButton(settingsContent, "LANGUAGE_UK", () => LocalizationManager.SetLanguage("uk"), 54);
+        AddButton(settingsContent, "LANGUAGE_EN", () => LocalizationManager.SetLanguage("en"), 54);
+        AddButton(settingsContent, "MENU_BACK", ShowMain, 58);
+
+        savesPanel = CreatePanel(canvas.transform, "Saves Panel", new Color(0.07f, 0.10f, 0.08f, 0.96f));
+        SetCentered(savesPanel.GetComponent<RectTransform>(), new Vector2(850, 720));
+        savesContent = CreateVerticalContent(savesPanel.transform);
+        AddText(savesContent, "MENU_LOAD", 36, TextAnchor.MiddleCenter, 70);
+        AddButton(savesContent, "MENU_BACK", ShowMain, 58);
+
+        confirmPanel = CreatePanel(canvas.transform, "Confirm Panel", new Color(0.07f, 0.10f, 0.08f, 0.98f));
+        SetCentered(confirmPanel.GetComponent<RectTransform>(), new Vector2(600, 300));
+        Transform confirmContent = CreateVerticalContent(confirmPanel.transform);
+        confirmText = AddText(confirmContent, "CONFIRM_NEW_GAME", 26, TextAnchor.MiddleCenter, 90);
+        AddButton(confirmContent, "COMMON_CONFIRM", ExecutePendingAction, 58);
+        AddButton(confirmContent, "MENU_BACK", CancelConfirmation, 58);
+    }
+
+    private Transform savesContent;
+
+    private Transform CreateVerticalContent(Transform parent)
+    {
+        GameObject container = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup));
+        container.transform.SetParent(parent, false);
+        RectTransform rect = container.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.08f, 0.05f);
+        rect.anchorMax = new Vector2(0.92f, 0.95f);
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        VerticalLayoutGroup layout = container.GetComponent<VerticalLayoutGroup>();
+        layout.spacing = 14;
+        layout.childAlignment = TextAnchor.MiddleCenter;
+        layout.childControlWidth = true;
+        layout.childControlHeight = false;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+        return container.transform;
+    }
+
+    private GameObject CreatePanel(Transform parent, string objectName, Color color)
+    {
+        GameObject panel = new GameObject(objectName, typeof(RectTransform), typeof(Image));
+        panel.transform.SetParent(parent, false);
+        panel.GetComponent<Image>().color = color;
+        return panel;
+    }
+
+    private Text AddText(Transform parent, string key, int size, TextAnchor alignment, float height)
+    {
+        GameObject go = new GameObject(key, typeof(RectTransform), typeof(Text), typeof(LayoutElement));
+        go.transform.SetParent(parent, false);
+        Text text = go.GetComponent<Text>();
+        text.font = font;
+        text.fontSize = size;
+        text.alignment = alignment;
+        text.color = Color.white;
+        text.text = LocalizationManager.Get(key);
+        go.GetComponent<LayoutElement>().preferredHeight = height;
+        return text;
+    }
+
+    private Button AddButton(Transform parent, string key, Action action, float height)
+    {
+        GameObject go = new GameObject(key, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+        go.transform.SetParent(parent, false);
+        Image image = go.GetComponent<Image>();
+        image.color = new Color(0.24f, 0.34f, 0.25f, 1f);
+        Button button = go.GetComponent<Button>();
+        button.targetGraphic = image;
+        button.onClick.AddListener(() => action?.Invoke());
+        go.GetComponent<LayoutElement>().preferredHeight = height;
+
+        Text label = AddText(go.transform, key + " Label", 24, TextAnchor.MiddleCenter, height);
+        RectTransform labelRect = label.GetComponent<RectTransform>();
+        Stretch(labelRect);
+        return button;
+    }
+
+    private void ShowMain()
+    {
+        SetVisible(mainPanel, true);
+        SetVisible(settingsPanel, false);
+        SetVisible(savesPanel, false);
+        SetVisible(confirmPanel, false);
+        if (statusText != null) statusText.text = string.Empty;
+        RefreshLocalization();
+    }
+
+    private void ShowSettings()
+    {
+        SetVisible(mainPanel, false);
+        SetVisible(settingsPanel, true);
+        SetVisible(savesPanel, false);
+        SetVisible(confirmPanel, false);
+    }
+
+    private void ShowSaves()
+    {
+        SetVisible(mainPanel, false);
+        SetVisible(settingsPanel, false);
+        SetVisible(savesPanel, true);
+        SetVisible(confirmPanel, false);
+        RebuildSaveList();
+    }
+
+    private void StartNewGame()
+    {
+        if (SaveManager.GetSaveSlots().Count > 0)
+        {
+            ShowConfirmation("CONFIRM_NEW_GAME", ConfirmNewGame, false);
+            return;
+        }
+        ConfirmNewGame();
+    }
+
+    private void ConfirmNewGame()
+    {
+        string id = SaveManager.CreateNewSave();
+        SaveManager.LoadSave(id);
+    }
+
+    private void ShowConfirmation(string localizationKey, Action action, bool backToSaves)
+    {
+        pendingAction = action;
+        returnToSaveList = backToSaves;
+        confirmText.text = LocalizationManager.Get(localizationKey);
+        SetVisible(mainPanel, false);
+        SetVisible(settingsPanel, false);
+        SetVisible(savesPanel, false);
+        SetVisible(confirmPanel, true);
+    }
+
+    private void ExecutePendingAction()
+    {
+        Action action = pendingAction;
+        pendingAction = null;
+        action?.Invoke();
+    }
+
+    private void CancelConfirmation()
+    {
+        pendingAction = null;
+        if (returnToSaveList) ShowSaves();
+        else ShowMain();
+    }
+
+    private void RebuildSaveList()
+    {
+        for (int i = savesContent.childCount - 1; i >= 0; i--)
+        {
+            Transform child = savesContent.GetChild(i);
+            if (child.name.StartsWith("Save Entry", StringComparison.Ordinal))
+                Destroy(child.gameObject);
+        }
+
+        List<SaveInfo> slots = SaveManager.GetSaveSlots();
+        foreach (SaveInfo info in slots)
+        {
+            GameObject row = new GameObject("Save Entry " + info.saveId, typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+            row.transform.SetParent(savesContent, false);
+            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 8;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            row.GetComponent<LayoutElement>().preferredHeight = 56;
+
+            Text label = AddText(row.transform, info.displayName + " Label", 18, TextAnchor.MiddleLeft, 56);
+            label.text = info.displayName + "  |  " + FormatDate(info.lastPlayedUtc);
+            LayoutElement labelLayout = label.GetComponent<LayoutElement>();
+            labelLayout.flexibleWidth = 1;
+            AddButton(row.transform, "SAVE_LOAD", () => SaveManager.LoadSave(info.saveId), 56).GetComponent<LayoutElement>().preferredWidth = 130;
+            AddButton(row.transform, "SAVE_DELETE", () =>
+            {
+                ShowConfirmation("CONFIRM_DELETE_SAVE", () =>
+                {
+                    SaveManager.DeleteSave(info.saveId);
+                    ShowSaves();
+                }, true);
+            }, 56).GetComponent<LayoutElement>().preferredWidth = 130;
+        }
+    }
+
+    private static string FormatDate(string utc)
+    {
+        if (DateTime.TryParse(utc, null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime date))
+            return date.ToLocalTime().ToString("g");
+        return utc;
+    }
+
+    private void ExitGame()
+    {
+        Application.Quit();
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
+    }
+
+    private void RefreshLocalization()
+    {
+        if (titleText != null) titleText.text = LocalizationManager.Get("GAME_TITLE");
+        RefreshTexts(transform);
+        if (savesPanel != null && savesPanel.activeSelf)
+            RebuildSaveList();
+    }
+
+    private void RefreshTexts(Transform root)
+    {
+        foreach (Text text in root.GetComponentsInChildren<Text>(true))
+        {
+            string key = text.gameObject.name;
+            if (key.EndsWith(" Label", StringComparison.Ordinal))
+                key = key.Substring(0, key.Length - 6);
+            if (key.StartsWith("MENU_") || key.StartsWith("SETTINGS_") ||
+                key.StartsWith("LANGUAGE_") || key.StartsWith("COMMON_") ||
+                key.StartsWith("CONFIRM_") || key.StartsWith("SAVE_"))
+                text.text = LocalizationManager.Get(key);
+        }
+    }
+
+    private static void SetVisible(GameObject target, bool visible)
+    {
+        if (target != null) target.SetActive(visible);
+    }
+
+    private static void SetCentered(RectTransform rect, Vector2 size)
+    {
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = size;
+        rect.anchoredPosition = Vector2.zero;
+    }
+
+    private static void Stretch(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+    }
+
+    private static void EnsureEventSystem()
+    {
+        if (EventSystem.current != null) return;
+        GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+    }
+}

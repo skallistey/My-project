@@ -152,6 +152,30 @@
     {
       "key": "COMMON_OFF",
       "value": "Off"
+    },
+    {
+      "key": "VIDEO_APPLY",
+      "value": "Apply"
+    },
+    {
+      "key": "VIDEO_CONFIRM",
+      "value": "Confirm"
+    },
+    {
+      "key": "VIDEO_CANCEL",
+      "value": "Cancel"
+    },
+    {
+      "key": "VIDEO_CONFIRM_COUNTDOWN",
+      "value": "Confirm settings within {0} sec."
+    },
+    {
+      "key": "VIDEO_SETTINGS_SAVED",
+      "value": "Video settings saved."
+    },
+    {
+      "key": "VIDEO_SETTINGS_REVERTED",
+      "value": "Previous settings restored."
     }
   ]
 }

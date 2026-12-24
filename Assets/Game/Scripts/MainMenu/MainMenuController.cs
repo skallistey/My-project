@@ -131,12 +131,17 @@ public sealed class MainMenuController : MonoBehaviour
         languageValueText = AddText(languageButton.transform, "LANGUAGE_RU", 22, TextAnchor.MiddleCenter, 52);
         Stretch(languageValueText.GetComponent<RectTransform>());
 
-        languageDropdownPanel = CreatePanel(generalContent, "Language Dropdown Options", new Color(0.10f, 0.15f, 0.11f, 1f));
-        SetRect(languageDropdownPanel.GetComponent<RectTransform>(), new Vector2(0.52f, 1), new Vector2(1, 1), new Vector2(0, -340), new Vector2(-18, -190));
+        languageDropdownPanel = CreatePanel(generalContent, "Language Dropdown Options", new Color(0.10f, 0.15f, 0.11f, 0f));
+        Image languageDropdownBackground = languageDropdownPanel.GetComponent<Image>();
+        languageDropdownBackground.raycastTarget = false;
+        SetRect(languageDropdownPanel.GetComponent<RectTransform>(), new Vector2(0.52f, 1), new Vector2(1, 1), new Vector2(0, -318), new Vector2(-18, -190));
         Transform languageOptions = CreateVerticalContent(languageDropdownPanel.transform);
-        AddButton(languageOptions, "LANGUAGE_RU", () => SelectLanguage("ru"), 44);
-        AddButton(languageOptions, "LANGUAGE_UK", () => SelectLanguage("uk"), 44);
-        AddButton(languageOptions, "LANGUAGE_EN", () => SelectLanguage("en"), 44);
+        VerticalLayoutGroup languageLayout = languageOptions.GetComponent<VerticalLayoutGroup>();
+        languageLayout.spacing = 5;
+        languageLayout.childAlignment = TextAnchor.UpperCenter;
+        AddLanguageOption(languageOptions, "LANGUAGE_RU", "ru");
+        AddLanguageOption(languageOptions, "LANGUAGE_UK", "uk");
+        AddLanguageOption(languageOptions, "LANGUAGE_EN", "en");
         languageDropdownPanel.SetActive(false);
 
         settingsVideoContent = CreateSettingsSection(settingsRight.transform, "Video Settings Content");
@@ -193,7 +198,7 @@ public sealed class MainMenuController : MonoBehaviour
     private void BuildVideoSettings(Transform parent)
     {
         CreateOptionLabel(parent, "VIDEO_RESOLUTION", 0);
-        videoResolutionDropdown = CreateDropdown(parent, 0);
+        videoResolutionDropdown = CreateDropdown(parent, 0, true);
         availableResolutions.Clear();
         availableResolutions.AddRange(Screen.resolutions);
         if (availableResolutions.Count == 0) availableResolutions.Add(Screen.currentResolution);
@@ -413,7 +418,21 @@ public sealed class MainMenuController : MonoBehaviour
         SetRect(rect, new Vector2(0, 1), new Vector2(0.48f, 1), new Vector2(8, -90 - row * 82), new Vector2(0, -42 - row * 82));
     }
 
-    private Dropdown CreateDropdown(Transform parent, int row)
+    private void AddLanguageOption(Transform parent, string key, string language)
+    {
+        Button option = AddButton(parent, key, () => SelectLanguage(language), 34);
+        Text label = option.GetComponentInChildren<Text>(true);
+        if (label != null)
+        {
+            label.fontSize = 20;
+            label.fontStyle = FontStyle.Normal;
+        }
+        LayoutElement layout = option.GetComponent<LayoutElement>();
+        layout.preferredHeight = 34;
+        layout.minHeight = 34;
+    }
+
+    private Dropdown CreateDropdown(Transform parent, int row, bool enhancedScroll = false)
     {
         GameObject go = new GameObject("Setting Dropdown " + row, typeof(RectTransform), typeof(Image), typeof(Dropdown));
         go.transform.SetParent(parent, false);
@@ -429,11 +448,25 @@ public sealed class MainMenuController : MonoBehaviour
         GameObject template = new GameObject("Template", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
         template.transform.SetParent(go.transform, false);
         RectTransform templateRect = template.GetComponent<RectTransform>();
-        SetRect(templateRect, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 150));
+        if (enhancedScroll)
+        {
+            templateRect.anchorMin = Vector2.zero;
+            templateRect.anchorMax = Vector2.zero;
+            templateRect.pivot = new Vector2(0.5f, 1f);
+            templateRect.anchoredPosition = Vector2.zero;
+            templateRect.sizeDelta = new Vector2(0, 270);
+        }
+        else
+        {
+            SetRect(templateRect, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 150));
+        }
         template.GetComponent<Image>().color = new Color(0.08f, 0.12f, 0.09f, 1f);
         GameObject viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
         viewport.transform.SetParent(template.transform, false);
-        Stretch(viewport.GetComponent<RectTransform>());
+        if (enhancedScroll)
+            SetRect(viewport.GetComponent<RectTransform>(), Vector2.zero, Vector2.one, new Vector2(0, 0), new Vector2(-18, 0));
+        else
+            Stretch(viewport.GetComponent<RectTransform>());
         viewport.GetComponent<Image>().color = Color.white;
         viewport.GetComponent<Mask>().showMaskGraphic = false;
         GameObject content = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
@@ -447,12 +480,15 @@ public sealed class MainMenuController : MonoBehaviour
         content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         GameObject item = new GameObject("Item", typeof(RectTransform), typeof(Toggle), typeof(Image), typeof(LayoutElement));
         item.transform.SetParent(content.transform, false);
-        item.GetComponent<LayoutElement>().preferredHeight = 36;
+        float itemHeight = enhancedScroll ? 44f : 36f;
+        item.GetComponent<LayoutElement>().preferredHeight = itemHeight;
         RectTransform itemRect = item.GetComponent<RectTransform>();
         itemRect.anchorMin = new Vector2(0, 1); itemRect.anchorMax = new Vector2(1, 1);
-        itemRect.pivot = new Vector2(0.5f, 1); itemRect.sizeDelta = new Vector2(0, 36);
+        itemRect.pivot = new Vector2(0.5f, 1); itemRect.sizeDelta = new Vector2(0, itemHeight);
         item.GetComponent<Image>().color = new Color(0.18f, 0.25f, 0.19f, 1f);
-        Text itemText = AddText(item.transform, "Item Label", 17, TextAnchor.MiddleLeft, 36);
+        Text itemText = AddText(item.transform, "Item Label", enhancedScroll ? 21 : 17, TextAnchor.MiddleLeft, itemHeight);
+        if (enhancedScroll)
+            itemText.GetComponent<RectTransform>().offsetMin = new Vector2(12, 0);
         Stretch(itemText.GetComponent<RectTransform>());
         Toggle itemToggle = item.GetComponent<Toggle>();
         itemToggle.targetGraphic = item.GetComponent<Image>();
@@ -461,6 +497,31 @@ public sealed class MainMenuController : MonoBehaviour
         scroll.viewport = viewport.GetComponent<RectTransform>();
         scroll.content = contentRect;
         scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = enhancedScroll ? 55f : 25f;
+        if (enhancedScroll)
+        {
+            GameObject scrollbarObject = new GameObject("Resolution Scrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
+            scrollbarObject.transform.SetParent(template.transform, false);
+            RectTransform scrollbarRect = scrollbarObject.GetComponent<RectTransform>();
+            SetRect(scrollbarRect, new Vector2(1, 0), Vector2.one, new Vector2(-14, 2), new Vector2(0, -2));
+            Image scrollbarBackground = scrollbarObject.GetComponent<Image>();
+            scrollbarBackground.color = new Color(0.05f, 0.08f, 0.06f, 1f);
+
+            GameObject handle = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+            handle.transform.SetParent(scrollbarObject.transform, false);
+            Stretch(handle.GetComponent<RectTransform>());
+            Image handleImage = handle.GetComponent<Image>();
+            handleImage.color = new Color(0.55f, 0.72f, 0.49f, 1f);
+
+            Scrollbar scrollbar = scrollbarObject.GetComponent<Scrollbar>();
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+            scrollbar.handleRect = handle.GetComponent<RectTransform>();
+            scrollbar.targetGraphic = handleImage;
+            scroll.verticalScrollbar = scrollbar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport;
+        }
         dropdown.template = templateRect;
         dropdown.itemText = itemText;
         dropdown.itemImage = item.GetComponent<Image>();

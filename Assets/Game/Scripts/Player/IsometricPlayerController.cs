@@ -35,7 +35,6 @@ public sealed class IsometricPlayerController : MonoBehaviour
     private LineRenderer routeLine;
     private Material routeMaterial;
     private float verticalVelocity;
-    private Vector3 keyboardMoveDirection;
     private int waypointIndex;
     private float groundY;
     private Vector3 gridOrigin;
@@ -92,45 +91,10 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private void Update()
     {
-        HandleKeyboardInput();
-
-        // Keyboard movement takes priority while a WASD key is held.
-        if (keyboardMoveDirection.sqrMagnitude < 0.001f)
-            HandleMouseClick();
+        HandleMouseClick();
 
         MoveAlongPath();
         UpdateRouteLine();
-    }
-
-    private void HandleKeyboardInput()
-    {
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null)
-        {
-            keyboardMoveDirection = Vector3.zero;
-            return;
-        }
-
-        Vector2 input = Vector2.zero;
-        if (keyboard.wKey.isPressed) input.y += 1f;
-        if (keyboard.sKey.isPressed) input.y -= 1f;
-        if (keyboard.dKey.isPressed) input.x += 1f;
-        if (keyboard.aKey.isPressed) input.x -= 1f;
-
-        if (input.sqrMagnitude < 0.001f)
-        {
-            keyboardMoveDirection = Vector3.zero;
-            return;
-        }
-
-        Vector3 forward = gameCamera != null ? gameCamera.transform.forward : Vector3.forward;
-        Vector3 right = gameCamera != null ? gameCamera.transform.right : Vector3.right;
-        forward = Vector3.ProjectOnPlane(forward, Vector3.up).normalized;
-        right = Vector3.ProjectOnPlane(right, Vector3.up).normalized;
-
-        keyboardMoveDirection = (forward * input.y + right * input.x).normalized;
-        waypoints.Clear();
-        waypointIndex = 0;
     }
 
     private void HandleMouseClick()
@@ -351,16 +315,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
     {
         Vector3 horizontalVelocity = Vector3.zero;
 
-        if (keyboardMoveDirection.sqrMagnitude > 0.001f)
-        {
-            horizontalVelocity = keyboardMoveDirection * moveSpeed;
-            Quaternion targetRotation = Quaternion.LookRotation(keyboardMoveDirection, Vector3.up);
-            transform.rotation = Quaternion.RotateTowards(
-                transform.rotation,
-                targetRotation,
-                rotationSpeed * Time.deltaTime);
-        }
-        else if (waypointIndex < waypoints.Count)
+        if (waypointIndex < waypoints.Count)
         {
             Vector3 target = waypoints[waypointIndex];
             Vector3 direction = Vector3.ProjectOnPlane(target - transform.position, Vector3.up);

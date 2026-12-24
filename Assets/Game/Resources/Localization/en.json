@@ -180,6 +180,50 @@
     {
       "key": "VIDEO_PREVIEW_APPLIED",
       "value": "Settings applied. Press Confirm to save."
+    },
+    {
+      "key": "PAUSE_TITLE",
+      "value": "Paused"
+    },
+    {
+      "key": "PAUSE_CONTINUE",
+      "value": "Continue"
+    },
+    {
+      "key": "PAUSE_SAVE",
+      "value": "Save"
+    },
+    {
+      "key": "PAUSE_EXIT",
+      "value": "Exit to Main Menu"
+    },
+    {
+      "key": "PAUSE_SAVE_TITLE",
+      "value": "New Save"
+    },
+    {
+      "key": "PAUSE_SAVE_HINT",
+      "value": "Save name (up to 24 characters)"
+    },
+    {
+      "key": "PAUSE_SAVE_CONFIRM",
+      "value": "Save"
+    },
+    {
+      "key": "PAUSE_SAVE_CANCEL",
+      "value": "Back"
+    },
+    {
+      "key": "PAUSE_SAVE_EMPTY",
+      "value": "Enter a save name."
+    },
+    {
+      "key": "PAUSE_SAVE_SUCCESS",
+      "value": "Game saved."
+    },
+    {
+      "key": "PAUSE_SAVE_FAILED",
+      "value": "Could not create the save."
     }
   ]
 }

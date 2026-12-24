@@ -180,6 +180,50 @@
     {
       "key": "VIDEO_PREVIEW_APPLIED",
       "value": "Налаштування застосовано. Натисніть «Підтвердити», щоб зберегти."
+    },
+    {
+      "key": "PAUSE_TITLE",
+      "value": "Пауза"
+    },
+    {
+      "key": "PAUSE_CONTINUE",
+      "value": "Продовжити"
+    },
+    {
+      "key": "PAUSE_SAVE",
+      "value": "Зберегти"
+    },
+    {
+      "key": "PAUSE_EXIT",
+      "value": "Вихід до головного меню"
+    },
+    {
+      "key": "PAUSE_SAVE_TITLE",
+      "value": "Нове збереження"
+    },
+    {
+      "key": "PAUSE_SAVE_HINT",
+      "value": "Назва збереження (до 24 символів)"
+    },
+    {
+      "key": "PAUSE_SAVE_CONFIRM",
+      "value": "Зберегти"
+    },
+    {
+      "key": "PAUSE_SAVE_CANCEL",
+      "value": "Назад"
+    },
+    {
+      "key": "PAUSE_SAVE_EMPTY",
+      "value": "Введіть назву збереження."
+    },
+    {
+      "key": "PAUSE_SAVE_SUCCESS",
+      "value": "Гру збережено."
+    },
+    {
+      "key": "PAUSE_SAVE_FAILED",
+      "value": "Не вдалося створити збереження."
     }
   ]
 }

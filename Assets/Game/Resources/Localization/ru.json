@@ -180,6 +180,50 @@
     {
       "key": "VIDEO_PREVIEW_APPLIED",
       "value": "Настройки применены. Нажмите «Подтвердить», чтобы сохранить."
+    },
+    {
+      "key": "PAUSE_TITLE",
+      "value": "Пауза"
+    },
+    {
+      "key": "PAUSE_CONTINUE",
+      "value": "Продолжить"
+    },
+    {
+      "key": "PAUSE_SAVE",
+      "value": "Сохранить"
+    },
+    {
+      "key": "PAUSE_EXIT",
+      "value": "Выход в главное меню"
+    },
+    {
+      "key": "PAUSE_SAVE_TITLE",
+      "value": "Новое сохранение"
+    },
+    {
+      "key": "PAUSE_SAVE_HINT",
+      "value": "Название сохранения (до 24 символов)"
+    },
+    {
+      "key": "PAUSE_SAVE_CONFIRM",
+      "value": "Сохранить"
+    },
+    {
+      "key": "PAUSE_SAVE_CANCEL",
+      "value": "Назад"
+    },
+    {
+      "key": "PAUSE_SAVE_EMPTY",
+      "value": "Введите название сохранения."
+    },
+    {
+      "key": "PAUSE_SAVE_SUCCESS",
+      "value": "Игра сохранена."
+    },
+    {
+      "key": "PAUSE_SAVE_FAILED",
+      "value": "Не удалось создать сохранение."
     }
   ]
 }

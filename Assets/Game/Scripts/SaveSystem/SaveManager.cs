@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
 public static class SaveManager
 {
     private const int CurrentSaveVersion = 1;
+    public const int MaxSaveNameLength = 24;
     private const string InfoFileName = "SaveInfo.json";
     private const string WorldFileName = "WorldData.json";
 
@@ -67,6 +68,13 @@ public static class SaveManager
 
     public static string CreateNewSave(string displayName = null)
     {
+        if (!string.IsNullOrWhiteSpace(displayName))
+        {
+            displayName = displayName.Trim();
+            if (displayName.Length > MaxSaveNameLength)
+                displayName = displayName.Substring(0, MaxSaveNameLength);
+        }
+
         string id = "Save_" + DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff");
         string directory = GetSlotDirectory(id);
         Directory.CreateDirectory(directory);

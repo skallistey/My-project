@@ -162,20 +162,24 @@
       "value": "Confirm"
     },
     {
-      "key": "VIDEO_CANCEL",
-      "value": "Cancel"
-    },
-    {
-      "key": "VIDEO_CONFIRM_COUNTDOWN",
-      "value": "Confirm settings within {0} sec."
-    },
-    {
       "key": "VIDEO_SETTINGS_SAVED",
       "value": "Video settings saved."
     },
     {
-      "key": "VIDEO_SETTINGS_REVERTED",
-      "value": "Previous settings restored."
+      "key": "VIDEO_UNSAVED_MESSAGE",
+      "value": "Video settings have unsaved changes. Leaving now will discard them. Leave without saving?"
+    },
+    {
+      "key": "VIDEO_DISCARD",
+      "value": "Discard changes and leave"
+    },
+    {
+      "key": "VIDEO_KEEP_EDITING",
+      "value": "Continue editing"
+    },
+    {
+      "key": "VIDEO_PREVIEW_APPLIED",
+      "value": "Settings applied. Press Confirm to save."
     }
   ]
 }

@@ -7,6 +7,32 @@ public static class GameSettings
 {
     private const string LanguageKey = "game.language";
     private const string MasterVolumeKey = "game.masterVolume";
+    private const string MusicVolumeKey = "settings.musicVolume";
+    private const string EffectsVolumeKey = "settings.effectsVolume";
+
+    public static float MusicVolume
+    {
+        get => PlayerPrefs.GetFloat(MusicVolumeKey, 1f);
+        set { PlayerPrefs.SetFloat(MusicVolumeKey, Mathf.Clamp01(value)); PlayerPrefs.Save(); }
+    }
+
+    public static float EffectsVolume
+    {
+        get => PlayerPrefs.GetFloat(EffectsVolumeKey, 1f);
+        set { PlayerPrefs.SetFloat(EffectsVolumeKey, Mathf.Clamp01(value)); PlayerPrefs.Save(); }
+    }
+
+    public static bool MusicEnabled
+    {
+        get => PlayerPrefs.GetInt("settings.musicEnabled", 1) == 1;
+        set { PlayerPrefs.SetInt("settings.musicEnabled", value ? 1 : 0); PlayerPrefs.Save(); }
+    }
+
+    public static bool EffectsEnabled
+    {
+        get => PlayerPrefs.GetInt("settings.effectsEnabled", 1) == 1;
+        set { PlayerPrefs.SetInt("settings.effectsEnabled", value ? 1 : 0); PlayerPrefs.Save(); }
+    }
 
     public static string Language
     {
@@ -33,5 +59,67 @@ public static class GameSettings
     public static void Apply()
     {
         AudioListener.volume = MasterVolume;
+        AudioCategorySettings.MusicVolume = MusicVolume;
+        AudioCategorySettings.EffectsVolume = EffectsVolume;
+        AudioCategorySettings.MusicEnabled = MusicEnabled;
+        AudioCategorySettings.EffectsEnabled = EffectsEnabled;
+        ScreenBrightnessOverlay.SetBrightness(PlayerPrefs.GetFloat("settings.brightness", 1f));
+    }
+}
+
+public static class AudioCategorySettings
+{
+    public static float MusicVolume { get; set; } = 1f;
+    public static float EffectsVolume { get; set; } = 1f;
+    public static bool MusicEnabled { get; set; } = true;
+    public static bool EffectsEnabled { get; set; } = true;
+
+    public static void ApplyTo(AudioSource source, bool isMusic)
+    {
+        if (source == null) return;
+        source.volume = isMusic
+            ? (MusicEnabled ? MusicVolume : 0f)
+            : (EffectsEnabled ? EffectsVolume : 0f);
+    }
+}
+
+public sealed class ScreenBrightnessOverlay : MonoBehaviour
+{
+    private static ScreenBrightnessOverlay instance;
+    private UnityEngine.UI.Image overlay;
+
+    public static void SetBrightness(float brightness)
+    {
+        if (instance == null)
+        {
+            GameObject root = new GameObject("Screen Brightness Overlay");
+            instance = root.AddComponent<ScreenBrightnessOverlay>();
+            DontDestroyOnLoad(root);
+        }
+        if (instance.overlay != null)
+            instance.overlay.color = new Color(0f, 0f, 0f, 1f - Mathf.Clamp01(brightness));
+        else
+            instance.pendingBrightness = Mathf.Clamp01(brightness);
+    }
+
+    private float pendingBrightness = 1f;
+
+    private void Awake()
+    {
+        if (instance != null && instance != this) { Destroy(gameObject); return; }
+        instance = this;
+        GameObject canvasObject = new GameObject("Brightness Canvas", typeof(RectTransform), typeof(Canvas));
+        canvasObject.transform.SetParent(transform, false);
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = -1;
+        GameObject imageObject = new GameObject("Brightness", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        imageObject.transform.SetParent(canvasObject.transform, false);
+        RectTransform rect = imageObject.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
+        overlay = imageObject.GetComponent<UnityEngine.UI.Image>();
+        overlay.raycastTarget = false;
+        overlay.color = new Color(0f, 0f, 0f, 1f - pendingBrightness);
     }
 }

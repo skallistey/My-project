@@ -20,7 +20,9 @@ public sealed class MainMenuController : MonoBehaviour
     private GameObject confirmPanel;
     private Text titleText;
     private Text statusText;
-    private string pendingAction;
+    private Action pendingAction;
+    private bool returnToSaveList;
+    private Text confirmText;
 
     private void Start()
     {
@@ -81,9 +83,9 @@ public sealed class MainMenuController : MonoBehaviour
         confirmPanel = CreatePanel(canvas.transform, "Confirm Panel", new Color(0.07f, 0.10f, 0.08f, 0.98f));
         SetCentered(confirmPanel.GetComponent<RectTransform>(), new Vector2(600, 300));
         Transform confirmContent = CreateVerticalContent(confirmPanel.transform);
-        AddText(confirmContent, "CONFIRM_NEW_GAME", 26, TextAnchor.MiddleCenter, 90);
-        AddButton(confirmContent, "COMMON_CONFIRM", ConfirmNewGame, 58);
-        AddButton(confirmContent, "MENU_BACK", ShowMain, 58);
+        confirmText = AddText(confirmContent, "CONFIRM_NEW_GAME", 26, TextAnchor.MiddleCenter, 90);
+        AddButton(confirmContent, "COMMON_CONFIRM", ExecutePendingAction, 58);
+        AddButton(confirmContent, "MENU_BACK", CancelConfirmation, 58);
     }
 
     private Transform savesContent;
@@ -177,8 +179,7 @@ public sealed class MainMenuController : MonoBehaviour
     {
         if (SaveManager.GetSaveSlots().Count > 0)
         {
-            SetVisible(mainPanel, false);
-            SetVisible(confirmPanel, true);
+            ShowConfirmation("CONFIRM_NEW_GAME", ConfirmNewGame, false);
             return;
         }
         ConfirmNewGame();
@@ -188,6 +189,31 @@ public sealed class MainMenuController : MonoBehaviour
     {
         string id = SaveManager.CreateNewSave();
         SaveManager.LoadSave(id);
+    }
+
+    private void ShowConfirmation(string localizationKey, Action action, bool backToSaves)
+    {
+        pendingAction = action;
+        returnToSaveList = backToSaves;
+        confirmText.text = LocalizationManager.Get(localizationKey);
+        SetVisible(mainPanel, false);
+        SetVisible(settingsPanel, false);
+        SetVisible(savesPanel, false);
+        SetVisible(confirmPanel, true);
+    }
+
+    private void ExecutePendingAction()
+    {
+        Action action = pendingAction;
+        pendingAction = null;
+        action?.Invoke();
+    }
+
+    private void CancelConfirmation()
+    {
+        pendingAction = null;
+        if (returnToSaveList) ShowSaves();
+        else ShowMain();
     }
 
     private void RebuildSaveList()
@@ -218,8 +244,11 @@ public sealed class MainMenuController : MonoBehaviour
             AddButton(row.transform, "SAVE_LOAD", () => SaveManager.LoadSave(info.saveId), 56).GetComponent<LayoutElement>().preferredWidth = 130;
             AddButton(row.transform, "SAVE_DELETE", () =>
             {
-                SaveManager.DeleteSave(info.saveId);
-                RebuildSaveList();
+                ShowConfirmation("CONFIRM_DELETE_SAVE", () =>
+                {
+                    SaveManager.DeleteSave(info.saveId);
+                    ShowSaves();
+                }, true);
             }, 56).GetComponent<LayoutElement>().preferredWidth = 130;
         }
     }

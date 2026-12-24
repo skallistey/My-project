@@ -74,20 +74,32 @@ public sealed class MainMenuController : MonoBehaviour
         menuCamera.orthographic = true;
 
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        GameObject canvasObject = new GameObject("Main Menu Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        canvasRoot = canvasObject.transform;
-        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        // Prefer the Canvas authored into MainMenu.unity so it is visible and configurable in the Hierarchy.
+        // Keep a runtime fallback for older scenes that do not contain the Canvas yet.
+        Canvas canvas = GetComponentInChildren<Canvas>(true);
+        if (canvas == null)
+        {
+            GameObject canvasObject = new GameObject("Main Menu Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvasObject.transform.SetParent(transform, false);
+            canvas = canvasObject.GetComponent<Canvas>();
+        }
+        canvasRoot = canvas.transform;
+        canvas.gameObject.SetActive(true);
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        if (canvas.GetComponent<GraphicRaycaster>() == null)
+            canvas.gameObject.AddComponent<GraphicRaycaster>();
+        CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+        if (scaler == null) scaler = canvas.gameObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         scaler.matchWidthOrHeight = 0.5f;
 
         GameObject background = CreatePanel(canvas.transform, "Background", new Color(0.10f, 0.16f, 0.12f, 1f));
         Stretch(background.GetComponent<RectTransform>());
 
         mainPanel = CreatePanel(canvas.transform, "Main Panel", new Color(0.07f, 0.10f, 0.08f, 0.92f));
-        SetCentered(mainPanel.GetComponent<RectTransform>(), new Vector2(440, 560));
+        SetCentered(mainPanel.GetComponent<RectTransform>(), new Vector2(440, 500));
         content = CreateVerticalContent(mainPanel.transform);
 
         titleText = AddText(content, "GAME_TITLE", 34, TextAnchor.MiddleCenter, 78);
@@ -160,7 +172,7 @@ public sealed class MainMenuController : MonoBehaviour
         AddButton(savesContent, "MENU_BACK", ShowMain, 36);
 
         confirmPanel = CreatePanel(canvas.transform, "Confirm Panel", new Color(0.07f, 0.10f, 0.08f, 0.98f));
-        SetCentered(confirmPanel.GetComponent<RectTransform>(), new Vector2(440, 210));
+        SetCentered(confirmPanel.GetComponent<RectTransform>(), new Vector2(460, 230));
         Transform confirmContent = CreateVerticalContent(confirmPanel.transform);
         VerticalLayoutGroup confirmLayout = confirmContent.GetComponent<VerticalLayoutGroup>();
         confirmLayout.spacing = 8;
@@ -661,12 +673,14 @@ public sealed class MainMenuController : MonoBehaviour
         GameObject container = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup));
         container.transform.SetParent(parent, false);
         RectTransform rect = container.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.08f, 0.05f);
-        rect.anchorMax = new Vector2(0.92f, 0.95f);
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
+        // Fixed pixel insets keep controls safely inside their panel at the 1080p reference size.
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = new Vector2(24, 20);
+        rect.offsetMax = new Vector2(-24, -20);
         VerticalLayoutGroup layout = container.GetComponent<VerticalLayoutGroup>();
-        layout.spacing = 14;
+        layout.padding = new RectOffset(0, 0, 0, 0);
+        layout.spacing = 10;
         layout.childAlignment = TextAnchor.MiddleCenter;
         layout.childControlWidth = true;
         layout.childControlHeight = false;

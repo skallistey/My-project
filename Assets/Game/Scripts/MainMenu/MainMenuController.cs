@@ -373,8 +373,13 @@ public sealed class MainMenuController : MonoBehaviour
         Stretch(state.GetComponent<RectTransform>());
         toggle.graphic = null;
         toggle.isOn = value;
-        toggle.onValueChanged.AddListener(on => state.text = on ? LocalizationManager.Get("COMMON_ON") : LocalizationManager.Get("COMMON_OFF"));
-        state.text = value ? LocalizationManager.Get("COMMON_ON") : LocalizationManager.Get("COMMON_OFF");
+        toggle.onValueChanged.AddListener(on =>
+        {
+            state.gameObject.name = on ? "COMMON_ON" : "COMMON_OFF";
+            state.text = LocalizationManager.Get(state.gameObject.name);
+        });
+        state.gameObject.name = value ? "COMMON_ON" : "COMMON_OFF";
+        state.text = LocalizationManager.Get(state.gameObject.name);
         return toggle;
     }
 

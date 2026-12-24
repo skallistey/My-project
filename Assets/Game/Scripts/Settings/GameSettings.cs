@@ -60,8 +60,13 @@ public static class GameSettings
     public static void Apply()
     {
         AudioListener.volume = MasterVolume;
-        int width = PlayerPrefs.GetInt("settings.resolutionWidth", Screen.currentResolution.width);
-        int height = PlayerPrefs.GetInt("settings.resolutionHeight", Screen.currentResolution.height);
+        int width = PlayerPrefs.GetInt("settings.resolutionWidth", 1920);
+        int height = PlayerPrefs.GetInt("settings.resolutionHeight", 1080);
+        bool supported = (width == 1024 && height == 768) ||
+            (width == 1280 && height == 720) || (width == 1280 && height == 1024) ||
+            (width == 1366 && height == 768) || (width == 1600 && height == 900) ||
+            (width == 1920 && height == 1080);
+        if (!supported) { width = 1920; height = 1080; }
         int displayMode = PlayerPrefs.GetInt("settings.displayMode", Screen.fullScreen ? 0 : 1);
         Screen.fullScreenMode = displayMode == 2 ? FullScreenMode.FullScreenWindow :
             displayMode == 1 ? FullScreenMode.Windowed : FullScreenMode.ExclusiveFullScreen;

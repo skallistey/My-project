@@ -46,6 +46,41 @@ public sealed class MainMenuController : MonoBehaviour
     private bool draftVsync;
     private int draftQuality;
 
+
+    private static readonly Vector2Int[] SupportedResolutionSizes =
+    {
+        new Vector2Int(1024, 768),
+        new Vector2Int(1280, 720),
+        new Vector2Int(1280, 1024),
+        new Vector2Int(1366, 768),
+        new Vector2Int(1600, 900),
+        new Vector2Int(1920, 1080)
+    };
+
+    private void AddSupportedResolutions()
+    {
+        availableResolutions.Clear();
+        foreach (Vector2Int size in SupportedResolutionSizes)
+        {
+            Resolution resolution = new Resolution();
+            resolution.width = size.x;
+            resolution.height = size.y;
+            availableResolutions.Add(resolution);
+        }
+    }
+
+    private Canvas FindResolutionCanvas()
+    {
+        Transform container = transform.Find("Main Menu Canvas");
+        if (container == null) return GetComponentInChildren<Canvas>(true);
+
+        string exactName = "Layout_" + Screen.width + "x" + Screen.height;
+        Transform exact = container.Find(exactName);
+        if (exact == null) exact = container.Find("Layout_1920x1080");
+        if (exact == null && container.childCount > 0) exact = container.GetChild(0);
+        return exact != null ? exact.GetComponent<Canvas>() : null;
+    }
+
     private void Start()
     {
         EnsureEventSystem();
@@ -76,7 +111,7 @@ public sealed class MainMenuController : MonoBehaviour
     public void EnsureSaveEntryTemplateForEditor()
     {
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        Canvas canvas = GetComponentInChildren<Canvas>(true);
+        Canvas canvas = FindResolutionCanvas();
         if (canvas == null) return;
         canvasRoot = canvas.transform;
         Transform scrollView = canvasRoot.Find("Saves Panel/Content/Save List Scroll View");
@@ -287,7 +322,8 @@ public sealed class MainMenuController : MonoBehaviour
     private bool HasSceneAuthoredInterface()
     {
         Transform canvas = transform.Find("Main Menu Canvas");
-        return canvas != null && canvas.Find("Main Panel") != null;
+        Canvas selected = FindResolutionCanvas();
+        return canvas != null && selected != null && selected.transform.Find("Main Panel") != null;
     }
 
     private Transform FindUi(string path)
@@ -312,15 +348,13 @@ public sealed class MainMenuController : MonoBehaviour
     private void BindSceneAuthoredInterface()
     {
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        Canvas canvas = GetComponentInChildren<Canvas>(true);
+        Canvas canvas = FindResolutionCanvas();
         canvasRoot = canvas.transform;
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
         if (scaler == null) scaler = canvas.gameObject.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+        scaler.scaleFactor = 1f;
         if (canvas.GetComponent<GraphicRaycaster>() == null) canvas.gameObject.AddComponent<GraphicRaycaster>();
 
         mainPanel = FindUi("Main Panel").gameObject;
@@ -377,8 +411,7 @@ public sealed class MainMenuController : MonoBehaviour
             }
         }
         availableResolutions.Clear();
-        availableResolutions.AddRange(Screen.resolutions);
-        if (availableResolutions.Count == 0) availableResolutions.Add(Screen.currentResolution);
+        AddSupportedResolutions();
         List<string> resolutionOptions = new List<string>();
         int currentResolution = 0;
         for (int i = 0; i < availableResolutions.Count; i++)
@@ -610,8 +643,7 @@ public sealed class MainMenuController : MonoBehaviour
         CreateOptionLabel(parent, "VIDEO_RESOLUTION", 0);
         videoResolutionDropdown = CreateDropdown(parent, 0, true);
         availableResolutions.Clear();
-        availableResolutions.AddRange(Screen.resolutions);
-        if (availableResolutions.Count == 0) availableResolutions.Add(Screen.currentResolution);
+        AddSupportedResolutions();
         List<string> resolutionOptions = new List<string>();
         int currentResolution = 0;
         for (int i = 0; i < availableResolutions.Count; i++)

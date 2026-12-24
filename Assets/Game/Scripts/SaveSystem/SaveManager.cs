@@ -91,7 +91,7 @@ public static class SaveManager
         };
 
         WorldSaveData world = CaptureCurrentWorld();
-        world.sceneName = "IsometricPrototype";
+        world.sceneName = "IsometricWorld";
         WriteJsonAtomic(Path.Combine(directory, InfoFileName), JsonUtility.ToJson(new SaveInfoWrapper { info = info }, true));
         WriteJsonAtomic(Path.Combine(directory, WorldFileName), JsonUtility.ToJson(world, true));
         activeSaveId = id;
@@ -109,6 +109,10 @@ public static class SaveManager
             WorldSaveData data = JsonUtility.FromJson<WorldSaveData>(File.ReadAllText(worldPath));
             if (data == null || data.saveVersion > CurrentSaveVersion || string.IsNullOrEmpty(data.sceneName))
                 return false;
+
+            // Legacy saves created before IsometricWorld existed should open the current world.
+            if (data.sceneName == "IsometricPrototype")
+                data.sceneName = "IsometricWorld";
 
             pendingLoad = data;
             activeSaveId = saveId;

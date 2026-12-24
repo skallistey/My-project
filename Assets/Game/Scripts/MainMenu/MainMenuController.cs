@@ -151,24 +151,24 @@ public sealed class MainMenuController : MonoBehaviour
         ShowSettingsSection("general");
 
         savesPanel = CreatePanel(canvas.transform, "Saves Panel", new Color(0.07f, 0.10f, 0.08f, 0.96f));
-        SetCentered(savesPanel.GetComponent<RectTransform>(), new Vector2(850, 720));
+        SetCentered(savesPanel.GetComponent<RectTransform>(), new Vector2(760, 600));
         savesContent = CreateVerticalContent(savesPanel.transform);
-        AddText(savesContent, "MENU_LOAD", 36, TextAnchor.MiddleCenter, 70);
-        AddButton(savesContent, "MENU_BACK", ShowMain, 58);
+        AddText(savesContent, "MENU_LOAD", 30, TextAnchor.MiddleCenter, 54);
+        AddButton(savesContent, "MENU_BACK", ShowMain, 44);
 
         confirmPanel = CreatePanel(canvas.transform, "Confirm Panel", new Color(0.07f, 0.10f, 0.08f, 0.98f));
-        SetCentered(confirmPanel.GetComponent<RectTransform>(), new Vector2(600, 300));
+        SetCentered(confirmPanel.GetComponent<RectTransform>(), new Vector2(520, 250));
         Transform confirmContent = CreateVerticalContent(confirmPanel.transform);
-        confirmText = AddText(confirmContent, "CONFIRM_NEW_GAME", 26, TextAnchor.MiddleCenter, 90);
-        AddButton(confirmContent, "COMMON_CONFIRM", ExecutePendingAction, 58);
-        AddButton(confirmContent, "MENU_BACK", CancelConfirmation, 58);
+        confirmText = AddText(confirmContent, "CONFIRM_NEW_GAME", 22, TextAnchor.MiddleCenter, 72);
+        AddButton(confirmContent, "COMMON_CONFIRM", ExecutePendingAction, 44);
+        AddButton(confirmContent, "MENU_BACK", CancelConfirmation, 44);
 
         unsavedVideoDialog = CreatePanel(canvas.transform, "Unsaved Video Settings Dialog", new Color(0.07f, 0.10f, 0.08f, 0.99f));
-        SetCentered(unsavedVideoDialog.GetComponent<RectTransform>(), new Vector2(620, 280));
+        SetCentered(unsavedVideoDialog.GetComponent<RectTransform>(), new Vector2(540, 250));
         Transform unsavedContent = CreateVerticalContent(unsavedVideoDialog.transform);
-        AddText(unsavedContent, "VIDEO_UNSAVED_MESSAGE", 24, TextAnchor.MiddleCenter, 100);
-        AddButton(unsavedContent, "VIDEO_DISCARD", DiscardVideoChangesAndLeave, 54);
-        AddButton(unsavedContent, "VIDEO_KEEP_EDITING", KeepEditingVideoSettings, 54);
+        AddText(unsavedContent, "VIDEO_UNSAVED_MESSAGE", 21, TextAnchor.MiddleCenter, 76);
+        AddButton(unsavedContent, "VIDEO_DISCARD", DiscardVideoChangesAndLeave, 44);
+        AddButton(unsavedContent, "VIDEO_KEEP_EDITING", KeepEditingVideoSettings, 44);
         unsavedVideoDialog.SetActive(false);
     }
 
@@ -702,7 +702,7 @@ public sealed class MainMenuController : MonoBehaviour
         button.onClick.AddListener(() => action?.Invoke());
         go.GetComponent<LayoutElement>().preferredHeight = height;
 
-        Text label = AddText(go.transform, key, 24, TextAnchor.MiddleCenter, height);
+        Text label = AddText(go.transform, key, 20, TextAnchor.MiddleCenter, height);
         RectTransform labelRect = label.GetComponent<RectTransform>();
         Stretch(labelRect);
         return button;
@@ -793,17 +793,17 @@ public sealed class MainMenuController : MonoBehaviour
             GameObject row = new GameObject("Save Entry " + info.saveId, typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
             row.transform.SetParent(savesContent, false);
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 8;
+            layout.spacing = 5;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
-            row.GetComponent<LayoutElement>().preferredHeight = 56;
+            row.GetComponent<LayoutElement>().preferredHeight = 44;
 
-            Text label = AddText(row.transform, info.displayName + " Label", 18, TextAnchor.MiddleLeft, 56);
+            Text label = AddText(row.transform, info.displayName + " Label", 16, TextAnchor.MiddleLeft, 44);
             label.text = GetLocalizedSaveName(info.displayName) + "  |  " + FormatDate(info.lastPlayedUtc);
             LayoutElement labelLayout = label.GetComponent<LayoutElement>();
             labelLayout.flexibleWidth = 1;
-            AddButton(row.transform, "SAVE_LOAD", () => SaveManager.LoadSave(info.saveId), 56).GetComponent<LayoutElement>().preferredWidth = 130;
+            AddButton(row.transform, "SAVE_LOAD", () => SaveManager.LoadSave(info.saveId), 40).GetComponent<LayoutElement>().preferredWidth = 104;
             AddButton(row.transform, "SAVE_DELETE", () =>
             {
                 ShowConfirmation("CONFIRM_DELETE_SAVE", () =>
@@ -811,7 +811,7 @@ public sealed class MainMenuController : MonoBehaviour
                     SaveManager.DeleteSave(info.saveId);
                     ShowSaves();
                 }, true);
-            }, 56).GetComponent<LayoutElement>().preferredWidth = 130;
+            }, 40).GetComponent<LayoutElement>().preferredWidth = 104;
         }
     }
 

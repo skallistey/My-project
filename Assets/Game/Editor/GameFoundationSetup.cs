@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;\nusing UnityEngine.UI;
+using UnityEngine.InputSystem.UI;\nusing UnityEngine.UI;\nusing UnityEngine.SceneManagement;
 
 /// <summary>
 /// Одноразовая настройка стартовой сцены и Build Settings.
@@ -60,6 +60,59 @@ public static class GameFoundationSetup
             "Main Menu created",
             "MainMenu scene was created and placed first in Build Settings. Existing scenes were preserved.",
             "OK");
+    }
+
+    [MenuItem("Game Foundation/Add Canvas to Existing Main Menu")]
+    public static void AddCanvasToExistingMainMenu()
+    {
+        if (!System.IO.File.Exists(MenuScenePath))
+        {
+            EditorUtility.DisplayDialog("Main Menu", "MainMenu.unity was not found. Create the Main Menu scene first.", "OK");
+            return;
+        }
+
+        // Open additively so the user's currently open scene is not replaced.
+        var menuScene = EditorSceneManager.OpenScene(MenuScenePath, OpenSceneMode.Additive);
+        GameObject menuRoot = null;
+        foreach (GameObject root in menuScene.GetRootGameObjects())
+        {
+            if (root.name == "MainMenu")
+            {
+                menuRoot = root;
+                break;
+            }
+        }
+
+        if (menuRoot == null)
+        {
+            EditorSceneManager.CloseScene(menuScene, true);
+            EditorUtility.DisplayDialog("Main Menu", "The MainMenu root object was not found. The scene was left unchanged.", "OK");
+            return;
+        }
+
+        Canvas existingCanvas = menuRoot.GetComponentInChildren<Canvas>(true);
+        if (existingCanvas == null)
+        {
+            GameObject canvasObject = new GameObject(
+                "Main Menu Canvas",
+                typeof(RectTransform),
+                typeof(Canvas),
+                typeof(CanvasScaler),
+                typeof(GraphicRaycaster));
+            canvasObject.transform.SetParent(menuRoot.transform, false);
+            Canvas menuCanvas = canvasObject.GetComponent<Canvas>();
+            menuCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            CanvasScaler menuScaler = canvasObject.GetComponent<CanvasScaler>();
+            menuScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            menuScaler.referenceResolution = new Vector2(1920, 1080);
+            menuScaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            menuScaler.matchWidthOrHeight = 0.5f;
+        }
+
+        EditorSceneManager.MarkSceneDirty(menuScene);
+        EditorSceneManager.SaveScene(menuScene);
+        EditorSceneManager.CloseScene(menuScene, true);
+        EditorUtility.DisplayDialog("Main Menu", "Canvas was added to MainMenu.unity. It is now visible in the scene Hierarchy.", "OK");
     }
 
     [MenuItem("Game Foundation/Update Build Settings")]

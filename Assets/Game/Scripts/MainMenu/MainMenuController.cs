@@ -125,8 +125,10 @@ public sealed class MainMenuController : MonoBehaviour
         AddButton(languageOptions, "LANGUAGE_EN", () => SelectLanguage("en"), 44);
         languageDropdownPanel.SetActive(false);
 
-        settingsVideoContent = CreateSettingsPlaceholder(settingsRight.transform, "SETTINGS_VIDEO", "SETTINGS_VIDEO_DESCRIPTION");
-        settingsAudioContent = CreateSettingsPlaceholder(settingsRight.transform, "SETTINGS_AUDIO", "SETTINGS_AUDIO_DESCRIPTION");
+        settingsVideoContent = CreateSettingsSection(settingsRight.transform, "Video Settings Content");
+        BuildVideoSettings(settingsVideoContent.transform);
+        settingsAudioContent = CreateSettingsSection(settingsRight.transform, "Audio Settings Content");
+        BuildAudioSettings(settingsAudioContent.transform);
         ShowSettingsSection("general");
 
         savesPanel = CreatePanel(canvas.transform, "Saves Panel", new Color(0.07f, 0.10f, 0.08f, 0.96f));
@@ -155,6 +157,162 @@ public sealed class MainMenuController : MonoBehaviour
         button.onClick.AddListener(() => action?.Invoke());
         go.GetComponent<LayoutElement>().preferredHeight = height;
         return button;
+    }
+
+    private GameObject CreateSettingsSection(Transform parent, string objectName)
+    {
+        GameObject section = new GameObject(objectName, typeof(RectTransform));
+        section.transform.SetParent(parent, false);
+        SetRect(section.GetComponent<RectTransform>(), new Vector2(0, 0), Vector2.one, Vector2.zero, new Vector2(0, -100));
+        section.SetActive(false);
+        return section;
+    }
+
+    private void BuildVideoSettings(Transform parent)
+    {
+        CreateOptionLabel(parent, "VIDEO_RESOLUTION", 0);
+        Dropdown resolution = CreateDropdown(parent, 0);
+        List<Resolution> resolutions = new List<Resolution>(Screen.resolutions);
+        if (resolutions.Count == 0)
+            resolutions.Add(Screen.currentResolution);
+        resolution.ClearOptions();
+        List<string> options = new List<string>();
+        int selected = 0;
+        for (int i = 0; i < resolutions.Count; i++)
+        {
+            Resolution item = resolutions[i];
+            options.Add(item.width + " x " + item.height);
+            if (item.width == Screen.width && item.height == Screen.height) selected = i;
+        }
+        resolution.AddOptions(options);
+        resolution.value = selected;
+        resolution.onValueChanged.AddListener(index =>
+        {
+            Resolution item = resolutions[Mathf.Clamp(index, 0, resolutions.Count - 1)];
+            Screen.SetResolution(item.width, item.height, Screen.fullScreen);
+        });
+
+        CreateOptionLabel(parent, "VIDEO_DISPLAY_MODE", 1);
+        Dropdown displayMode = CreateDropdown(parent, 1);
+        displayMode.AddOptions(new List<string> {
+            LocalizationManager.Get("VIDEO_FULLSCREEN"),
+            LocalizationManager.Get("VIDEO_WINDOWED"),
+            LocalizationManager.Get("VIDEO_BORDERLESS")
+        });
+        displayMode.value = Screen.fullScreen ? 0 : 1;
+        displayMode.onValueChanged.AddListener(mode =>
+        {
+            if (mode == 0) Screen.fullScreenMode = FullScreenMode.ExclusiveFullScreen;
+            else if (mode == 1) Screen.fullScreenMode = FullScreenMode.Windowed;
+            else Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
+            Screen.fullScreen = mode != 1;
+            PlayerPrefs.SetInt("settings.displayMode", mode);
+            PlayerPrefs.Save();
+        });
+
+        CreateOptionLabel(parent, "VIDEO_BRIGHTNESS", 2);
+        Slider brightness = CreateSlider(parent, 2, PlayerPrefs.GetFloat("settings.brightness", 1f));
+        brightness.onValueChanged.AddListener(value =>
+        {
+            PlayerPrefs.SetFloat("settings.brightness", value);
+            PlayerPrefs.Save();
+            ScreenBrightnessOverlay.SetBrightness(value);
+        });
+
+        CreateOptionLabel(parent, "VIDEO_VSYNC", 3);
+        Toggle vsync = CreateToggle(parent, 3, QualitySettings.vSyncCount > 0);
+        vsync.onValueChanged.AddListener(value =>
+        {
+            QualitySettings.vSyncCount = value ? 1 : 0;
+            PlayerPrefs.SetInt("settings.vsync", value ? 1 : 0);
+            PlayerPrefs.Save();
+        });
+
+        CreateOptionLabel(parent, "VIDEO_QUALITY", 4);
+        Dropdown quality = CreateDropdown(parent, 4);
+        quality.AddOptions(new List<string>(QualitySettings.names));
+        quality.value = Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, Mathf.Max(0, QualitySettings.names.Length - 1));
+        quality.onValueChanged.AddListener(QualitySettings.SetQualityLevel);
+    }
+
+    private void BuildAudioSettings(Transform parent)
+    {
+        CreateOptionLabel(parent, "AUDIO_MUSIC", 0);
+        Slider music = CreateSlider(parent, 0, PlayerPrefs.GetFloat("settings.musicVolume", 1f));
+        music.onValueChanged.AddListener(value => { PlayerPrefs.SetFloat("settings.musicVolume", value); PlayerPrefs.Save(); AudioCategorySettings.MusicVolume = value; });
+
+        CreateOptionLabel(parent, "AUDIO_MUSIC_ENABLED", 1);
+        Toggle musicEnabled = CreateToggle(parent, 1, PlayerPrefs.GetInt("settings.musicEnabled", 1) == 1);
+        musicEnabled.onValueChanged.AddListener(value => { PlayerPrefs.SetInt("settings.musicEnabled", value ? 1 : 0); PlayerPrefs.Save(); AudioCategorySettings.MusicEnabled = value; });
+
+        CreateOptionLabel(parent, "AUDIO_EFFECTS", 2);
+        Slider effects = CreateSlider(parent, 2, PlayerPrefs.GetFloat("settings.effectsVolume", 1f));
+        effects.onValueChanged.AddListener(value => { PlayerPrefs.SetFloat("settings.effectsVolume", value); PlayerPrefs.Save(); AudioCategorySettings.EffectsVolume = value; });
+
+        CreateOptionLabel(parent, "AUDIO_EFFECTS_ENABLED", 3);
+        Toggle effectsEnabled = CreateToggle(parent, 3, PlayerPrefs.GetInt("settings.effectsEnabled", 1) == 1);
+        effectsEnabled.onValueChanged.AddListener(value => { PlayerPrefs.SetInt("settings.effectsEnabled", value ? 1 : 0); PlayerPrefs.Save(); AudioCategorySettings.EffectsEnabled = value; });
+
+        CreateOptionLabel(parent, "AUDIO_MASTER", 4);
+        Slider master = CreateSlider(parent, 4, GameSettings.MasterVolume);
+        master.onValueChanged.AddListener(value => GameSettings.MasterVolume = value);
+    }
+
+    private void CreateOptionLabel(Transform parent, string key, int row)
+    {
+        Text label = AddText(parent, key, 20, TextAnchor.MiddleLeft, 48);
+        RectTransform rect = label.GetComponent<RectTransform>();
+        SetRect(rect, new Vector2(0, 1), new Vector2(0.48f, 1), new Vector2(8, -90 - row * 82), new Vector2(0, -42 - row * 82));
+    }
+
+    private Dropdown CreateDropdown(Transform parent, int row)
+    {
+        GameObject go = new GameObject("Setting Dropdown " + row, typeof(RectTransform), typeof(Image), typeof(Dropdown));
+        go.transform.SetParent(parent, false);
+        SetRect(go.GetComponent<RectTransform>(), new Vector2(0.5f, 1), new Vector2(1, 1), new Vector2(0, -90 - row * 82), new Vector2(-8, -42 - row * 82));
+        Image image = go.GetComponent<Image>();
+        image.color = new Color(0.20f, 0.28f, 0.21f, 1f);
+        Dropdown dropdown = go.GetComponent<Dropdown>();
+        dropdown.targetGraphic = image;
+        Text caption = AddText(go.transform, "Dropdown Caption", 18, TextAnchor.MiddleCenter, 44);
+        Stretch(caption.GetComponent<RectTransform>());
+        dropdown.captionText = caption;
+        GameObject template = CreatePanel(go.transform, "Template", new Color(0.08f, 0.12f, 0.09f, 1f));
+        RectTransform templateRect = template.GetComponent<RectTransform>();
+        SetRect(templateRect, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 150));
+        template.SetActive(false);
+        dropdown.template = templateRect;
+        return dropdown;
+    }
+
+    private Slider CreateSlider(Transform parent, int row, float value)
+    {
+        GameObject go = new GameObject("Setting Slider " + row, typeof(RectTransform), typeof(Slider));
+        go.transform.SetParent(parent, false);
+        SetRect(go.GetComponent<RectTransform>(), new Vector2(0.5f, 1), new Vector2(1, 1), new Vector2(0, -90 - row * 82), new Vector2(-8, -42 - row * 82));
+        Slider slider = go.GetComponent<Slider>();
+        slider.minValue = 0;
+        slider.maxValue = 1;
+        slider.value = value;
+        return slider;
+    }
+
+    private Toggle CreateToggle(Transform parent, int row, bool value)
+    {
+        GameObject go = new GameObject("Setting Toggle " + row, typeof(RectTransform), typeof(Toggle), typeof(Image));
+        go.transform.SetParent(parent, false);
+        SetRect(go.GetComponent<RectTransform>(), new Vector2(0.5f, 1), new Vector2(1, 1), new Vector2(0, -90 - row * 82), new Vector2(-8, -42 - row * 82));
+        Image background = go.GetComponent<Image>();
+        background.color = new Color(0.20f, 0.28f, 0.21f, 1f);
+        Toggle toggle = go.GetComponent<Toggle>();
+        toggle.targetGraphic = background;
+        Text state = AddText(go.transform, "Toggle State", 18, TextAnchor.MiddleCenter, 44);
+        Stretch(state.GetComponent<RectTransform>());
+        toggle.graphic = state;
+        toggle.isOn = value;
+        toggle.onValueChanged.AddListener(on => state.text = on ? LocalizationManager.Get("COMMON_ON") : LocalizationManager.Get("COMMON_OFF"));
+        state.text = value ? LocalizationManager.Get("COMMON_ON") : LocalizationManager.Get("COMMON_OFF");
+        return toggle;
     }
 
     private GameObject CreateSettingsPlaceholder(Transform parent, string titleKey, string descriptionKey)

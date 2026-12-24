@@ -364,6 +364,10 @@ public sealed class MainMenuController : MonoBehaviour
         AddButton(unsavedContent, "VIDEO_DISCARD", DiscardVideoChangesAndLeave, 44);
         AddButton(unsavedContent, "VIDEO_KEEP_EDITING", KeepEditingVideoSettings, 44);
         unsavedVideoDialog.SetActive(false);
+        mainPanel.SetActive(true);
+        settingsPanel.SetActive(false);
+        savesPanel.SetActive(false);
+        confirmPanel.SetActive(false);
     }
 
 

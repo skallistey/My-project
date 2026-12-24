@@ -123,7 +123,8 @@ public sealed class MainMenuController : MonoBehaviour
         confirmPanel = FindUi("Confirm Panel").gameObject;
         unsavedVideoDialog = FindUi("Unsaved Video Settings Dialog").gameObject;
         titleText = FindUi("Main Panel/Content/GAME_TITLE").GetComponent<Text>();
-        statusText = FindUi("Main Panel/Content/").GetComponentInChildren<Text>();
+        Transform mainContent = FindUi("Main Panel/Content");
+        statusText = mainContent.GetChild(mainContent.childCount - 1).GetComponent<Text>();
         settingsGeneralContent = FindUi("Settings Panel/Settings Right Content/Settings General Content").gameObject;
         settingsVideoContent = FindUi("Settings Panel/Settings Right Content/Video Settings Content").gameObject;
         settingsAudioContent = FindUi("Settings Panel/Settings Right Content/Audio Settings Content").gameObject;
@@ -160,7 +161,14 @@ public sealed class MainMenuController : MonoBehaviour
         videoVsyncToggle = FindUi("Settings Panel/Settings Right Content/Video Settings Content/Setting Toggle 3").GetComponent<Toggle>();
         videoQualityDropdown = FindUi("Settings Panel/Settings Right Content/Video Settings Content/Setting Dropdown 4").GetComponent<Dropdown>();
         Transform videoRoot = settingsVideoContent.transform;
-        videoPreviewStatus = videoRoot.GetComponentsInChildren<Text>(true)[5];
+        foreach (Transform child in videoRoot)
+        {
+            if (child.name == string.Empty)
+            {
+                videoPreviewStatus = child.GetComponent<Text>();
+                if (videoPreviewStatus != null) break;
+            }
+        }
         availableResolutions.Clear();
         availableResolutions.AddRange(Screen.resolutions);
         if (availableResolutions.Count == 0) availableResolutions.Add(Screen.currentResolution);

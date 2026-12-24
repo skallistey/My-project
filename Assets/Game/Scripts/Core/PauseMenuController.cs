@@ -54,6 +54,7 @@ public sealed class PauseMenuController : MonoBehaviour
                 DontDestroyOnLoad(host);
             }
             instance.EnsureInterface();
+            instance.autosaveElapsed = 0f;
         }
         else if (instance != null)
         {
@@ -277,6 +278,7 @@ public sealed class PauseMenuController : MonoBehaviour
 
     private void ShowSavePanel()
     {
+        if (exitWarningPanel != null) exitWarningPanel.SetActive(false);
         menuPanel.SetActive(false);
         savePanel.SetActive(true);
         saveStatus.text = string.Empty;

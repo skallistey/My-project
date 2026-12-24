@@ -102,11 +102,12 @@ public sealed class MainMenuController : MonoBehaviour
         valueText.font = font; valueText.fontSize = 22; valueText.color = new Color(0.16f, 0.16f, 0.12f, 1f);
         valueText.alignment = TextAnchor.MiddleCenter; valueText.raycastTarget = false;
         field.textComponent = valueText;
-        field.SetTextWithoutNotify(initialValue.ToString());
-        field.onEndEdit.AddListener(raw =>
+        InputField targetField = field;
+        targetField.SetTextWithoutNotify(initialValue.ToString());
+        targetField.onEndEdit.AddListener(raw =>
         {
             if (int.TryParse(raw, out int parsed)) apply(Mathf.Clamp(parsed, 1, objectName.Contains("Count") ? 20 : 1440));
-            field.SetTextWithoutNotify((objectName.Contains("Count") ? GameSettings.AutosaveCount : GameSettings.AutosaveIntervalMinutes).ToString());
+            targetField.SetTextWithoutNotify((objectName.Contains("Count") ? GameSettings.AutosaveCount : GameSettings.AutosaveIntervalMinutes).ToString());
         });
     }
 

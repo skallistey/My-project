@@ -152,6 +152,30 @@
     {
       "key": "COMMON_OFF",
       "value": "Выключено"
+    },
+    {
+      "key": "VIDEO_APPLY",
+      "value": "Применить"
+    },
+    {
+      "key": "VIDEO_CONFIRM",
+      "value": "Подтвердить"
+    },
+    {
+      "key": "VIDEO_CANCEL",
+      "value": "Отмена"
+    },
+    {
+      "key": "VIDEO_CONFIRM_COUNTDOWN",
+      "value": "Подтвердите настройки в течение {0} сек."
+    },
+    {
+      "key": "VIDEO_SETTINGS_SAVED",
+      "value": "Настройки видео сохранены."
+    },
+    {
+      "key": "VIDEO_SETTINGS_REVERTED",
+      "value": "Предыдущие настройки восстановлены."
     }
   ]
 }

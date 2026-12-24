@@ -85,6 +85,9 @@ public sealed class MainMenuController : MonoBehaviour
     {
         EnsureEventSystem();
         GameSettings.Apply();
+        ActivateResolutionCanvas();
+        lastScreenWidth = Screen.width;
+        lastScreenHeight = Screen.height;
         LocalizationManager.LoadLanguage(GameSettings.Language);
         LocalizationManager.LanguageChanged += RefreshLocalization;
         if (HasSceneAuthoredInterface())
@@ -92,6 +95,51 @@ public sealed class MainMenuController : MonoBehaviour
         else
             BuildInterface();
         ShowMain();
+    }
+
+
+    private int lastScreenWidth;
+    private int lastScreenHeight;
+
+    private void Update()
+    {
+        if (Screen.width == lastScreenWidth && Screen.height == lastScreenHeight) return;
+        lastScreenWidth = Screen.width;
+        lastScreenHeight = Screen.height;
+
+        if (!HasSceneAuthoredInterface()) return;
+        Transform previousCanvas = canvasRoot;
+        string[] panelNames = { "Main Panel", "Settings Panel", "Saves Panel", "Confirm Panel", "Unsaved Video Settings Dialog" };
+        bool[] panelStates = new bool[panelNames.Length];
+        for (int i = 0; i < panelNames.Length; i++)
+        {
+            Transform panel = previousCanvas != null ? previousCanvas.Find(panelNames[i]) : null;
+            panelStates[i] = panel != null && panel.gameObject.activeSelf;
+        }
+
+        ActivateResolutionCanvas();
+        Canvas selected = FindResolutionCanvas();
+        if (selected == null || (previousCanvas == selected.transform)) return;
+
+        for (int i = 0; i < panelNames.Length; i++)
+        {
+            Transform panel = selected.transform.Find(panelNames[i]);
+            if (panel != null) panel.gameObject.SetActive(panelStates[i]);
+        }
+
+        BindSceneAuthoredInterface();
+        RefreshLocalization();
+    }
+
+    private void ActivateResolutionCanvas()
+    {
+        Transform container = transform.Find("Main Menu Canvas");
+        if (container == null) return;
+        Canvas selected = FindResolutionCanvas();
+        if (selected == null) return;
+        foreach (Transform child in container)
+            child.gameObject.SetActive(child == selected.transform);
+        selected.gameObject.SetActive(true);
     }
 
     private void OnDestroy()
@@ -215,7 +263,7 @@ public sealed class MainMenuController : MonoBehaviour
             rowLayout.childControlWidth = true;
             rowLayout.childControlHeight = true;
             rowLayout.childForceExpandWidth = false;
-            rowLayout.childForceExpandHeight = true;
+            rowLayout.childForceExpandHeight = false;
         }
 
         Transform details = template.transform.Find("Save Details");
@@ -512,10 +560,8 @@ public sealed class MainMenuController : MonoBehaviour
             canvas.gameObject.AddComponent<GraphicRaycaster>();
         CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
         if (scaler == null) scaler = canvas.gameObject.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+        scaler.scaleFactor = 1f;
 
         GameObject background = CreatePanel(canvas.transform, "Background", new Color(0.10f, 0.16f, 0.12f, 1f));
         Stretch(background.GetComponent<RectTransform>());

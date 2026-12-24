@@ -11,8 +11,19 @@ using UnityEngine.UI;
 /// Создаёт рабочую MainMenu из архивной сцены: шесть независимых Canvas-макетов.
 /// Каждый макет использует Constant Pixel Size и редактируется отдельно в Hierarchy.
 /// </summary>
+[InitializeOnLoad]
 public static class MainMenuResolutionSetup
 {
+    static MainMenuResolutionSetup()
+    {
+        EditorApplication.delayCall += CreateMainMenuIfMissing;
+    }
+
+    private static void CreateMainMenuIfMissing()
+    {
+        if (System.IO.File.Exists(ArchivePath) && !System.IO.File.Exists(MainMenuPath))
+            CreateSixResolutionLayouts();
+    }
     private const string ArchivePath = "Assets/Game/Scenes/Archive/MainMenu_Archive.unity";
     private const string MainMenuPath = "Assets/Game/Scenes/MainMenu.unity";
 

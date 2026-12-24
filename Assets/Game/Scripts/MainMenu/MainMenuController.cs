@@ -297,6 +297,7 @@ public sealed class MainMenuController : MonoBehaviour
     {
         if (!HasUnsavedVideoChanges())
         {
+            if (videoPreviewApplied) RestoreSavedVideoSettings();
             ShowMain();
             return;
         }
@@ -309,6 +310,13 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void DiscardVideoChangesAndLeave()
     {
+        RestoreSavedVideoSettings();
+        SetVisible(unsavedVideoDialog, false);
+        ShowMain();
+    }
+
+    private void RestoreSavedVideoSettings()
+    {
         int savedWidth = PlayerPrefs.GetInt("settings.resolutionWidth", Screen.currentResolution.width);
         int savedHeight = PlayerPrefs.GetInt("settings.resolutionHeight", Screen.currentResolution.height);
         int savedResolution = FindResolutionIndex(savedWidth, savedHeight);
@@ -320,8 +328,6 @@ public sealed class MainMenuController : MonoBehaviour
         ApplyVideoSettings(savedResolution, savedMode, savedBrightness, savedVsync, savedQuality);
         videoPreviewApplied = false;
         LoadDraftVideoSettingsFromSavedValues(savedResolution, savedMode, savedBrightness, savedVsync, savedQuality);
-        SetVisible(unsavedVideoDialog, false);
-        ShowMain();
     }
 
     private void KeepEditingVideoSettings()

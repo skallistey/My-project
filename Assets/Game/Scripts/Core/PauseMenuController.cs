@@ -19,6 +19,8 @@ public sealed class PauseMenuController : MonoBehaviour
     private GameObject canvasObject;
     private GameObject menuPanel;
     private GameObject savePanel;
+    private GameObject exitWarningPanel;
+    private float autosaveElapsed;
     private InputField saveNameInput;
     private Text saveStatus;
     private Text titleText;
@@ -67,6 +69,16 @@ public sealed class PauseMenuController : MonoBehaviour
 
     private void Update()
     {
+        if (!isPaused)
+        {
+            autosaveElapsed += Time.unscaledDeltaTime;
+            float interval = GameSettings.AutosaveIntervalMinutes * 60f;
+            if (autosaveElapsed >= interval)
+            {
+                autosaveElapsed = 0f;
+                SaveManager.CreateAutoSave();
+            }
+        }
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             TogglePause();
@@ -193,7 +205,21 @@ public sealed class PauseMenuController : MonoBehaviour
         confirmSaveButton.onClick.AddListener(ConfirmManualSave);
         cancelSaveButton.onClick.AddListener(ShowPausePanel);
 
+        exitWarningPanel = new GameObject("Unsaved Exit Warning", typeof(RectTransform));
+        exitWarningPanel.transform.SetParent(panel.transform, false);
+        Stretch(exitWarningPanel.GetComponent<RectTransform>());
+        CreateText(exitWarningPanel.transform, "Exit Warning Message", string.Empty, 25,
+            FontStyle.Bold, TextAnchor.MiddleCenter, new Vector2(0.10f, 0.56f),
+            new Vector2(0.90f, 0.82f), Vector2.zero, Vector2.zero);
+        Button warningSaveButton = CreateWoodButton(exitWarningPanel.transform, "Warning Save Button",
+            new Vector2(0.10f, 0.28f), new Vector2(0.48f, 0.43f));
+        Button warningExitButton = CreateWoodButton(exitWarningPanel.transform, "Warning Exit Button",
+            new Vector2(0.52f, 0.28f), new Vector2(0.90f, 0.43f));
+        warningSaveButton.onClick.AddListener(ShowSavePanel);
+        warningExitButton.onClick.AddListener(ForceExitToMainMenu);
+
         savePanel.SetActive(false);
+        exitWarningPanel.SetActive(false);
         canvasObject.SetActive(false);
     }
 
@@ -243,6 +269,7 @@ public sealed class PauseMenuController : MonoBehaviour
     {
         if (menuPanel != null) menuPanel.SetActive(true);
         if (savePanel != null) savePanel.SetActive(false);
+        if (exitWarningPanel != null) exitWarningPanel.SetActive(false);
         if (saveStatus != null) saveStatus.text = string.Empty;
         if (saveNameInput != null) saveNameInput.text = string.Empty;
         RefreshLocalization();
@@ -277,7 +304,10 @@ public sealed class PauseMenuController : MonoBehaviour
                 ? LocalizationManager.Get("PAUSE_SAVE_FAILED")
                 : LocalizationManager.Get("PAUSE_SAVE_SUCCESS");
             if (!string.IsNullOrEmpty(saveId))
-                saveNameInput.text = name;
+            {
+                autosaveElapsed = 0f;
+                ShowPausePanel();
+            }
         }
         catch (System.Exception exception)
         {
@@ -287,6 +317,22 @@ public sealed class PauseMenuController : MonoBehaviour
     }
 
     private void ExitToMainMenu()
+    {
+        if (SaveManager.SecondsSinceLastSave > 30d)
+        {
+            menuPanel.SetActive(false);
+            savePanel.SetActive(false);
+            exitWarningPanel.SetActive(true);
+            Text message = exitWarningPanel.transform.Find("Exit Warning Message").GetComponent<Text>();
+            if (message != null) message.text = LocalizationManager.Get("PAUSE_UNSAVED_EXIT_MESSAGE");
+            SetButtonLabel(exitWarningPanel.transform.Find("Warning Save Button").GetComponent<Button>(), "PAUSE_UNSAVED_EXIT_SAVE");
+            SetButtonLabel(exitWarningPanel.transform.Find("Warning Exit Button").GetComponent<Button>(), "PAUSE_UNSAVED_EXIT_FORCE");
+            return;
+        }
+        ForceExitToMainMenu();
+    }
+
+    private void ForceExitToMainMenu()
     {
         ClosePause();
         SceneLoader.LoadMainMenu();
@@ -300,6 +346,13 @@ public sealed class PauseMenuController : MonoBehaviour
         SetButtonLabel(exitButton, "PAUSE_EXIT");
         SetButtonLabel(confirmSaveButton, "PAUSE_SAVE_CONFIRM");
         SetButtonLabel(cancelSaveButton, "PAUSE_SAVE_CANCEL");
+        if (exitWarningPanel != null)
+        {
+            Text warning = exitWarningPanel.transform.Find("Exit Warning Message").GetComponent<Text>();
+            if (warning != null) warning.text = LocalizationManager.Get("PAUSE_UNSAVED_EXIT_MESSAGE");
+            SetButtonLabel(exitWarningPanel.transform.Find("Warning Save Button").GetComponent<Button>(), "PAUSE_UNSAVED_EXIT_SAVE");
+            SetButtonLabel(exitWarningPanel.transform.Find("Warning Exit Button").GetComponent<Button>(), "PAUSE_UNSAVED_EXIT_FORCE");
+        }
 
         if (savePanel != null)
         {

@@ -224,6 +224,30 @@
     {
       "key": "PAUSE_SAVE_FAILED",
       "value": "Не удалось создать сохранение."
+    },
+    {
+      "key": "AUTOSAVE_INTERVAL",
+      "value": "Интервал автосохранения (минуты)"
+    },
+    {
+      "key": "AUTOSAVE_COUNT",
+      "value": "Количество автосохранений"
+    },
+    {
+      "key": "AUTOSAVE_SLOT_NAME",
+      "value": "Автосохранение {0}"
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_MESSAGE",
+      "value": "Вы давно не сохранялись. Если выйти сейчас, игровой прогресс после последнего сохранения будет потерян."
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_SAVE",
+      "value": "Сохранить"
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_FORCE",
+      "value": "Всё равно выйти"
     }
   ]
 }

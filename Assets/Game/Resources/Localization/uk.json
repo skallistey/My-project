@@ -224,6 +224,30 @@
     {
       "key": "PAUSE_SAVE_FAILED",
       "value": "Не вдалося створити збереження."
+    },
+    {
+      "key": "AUTOSAVE_INTERVAL",
+      "value": "Інтервал автозбереження (хвилини)"
+    },
+    {
+      "key": "AUTOSAVE_COUNT",
+      "value": "Кількість автозбережень"
+    },
+    {
+      "key": "AUTOSAVE_SLOT_NAME",
+      "value": "Автозбереження {0}"
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_MESSAGE",
+      "value": "Ви давно не зберігалися. Якщо вийти зараз, ігровий прогрес після останнього збереження буде втрачено."
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_SAVE",
+      "value": "Зберегти"
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_FORCE",
+      "value": "Усе одно вийти"
     }
   ]
 }

@@ -17,6 +17,25 @@ public static class SaveManager
 
     private static WorldSaveData pendingLoad;
     private static string activeSaveId;
+    private const string LastSuccessfulSaveKey = "game.lastSuccessfulSaveUtc";
+    private const string AutosaveIndexKey = "game.autosaveIndex";
+
+    public static double SecondsSinceLastSave
+    {
+        get
+        {
+            string value = PlayerPrefs.GetString(LastSuccessfulSaveKey, string.Empty);
+            if (!DateTime.TryParse(value, null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime savedAt))
+                return double.MaxValue;
+            return Math.Max(0d, (DateTime.UtcNow - savedAt.ToUniversalTime()).TotalSeconds);
+        }
+    }
+
+    private static void MarkSuccessfulSave()
+    {
+        PlayerPrefs.SetString(LastSuccessfulSaveKey, DateTime.UtcNow.ToString("o"));
+        PlayerPrefs.Save();
+    }
     private static readonly List<IGameSaveSection> SaveSections = new List<IGameSaveSection>();
 
     public static void RegisterSection(IGameSaveSection section)
@@ -95,6 +114,7 @@ public static class SaveManager
         WriteJsonAtomic(Path.Combine(directory, InfoFileName), JsonUtility.ToJson(new SaveInfoWrapper { info = info }, true));
         WriteJsonAtomic(Path.Combine(directory, WorldFileName), JsonUtility.ToJson(world, true));
         activeSaveId = id;
+        MarkSuccessfulSave();
         return id;
     }
 
@@ -116,6 +136,7 @@ public static class SaveManager
 
             pendingLoad = data;
             activeSaveId = saveId;
+            MarkSuccessfulSave();
             UpdateLastPlayed(saveId);
             SceneLoader.Load(data.sceneName);
             return true;
@@ -145,11 +166,60 @@ public static class SaveManager
             wrapper.info.lastPlayedUtc = DateTime.UtcNow.ToString("o");
             wrapper.info.playTimeSeconds = world.playTimeSeconds;
             WriteJsonAtomic(infoPath, JsonUtility.ToJson(wrapper, true));
+            MarkSuccessfulSave();
             return true;
         }
         catch (Exception exception)
         {
             Debug.LogError("Не удалось сохранить игру: " + exception);
+            return false;
+        }
+    }
+
+    /// <summary>Writes into a bounded rotating set of autosave slots without changing the active manual slot.</summary>
+    public static bool CreateAutoSave()
+    {
+        int count = GameSettings.AutosaveCount;
+        int index = Mathf.Clamp(PlayerPrefs.GetInt(AutosaveIndexKey, 0), 0, count - 1);
+        string id = "AutoSave_" + (index + 1).ToString("00");
+        string directory = GetSlotDirectory(id);
+        try
+        {
+            Directory.CreateDirectory(directory);
+            DateTime now = DateTime.UtcNow;
+            string infoPath = Path.Combine(directory, InfoFileName);
+            SaveInfo info = null;
+            if (File.Exists(infoPath))
+            {
+                SaveInfoWrapper previous = JsonUtility.FromJson<SaveInfoWrapper>(File.ReadAllText(infoPath));
+                if (previous != null) info = previous.info;
+            }
+            if (info == null)
+                info = new SaveInfo { saveId = id, createdUtc = now.ToString("o"), saveVersion = CurrentSaveVersion };
+            info.saveId = id;
+            info.displayName = LocalizationManager.Get("AUTOSAVE_SLOT_NAME").Replace("{0}", (index + 1).ToString());
+            info.lastPlayedUtc = now.ToString("o");
+            info.playTimeSeconds = Time.timeSinceLevelLoad;
+            info.saveVersion = CurrentSaveVersion;
+            WorldSaveData world = CaptureCurrentWorld();
+            world.sceneName = SceneManager.GetActiveScene().name;
+            WriteJsonAtomic(infoPath, JsonUtility.ToJson(new SaveInfoWrapper { info = info }, true));
+            WriteJsonAtomic(Path.Combine(directory, WorldFileName), JsonUtility.ToJson(world, true));
+
+            // Remove slots above the newly configured limit.
+            for (int i = count + 1; i <= 20; i++)
+            {
+                string obsolete = GetSlotDirectory("AutoSave_" + i.ToString("00"));
+                if (Directory.Exists(obsolete)) Directory.Delete(obsolete, true);
+            }
+            PlayerPrefs.SetInt(AutosaveIndexKey, (index + 1) % count);
+            PlayerPrefs.Save();
+            MarkSuccessfulSave();
+            return true;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("Автосохранение не удалось: " + exception);
             return false;
         }
     }

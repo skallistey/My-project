@@ -224,6 +224,30 @@
     {
       "key": "PAUSE_SAVE_FAILED",
       "value": "Could not create the save."
+    },
+    {
+      "key": "AUTOSAVE_INTERVAL",
+      "value": "Autosave interval (minutes)"
+    },
+    {
+      "key": "AUTOSAVE_COUNT",
+      "value": "Number of autosaves"
+    },
+    {
+      "key": "AUTOSAVE_SLOT_NAME",
+      "value": "Autosave {0}"
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_MESSAGE",
+      "value": "You have not saved for a while. If you leave now, progress since the last save will be lost."
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_SAVE",
+      "value": "Save"
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_FORCE",
+      "value": "Exit anyway"
     }
   ]
 }

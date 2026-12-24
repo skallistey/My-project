@@ -10,6 +10,20 @@ public static class GameSettings
     private const string MasterVolumeKey = "game.masterVolume";
     private const string MusicVolumeKey = "settings.musicVolume";
     private const string EffectsVolumeKey = "settings.effectsVolume";
+    private const string AutosaveIntervalKey = "settings.autosaveIntervalMinutes";
+    private const string AutosaveCountKey = "settings.autosaveCount";
+
+    public static int AutosaveIntervalMinutes
+    {
+        get => Mathf.Clamp(PlayerPrefs.GetInt(AutosaveIntervalKey, 5), 1, 1440);
+        set { PlayerPrefs.SetInt(AutosaveIntervalKey, Mathf.Clamp(value, 1, 1440)); PlayerPrefs.Save(); }
+    }
+
+    public static int AutosaveCount
+    {
+        get => Mathf.Clamp(PlayerPrefs.GetInt(AutosaveCountKey, 3), 1, 20);
+        set { PlayerPrefs.SetInt(AutosaveCountKey, Mathf.Clamp(value, 1, 20)); PlayerPrefs.Save(); }
+    }
 
     public static float MusicVolume
     {

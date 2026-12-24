@@ -45,6 +45,72 @@ public sealed class MainMenuController : MonoBehaviour
     private float draftBrightness;
     private bool draftVsync;
     private int draftQuality;
+    private InputField autosaveIntervalInput;
+    private InputField autosaveCountInput;
+
+    private void EnsureAutosaveSettingsControls()
+    {
+        if (settingsGeneralContent == null) return;
+        Transform root = settingsGeneralContent.transform;
+        if (root.Find("Autosave Interval Row") != null) return;
+        CreateAutosaveSettingRow(root, "Autosave Interval Row", "AUTOSAVE_INTERVAL", -365,
+            GameSettings.AutosaveIntervalMinutes, value => GameSettings.AutosaveIntervalMinutes = value, out autosaveIntervalInput);
+        CreateAutosaveSettingRow(root, "Autosave Count Row", "AUTOSAVE_COUNT", -455,
+            GameSettings.AutosaveCount, value => GameSettings.AutosaveCount = value, out autosaveCountInput);
+    }
+
+    private void CreateAutosaveSettingRow(Transform parent, string objectName, string labelKey, float top,
+        int initialValue, Action<int> apply, out InputField field)
+    {
+        GameObject row = new GameObject(objectName, typeof(RectTransform), typeof(Image));
+        row.transform.SetParent(parent, false);
+        Image background = row.GetComponent<Image>();
+        background.color = new Color(0.12f, 0.17f, 0.13f, 1f);
+        RectTransform rect = row.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0, 1); rect.anchorMax = new Vector2(1, 1);
+        rect.pivot = new Vector2(0.5f, 1); rect.anchoredPosition = new Vector2(0, top);
+        rect.sizeDelta = new Vector2(-18, 76);
+
+        GameObject labelObject = new GameObject(labelKey, typeof(RectTransform), typeof(Text));
+        labelObject.transform.SetParent(row.transform, false);
+        RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+        labelRect.anchorMin = Vector2.zero; labelRect.anchorMax = new Vector2(0.62f, 1);
+        labelRect.offsetMin = new Vector2(16, 4); labelRect.offsetMax = Vector2.zero;
+        Text label = labelObject.GetComponent<Text>();
+        label.font = font; label.fontSize = 21; label.color = new Color(0.94f, 0.92f, 0.82f, 1f);
+        label.alignment = TextAnchor.MiddleLeft; label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.verticalOverflow = VerticalWrapMode.Truncate; label.text = LocalizationManager.Get(labelKey);
+        label.raycastTarget = false;
+
+        GameObject inputObject = new GameObject("Value", typeof(RectTransform), typeof(Image), typeof(InputField));
+        inputObject.transform.SetParent(row.transform, false);
+        RectTransform inputRect = inputObject.GetComponent<RectTransform>();
+        inputRect.anchorMin = new Vector2(0.68f, 0.5f); inputRect.anchorMax = new Vector2(1, 0.5f);
+        inputRect.offsetMin = new Vector2(0, -25); inputRect.offsetMax = new Vector2(-14, 25);
+        Image inputBackground = inputObject.GetComponent<Image>();
+        inputBackground.color = new Color(0.91f, 0.86f, 0.70f, 1f);
+        field = inputObject.GetComponent<InputField>();
+        field.contentType = InputField.ContentType.IntegerNumber;
+        field.characterLimit = 4; field.lineType = InputField.LineType.SingleLine;
+        field.targetGraphic = inputBackground;
+        GameObject textObject = new GameObject("Text", typeof(RectTransform), typeof(Text));
+        textObject.transform.SetParent(inputObject.transform, false);
+        RectTransform textRect = textObject.GetComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = new Vector2(8, 2); textRect.offsetMax = new Vector2(-8, -2);
+        Text valueText = textObject.GetComponent<Text>();
+        valueText.font = font; valueText.fontSize = 22; valueText.color = new Color(0.16f, 0.16f, 0.12f, 1f);
+        valueText.alignment = TextAnchor.MiddleCenter; valueText.raycastTarget = false;
+        field.textComponent = valueText;
+        field.SetTextWithoutNotify(initialValue.ToString());
+        field.onEndEdit.AddListener(raw =>
+        {
+            if (int.TryParse(raw, out int parsed)) apply(Mathf.Clamp(parsed, 1, objectName.Contains("Count") ? 20 : 1440));
+            field.SetTextWithoutNotify((objectName.Contains("Count") ? GameSettings.AutosaveCount : GameSettings.AutosaveIntervalMinutes).ToString());
+        });
+    }
+
+
 
 
     private static readonly Vector2Int[] SupportedResolutionSizes =
@@ -419,6 +485,7 @@ public sealed class MainMenuController : MonoBehaviour
         settingsSectionTitle = FindUi("Settings Panel/Settings Right Content/SETTINGS_GENERAL").GetComponent<Text>();
         languageDropdownPanel = FindUi("Settings Panel/Settings Right Content/Settings General Content/Language Dropdown Options").gameObject;
         languageValueText = FindUi("Settings Panel/Settings Right Content/Settings General Content/Language Row/Language Dropdown/LANGUAGE_RU").GetComponent<Text>();
+        EnsureAutosaveSettingsControls();
         confirmText = FindUi("Confirm Panel/Content/CONFIRM_NEW_GAME").GetComponent<Text>();
         savesContent = FindUi("Saves Panel/Content");
         savesListContent = FindUi("Saves Panel/Content/Save List Scroll View/Viewport/Save List Content");
@@ -623,6 +690,7 @@ public sealed class MainMenuController : MonoBehaviour
         AddLanguageOption(languageOptions, "LANGUAGE_UK", "uk");
         AddLanguageOption(languageOptions, "LANGUAGE_EN", "en");
         languageDropdownPanel.SetActive(false);
+        EnsureAutosaveSettingsControls();
 
         settingsVideoContent = CreateSettingsSection(settingsRight.transform, "Video Settings Content");
         BuildVideoSettings(settingsVideoContent.transform);
@@ -1415,6 +1483,8 @@ public sealed class MainMenuController : MonoBehaviour
             string key = text.gameObject.name;
             if (key.EndsWith(" Label", StringComparison.Ordinal))
                 key = key.Substring(0, key.Length - 6);
+            if (key.StartsWith("AUTOSAVE_"))
+                text.text = LocalizationManager.Get(key);
             if (key.StartsWith("MENU_") || key.StartsWith("SETTINGS_") ||
                 key.StartsWith("LANGUAGE_") || key.StartsWith("COMMON_") ||
                 key.StartsWith("CONFIRM_") || key.StartsWith("SAVE_") ||

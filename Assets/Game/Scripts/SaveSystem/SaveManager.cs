@@ -16,6 +16,19 @@ public static class SaveManager
 
     private static WorldSaveData pendingLoad;
     private static string activeSaveId;
+    private static readonly List<IGameSaveSection> SaveSections = new List<IGameSaveSection>();
+
+    public static void RegisterSection(IGameSaveSection section)
+    {
+        if (section != null && !SaveSections.Contains(section))
+            SaveSections.Add(section);
+    }
+
+    public static void UnregisterSection(IGameSaveSection section)
+    {
+        if (section != null)
+            SaveSections.Remove(section);
+    }
 
     public static string ActiveSaveId => activeSaveId;
     public static string SavesDirectory => Path.Combine(Application.persistentDataPath, "Saves");
@@ -168,6 +181,14 @@ public static class SaveManager
             data.playerRotation = player.transform.rotation;
         }
 
+        foreach (IGameSaveSection section in SaveSections)
+        {
+            if (section == null || string.IsNullOrWhiteSpace(section.SaveKey))
+                continue;
+            try { data.SetSection(section.SaveKey, section.CaptureJson()); }
+            catch (Exception exception) { Debug.LogError("Не удалось сохранить секцию " + section.SaveKey + ": " + exception); }
+        }
+
         return data;
     }
 
@@ -189,6 +210,15 @@ public static class SaveManager
                 player.transform.SetPositionAndRotation(data.playerPosition, data.playerRotation);
                 if (controller != null) controller.enabled = true;
             }
+        }
+
+        foreach (IGameSaveSection section in SaveSections)
+        {
+            if (section == null) continue;
+            string json = data.GetSection(section.SaveKey);
+            if (json == null) continue;
+            try { section.RestoreJson(json); }
+            catch (Exception exception) { Debug.LogError("Не удалось загрузить секцию " + section.SaveKey + ": " + exception); }
         }
     }
 

@@ -152,6 +152,30 @@
     {
       "key": "COMMON_OFF",
       "value": "Вимкнено"
+    },
+    {
+      "key": "VIDEO_APPLY",
+      "value": "Застосувати"
+    },
+    {
+      "key": "VIDEO_CONFIRM",
+      "value": "Підтвердити"
+    },
+    {
+      "key": "VIDEO_CANCEL",
+      "value": "Скасувати"
+    },
+    {
+      "key": "VIDEO_CONFIRM_COUNTDOWN",
+      "value": "Підтвердьте налаштування протягом {0} с."
+    },
+    {
+      "key": "VIDEO_SETTINGS_SAVED",
+      "value": "Налаштування відео збережено."
+    },
+    {
+      "key": "VIDEO_SETTINGS_REVERTED",
+      "value": "Попередні налаштування відновлено."
     }
   ]
 }

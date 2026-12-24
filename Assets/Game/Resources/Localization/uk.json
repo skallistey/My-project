@@ -1,0 +1,18 @@
+{
+  "language": "uk",
+  "entries": [
+    {"key":"MENU_NEW_GAME","value":"Почати нову гру"},
+    {"key":"MENU_LOAD","value":"Завантажити збереження"},
+    {"key":"MENU_SETTINGS","value":"Налаштування"},
+    {"key":"MENU_EXIT","value":"Вихід"},
+    {"key":"MENU_BACK","value":"Назад"},
+    {"key":"SETTINGS_LANGUAGE","value":"Мова"},
+    {"key":"LANGUAGE_RU","value":"Русский"},
+    {"key":"LANGUAGE_UK","value":"Українська"},
+    {"key":"LANGUAGE_EN","value":"English"},
+    {"key":"CONFIRM_NEW_GAME","value":"Створити нову гру? Наявні збереження залишаться без змін."},
+    {"key":"COMMON_CONFIRM","value":"Створити"},
+    {"key":"SAVE_LOAD","value":"Завантажити"},
+    {"key":"SAVE_DELETE","value":"Видалити"}
+  ]
+}

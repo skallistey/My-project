@@ -5,7 +5,9 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;\nusing UnityEngine.UI;\nusing UnityEngine.SceneManagement;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Одноразовая настройка стартовой сцены и Build Settings.

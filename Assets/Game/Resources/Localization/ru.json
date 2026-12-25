@@ -249,5 +249,5 @@
       "key": "PAUSE_UNSAVED_EXIT_FORCE",
       "value": "Всё равно выйти"
     }
-  ]
+    {\n      "key": "LOADING_TITLE",\n      "value": "Загрузка мира"\n    },\n    {\n      "key": "LOADING_PREPARING",\n      "value": "Подготавливаем игровой мир и навигацию…"\n    },\n    {\n      "key": "LOADING_READY",\n      "value": "Мир готов!"\n    },\n  ]
 }

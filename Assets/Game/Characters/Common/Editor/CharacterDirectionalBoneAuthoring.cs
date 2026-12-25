@@ -10,53 +10,54 @@ using UnityEngine.U2D;
 namespace MyProject.Characters.Editor
 {
     /// <summary>
-    /// Creates a consistent starter bone hierarchy on the four directional body sprites.
-    /// Bone positions are an editable starting template; this tool intentionally does not
-    /// generate mesh geometry, skin weights, or claim that deformation is ready.
+    /// Creates a pixel-space starter skeleton fitted proportionally to each SpriteRect.
+    /// Positions are authored as normalized landmarks, then converted to parent-local
+    /// SpriteBone coordinates using the slice dimensions and pivot.
     /// </summary>
     public static class CharacterDirectionalBoneAuthoring
     {
         private const string MenuPath = "My Project/Characters/Create Starter Bones For Directional Sheet";
 
-        private struct BoneDefinition
+        private struct Landmark
         {
             public string name;
             public int parent;
-            public Vector3 position;
+            public Vector2 normalized;
             public float length;
 
-            public BoneDefinition(string name, int parent, Vector3 position, float length)
+            public Landmark(string name, int parent, float x, float y, float length)
             {
                 this.name = name;
                 this.parent = parent;
-                this.position = position;
+                normalized = new Vector2(x, y);
                 this.length = length;
             }
         }
 
-        // Parent indices precede their children. Names and hierarchy match the runtime visual controller.
-        private static readonly BoneDefinition[] Skeleton =
+        // Coordinates are normalized to the slice rectangle, origin at bottom-left.
+        // They are target joint locations, not parent-relative offsets.
+        private static readonly Landmark[] Front =
         {
-            new BoneDefinition("Root", -1, Vector3.zero, 0f),
-            new BoneDefinition("Body", 0, new Vector3(0f, 0.30f, 0f), 0.22f),
-            new BoneDefinition("Spine", 1, new Vector3(0f, 0.12f, 0f), 0.16f),
-            new BoneDefinition("Chest", 2, new Vector3(0f, 0.14f, 0f), 0.18f),
-            new BoneDefinition("Neck", 3, new Vector3(0f, 0.15f, 0f), 0.08f),
-            new BoneDefinition("Head", 4, new Vector3(0f, 0.10f, 0f), 0.16f),
-            new BoneDefinition("LeftArm", 3, new Vector3(-0.16f, 0.08f, 0f), 0.16f),
-            new BoneDefinition("LeftForearm", 6, new Vector3(-0.12f, -0.04f, 0f), 0.14f),
-            new BoneDefinition("LeftHand", 7, new Vector3(-0.11f, -0.04f, 0f), 0.06f),
-            new BoneDefinition("RightArm", 3, new Vector3(0.16f, 0.08f, 0f), 0.16f),
-            new BoneDefinition("RightForearm", 9, new Vector3(0.12f, -0.04f, 0f), 0.14f),
-            new BoneDefinition("RightHand", 10, new Vector3(0.11f, -0.04f, 0f), 0.06f),
-            new BoneDefinition("LeftLeg", 1, new Vector3(-0.07f, -0.10f, 0f), 0.18f),
-            new BoneDefinition("LeftFoot", 12, new Vector3(0f, -0.18f, 0f), 0.09f),
-            new BoneDefinition("RightLeg", 1, new Vector3(0.07f, -0.10f, 0f), 0.18f),
-            new BoneDefinition("RightFoot", 14, new Vector3(0f, -0.18f, 0f), 0.09f),
-            new BoneDefinition("RightHandSocket", 11, Vector3.zero, 0f),
-            new BoneDefinition("LeftHandSocket", 8, Vector3.zero, 0f),
-            new BoneDefinition("BackSocket", 3, new Vector3(0f, 0.04f, 0f), 0f),
-            new BoneDefinition("HeadSocket", 5, Vector3.zero, 0f)
+            new Landmark("Root", -1, .50f, .055f, 0f),
+            new Landmark("Body", 0, .50f, .405f, 0f),
+            new Landmark("Spine", 1, .50f, .535f, 0f),
+            new Landmark("Chest", 2, .50f, .635f, 0f),
+            new Landmark("Neck", 3, .50f, .715f, 0f),
+            new Landmark("Head", 4, .50f, .825f, 0f),
+            new Landmark("LeftArm", 3, .365f, .625f, 0f),
+            new Landmark("LeftForearm", 6, .325f, .465f, 0f),
+            new Landmark("LeftHand", 7, .305f, .365f, 0f),
+            new Landmark("RightArm", 3, .635f, .625f, 0f),
+            new Landmark("RightForearm", 9, .675f, .465f, 0f),
+            new Landmark("RightHand", 10, .695f, .365f, 0f),
+            new Landmark("LeftLeg", 1, .445f, .245f, 0f),
+            new Landmark("LeftFoot", 12, .425f, .075f, 0f),
+            new Landmark("RightLeg", 1, .555f, .245f, 0f),
+            new Landmark("RightFoot", 14, .575f, .075f, 0f),
+            new Landmark("RightHandSocket", 11, .695f, .365f, 0f),
+            new Landmark("LeftHandSocket", 8, .305f, .365f, 0f),
+            new Landmark("BackSocket", 3, .50f, .605f, 0f),
+            new Landmark("HeadSocket", 5, .50f, .825f, 0f)
         };
 
         private static readonly string[] RequiredNames =
@@ -112,35 +113,25 @@ namespace MyProject.Characters.Editor
                 {
                     EditorUtility.DisplayDialog(
                         "Character Rig",
-                        "At least one directional slice already has authored bones. Nothing was changed to protect existing rig work. Remove existing bones intentionally before generating a fresh starter rig.",
+                        "At least one directional slice already has bones. Nothing was changed. Remove the old bones from all four slices in Skinning Editor, Apply, then run this generator again.",
                         "OK");
                     return;
                 }
             }
 
             if (!EditorUtility.DisplayDialog(
-                    "Create starter bone hierarchy",
-                    "This creates the same 20-bone hierarchy on all four directional sprites. Positions are approximate starter points in sprite units and must be adjusted in Skinning Editor to fit the artwork. No skin weights or deformation data will be generated.",
+                    "Create fitted starter bone hierarchy",
+                    "Creates 20 bones on all four directions. Joint landmarks are scaled to each slice's pixel dimensions and offset from its Sprite pivot. The template is proportion-based and still needs visual adjustment. No mesh or skin weights are generated.",
                     "Create Bones",
                     "Cancel"))
                 return;
 
             for (int i = 0; i < selectedRects.Length; i++)
             {
-                List<SpriteBone> bones = new List<SpriteBone>(Skeleton.Length);
-                for (int b = 0; b < Skeleton.Length; b++)
-                {
-                    BoneDefinition definition = Skeleton[b];
-                    bones.Add(new SpriteBone
-                    {
-                        name = definition.name,
-                        parentId = definition.parent,
-                        position = definition.position,
-                        rotation = Quaternion.identity,
-                        length = definition.length
-                    });
-                }
-                boneProvider.SetBones(selectedRects[i].spriteID, bones);
+                SpriteRect rect = selectedRects[i];
+                Landmark[] landmarks = GetLandmarks(rect.name);
+                List<SpriteBone> bones = BuildBones(landmarks, rect);
+                boneProvider.SetBones(rect.spriteID, bones);
             }
 
             dataProvider.Apply();
@@ -149,8 +140,72 @@ namespace MyProject.Characters.Editor
 
             EditorUtility.DisplayDialog(
                 "Character Rig",
-                "Starter bones were added to all four directions. Next open Sprite Editor > Skinning Editor, adjust each bone to the artwork, generate/edit geometry, then assign and inspect skin weights. Do not treat this starter rig as animation-ready.",
+                "Proportion-based starter bones were added to all four directions. Open Skinning Editor and inspect the joints. If the artwork does not match these landmarks, adjust them before generating geometry and weights.",
                 "OK");
+        }
+
+        private static Landmark[] GetLandmarks(string spriteName)
+        {
+            Landmark[] result = (Landmark[])Front.Clone();
+            // Profile views have a narrower silhouette and slightly offset near/far limbs.
+            if (spriteName == "body_male_west")
+            {
+                SetX(result, 6, .43f); SetX(result, 7, .40f); SetX(result, 8, .38f);
+                SetX(result, 9, .57f); SetX(result, 10, .60f); SetX(result, 11, .62f);
+                SetX(result, 12, .47f); SetX(result, 14, .53f);
+            }
+            else if (spriteName == "body_male_east")
+            {
+                SetX(result, 6, .57f); SetX(result, 7, .60f); SetX(result, 8, .62f);
+                SetX(result, 9, .43f); SetX(result, 10, .40f); SetX(result, 11, .38f);
+                SetX(result, 12, .53f); SetX(result, 14, .47f);
+            }
+            else if (spriteName == "body_male_north")
+            {
+                // Back view uses the same anatomical landmark layout as the front.
+                // The far-side limbs remain slightly tucked inward.
+                SetX(result, 6, .39f); SetX(result, 9, .61f);
+                SetX(result, 12, .46f); SetX(result, 14, .54f);
+            }
+            return result;
+        }
+
+        private static void SetX(Landmark[] landmarks, int index, float x)
+        {
+            Landmark item = landmarks[index];
+            item.normalized.x = x;
+            landmarks[index] = item;
+        }
+
+        private static List<SpriteBone> BuildBones(Landmark[] landmarks, SpriteRect rect)
+        {
+            Vector2 size = rect.rect.size;
+            Vector2 pivotPixels = Vector2.Scale(rect.pivot, size);
+            Vector2[] targetPixels = new Vector2[landmarks.Length];
+
+            for (int i = 0; i < landmarks.Length; i++)
+                targetPixels[i] = Vector2.Scale(landmarks[i].normalized, size);
+
+            var bones = new List<SpriteBone>(landmarks.Length);
+            for (int i = 0; i < landmarks.Length; i++)
+            {
+                Landmark landmark = landmarks[i];
+                Vector2 parentPosition = landmark.parent < 0
+                    ? pivotPixels
+                    : targetPixels[landmark.parent];
+
+                Vector2 localPosition = targetPixels[i] - parentPosition;
+                bones.Add(new SpriteBone
+                {
+                    name = landmark.name,
+                    parentId = landmark.parent,
+                    position = localPosition,
+                    rotation = Quaternion.identity,
+                    length = landmark.length
+                });
+            }
+
+            return bones;
         }
 
         [MenuItem(MenuPath, true)]

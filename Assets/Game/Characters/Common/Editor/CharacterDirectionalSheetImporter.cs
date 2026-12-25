@@ -51,6 +51,12 @@ namespace MyProject.Characters.Editor
             importer.maxTextureSize = 2048;
             importer.filterMode = FilterMode.Bilinear;
             importer.SaveAndReimport();
+            importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null)
+            {
+                EditorUtility.DisplayDialog("Character Sheet Import", "Texture importer could not be reacquired after reimport.", "OK");
+                return;
+            }
 
             texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             if (texture == null)

@@ -49,7 +49,6 @@ namespace MyProject.Characters.Editor
             public float Sigma;
         }
 
-        [MenuItem("My Project/Characters/Generate Provisional Weights For Male Directions")]
         private static void Generate()
         {
             Texture2D texture = Selection.activeObject as Texture2D;
@@ -362,7 +361,6 @@ namespace MyProject.Characters.Editor
             };
         }
 
-        [MenuItem("My Project/Characters/Generate Provisional Weights For Male Directions", true)]
         private static bool ValidateMenu()
         {
             return Selection.activeObject is Texture2D;

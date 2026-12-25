@@ -16,8 +16,6 @@ namespace MyProject.Characters.Editor
     /// </summary>
     public static class CharacterDirectionalBoneAuthoring
     {
-        private const string MenuPath = "My Project/Characters/Create Starter Bones For Directional Sheet";
-
         private struct Landmark
         {
             public string name;
@@ -65,7 +63,6 @@ namespace MyProject.Characters.Editor
             "body_male_south", "body_male_west", "body_male_east", "body_male_north"
         };
 
-        [MenuItem(MenuPath)]
         private static void CreateStarterBones()
         {
             Texture2D texture = Selection.activeObject as Texture2D;
@@ -208,7 +205,6 @@ namespace MyProject.Characters.Editor
             return bones;
         }
 
-        [MenuItem(MenuPath, true)]
         private static bool ValidateMenu()
         {
             return Selection.activeObject is Texture2D;
@@ -262,7 +258,6 @@ namespace MyProject.Characters.Editor
         private Vector2 arms;
         private Vector2 legs;
 
-        [MenuItem("My Project/Characters/Configure Starter Bone Offsets")]
         private static void Open()
         {
             GetWindow<CharacterBoneOffsetWindow>("Bone Offsets");

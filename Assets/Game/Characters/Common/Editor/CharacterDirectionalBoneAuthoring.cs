@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.U2D;
 using UnityEditor.U2D.Sprites;
@@ -106,7 +107,7 @@ namespace MyProject.Characters.Editor
                 }
 
                 selectedRects[i] = rects[rectIndex];
-                SpriteBone[] existing = boneProvider.GetBones(selectedRects[i].spriteID);
+                List<SpriteBone> existing = boneProvider.GetBones(selectedRects[i].spriteID);
                 if (existing != null && existing.Length > 0)
                 {
                     EditorUtility.DisplayDialog(
@@ -126,18 +127,18 @@ namespace MyProject.Characters.Editor
 
             for (int i = 0; i < selectedRects.Length; i++)
             {
-                SpriteBone[] bones = new SpriteBone[Skeleton.Length];
+                List<SpriteBone> bones = new List<SpriteBone>(Skeleton.Length);
                 for (int b = 0; b < Skeleton.Length; b++)
                 {
                     BoneDefinition definition = Skeleton[b];
-                    bones[b] = new SpriteBone
+                    bones.Add(new SpriteBone
                     {
                         name = definition.name,
                         parentId = definition.parent,
                         position = definition.position,
                         rotation = Quaternion.identity,
                         length = definition.length
-                    };
+                    });
                 }
                 boneProvider.SetBones(selectedRects[i].spriteID, bones);
             }

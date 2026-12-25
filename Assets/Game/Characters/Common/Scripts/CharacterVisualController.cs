@@ -56,11 +56,11 @@ namespace MyProject.Characters
             if (speed > movementThreshold && directionCamera != null)
                 currentDirection = ResolveDirection(delta, directionCamera.transform);
 
-            if (animator != null)
+            if (animator != null && animator.runtimeAnimatorController != null)
             {
-                animator.SetFloat("MoveSpeed", speed);
-                animator.SetInteger("Direction", (int)currentDirection);
-                animator.SetBool("IsMoving", speed > movementThreshold);
+                SetFloatIfPresent("MoveSpeed", speed);
+                SetIntegerIfPresent("Direction", (int)currentDirection);
+                SetBoolIfPresent("IsMoving", speed > movementThreshold);
             }
             previousPosition = transform.position;
         }
@@ -159,11 +159,105 @@ namespace MyProject.Characters
 
         private void RefreshAppearance()
         {
-            // The rig and stable data contract are created now. SpriteSkin/SpriteResolver
-            // renderers are attached by the art-import stage when real character sprites exist.
-            if (catalog == null) return;
             foreach (CharacterAppearanceSlot slot in Enum.GetValues(typeof(CharacterAppearanceSlot)))
-                catalog.Find(slot, appearance.GetId(slot), appearance.bodyType);
+            {
+                Transform parent = GetSlotParent(slot);
+                if (parent == null) continue;
+
+                string objectName = "Appearance_" + slot;
+                Transform slotTransform = parent.Find(objectName);
+                if (slotTransform == null)
+                {
+                    slotTransform = new GameObject(objectName).transform;
+                    slotTransform.SetParent(parent, false);
+                }
+
+                SpriteRenderer renderer = slotTransform.GetComponent<SpriteRenderer>();
+                if (renderer == null) renderer = slotTransform.gameObject.AddComponent<SpriteRenderer>();
+
+                CharacterAppearanceOption option = catalog != null
+                    ? catalog.Find(slot, appearance.GetId(slot), appearance.bodyType)
+                    : null;
+
+                renderer.sprite = option != null ? option.sprite : null;
+                renderer.color = option != null ? option.tint : Color.white;
+                renderer.enabled = renderer.sprite != null;
+                renderer.sortingOrder = GetSortingOrder(slot);
+            }
+        }
+
+        private Transform GetSlotParent(CharacterAppearanceSlot slot)
+        {
+            switch (slot)
+            {
+                case CharacterAppearanceSlot.Body: return GetBoneInternal("Body");
+                case CharacterAppearanceSlot.Face:
+                case CharacterAppearanceSlot.Eyes:
+                case CharacterAppearanceSlot.Eyebrows:
+                case CharacterAppearanceSlot.Nose:
+                case CharacterAppearanceSlot.Mouth:
+                case CharacterAppearanceSlot.Hair:
+                case CharacterAppearanceSlot.Beard:
+                case CharacterAppearanceSlot.Hat:
+                case CharacterAppearanceSlot.Glasses: return GetBoneInternal("Head");
+                case CharacterAppearanceSlot.Shirt:
+                case CharacterAppearanceSlot.Jacket:
+                case CharacterAppearanceSlot.Accessory: return GetBoneInternal("Chest");
+                case CharacterAppearanceSlot.Pants:
+                case CharacterAppearanceSlot.Dress: return GetBoneInternal("Body");
+                case CharacterAppearanceSlot.Shoes: return GetBoneInternal("LeftFoot");
+                default: return skeletonRoot;
+            }
+        }
+
+        private static int GetSortingOrder(CharacterAppearanceSlot slot)
+        {
+            switch (slot)
+            {
+                case CharacterAppearanceSlot.Body: return 0;
+                case CharacterAppearanceSlot.Pants:
+                case CharacterAppearanceSlot.Dress: return 10;
+                case CharacterAppearanceSlot.Shirt:
+                case CharacterAppearanceSlot.Jacket: return 20;
+                case CharacterAppearanceSlot.Face: return 30;
+                case CharacterAppearanceSlot.Eyes:
+                case CharacterAppearanceSlot.Eyebrows:
+                case CharacterAppearanceSlot.Nose:
+                case CharacterAppearanceSlot.Mouth: return 40;
+                case CharacterAppearanceSlot.Beard: return 45;
+                case CharacterAppearanceSlot.Hair: return 50;
+                case CharacterAppearanceSlot.Hat:
+                case CharacterAppearanceSlot.Glasses: return 60;
+                case CharacterAppearanceSlot.Accessory: return 70;
+                case CharacterAppearanceSlot.Shoes: return 15;
+                default: return 25;
+            }
+        }
+
+        private bool HasParameter(string parameterName, AnimatorControllerParameterType type)
+        {
+            if (animator == null) return false;
+            foreach (AnimatorControllerParameter parameter in animator.parameters)
+                if (parameter.name == parameterName && parameter.type == type) return true;
+            return false;
+        }
+
+        private void SetFloatIfPresent(string parameterName, float value)
+        {
+            if (HasParameter(parameterName, AnimatorControllerParameterType.Float))
+                animator.SetFloat(parameterName, value);
+        }
+
+        private void SetIntegerIfPresent(string parameterName, int value)
+        {
+            if (HasParameter(parameterName, AnimatorControllerParameterType.Int))
+                animator.SetInteger(parameterName, value);
+        }
+
+        private void SetBoolIfPresent(string parameterName, bool value)
+        {
+            if (HasParameter(parameterName, AnimatorControllerParameterType.Bool))
+                animator.SetBool(parameterName, value);
         }
 
         private static CharacterDirection ResolveDirection(Vector3 movement, Transform cameraTransform)

@@ -71,6 +71,8 @@ namespace MyProject.Characters.Editor
 
             SpriteRect[] rects =
             {
+                // Sheet convention: top-left = South/front, top-right = West/profile,
+                // bottom-left = East/profile, bottom-right = North/back.
                 CreateRect("body_male_south", new Rect(0, bottomHeight, leftWidth, topHeight)),
                 CreateRect("body_male_west", new Rect(leftWidth, bottomHeight, rightWidth, topHeight)),
                 CreateRect("body_male_east", new Rect(0, 0, leftWidth, bottomHeight)),

@@ -45,6 +45,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
     private PathNode[,] grid;
     private readonly Collider[] overlapBuffer = new Collider[24];
     private bool gridReady;
+    private int searchVersion;
 
     private sealed class PathNode
     {
@@ -54,7 +55,112 @@ public sealed class IsometricPlayerController : MonoBehaviour
         public float gCost;
         public float hCost;
         public PathNode parent;
+        public int searchId;
+        public int heapIndex = -1;
         public float FCost => gCost + hCost;
+    }
+
+
+    private sealed class PathNodeHeap
+    {
+        private readonly List<PathNode> items;
+
+        public PathNodeHeap(int capacity)
+        {
+            items = new List<PathNode>(capacity);
+        }
+
+        public int Count => items.Count;
+
+        public void Add(PathNode node)
+        {
+            node.heapIndex = items.Count;
+            items.Add(node);
+            SortUp(node);
+        }
+
+        public PathNode RemoveFirst()
+        {
+            PathNode first = items[0];
+            int lastIndex = items.Count - 1;
+            PathNode last = items[lastIndex];
+            items.RemoveAt(lastIndex);
+            first.heapIndex = -1;
+
+            if (items.Count > 0)
+            {
+                items[0] = last;
+                last.heapIndex = 0;
+                SortDown(last);
+            }
+
+            return first;
+        }
+
+        public void Update(PathNode node)
+        {
+            SortUp(node);
+        }
+
+        private void SortUp(PathNode node)
+        {
+            while (node.heapIndex > 0)
+            {
+                int parentIndex = (node.heapIndex - 1) / 2;
+                PathNode parent = items[parentIndex];
+                if (Compare(parent, node) <= 0)
+                    break;
+
+                Swap(node, parent);
+            }
+        }
+
+        private void SortDown(PathNode node)
+        {
+            while (true)
+            {
+                int left = node.heapIndex * 2 + 1;
+                int right = left + 1;
+                int smallest = node.heapIndex;
+
+                if (left < items.Count && Compare(items[left], items[smallest]) < 0)
+                    smallest = left;
+                if (right < items.Count && Compare(items[right], items[smallest]) < 0)
+                    smallest = right;
+                if (smallest == node.heapIndex)
+                    break;
+
+                Swap(node, items[smallest]);
+            }
+        }
+
+        private void Swap(PathNode a, PathNode b)
+        {
+            items[a.heapIndex] = b;
+            items[b.heapIndex] = a;
+            int index = a.heapIndex;
+            a.heapIndex = b.heapIndex;
+            b.heapIndex = index;
+        }
+
+        private static int Compare(PathNode a, PathNode b)
+        {
+            int cost = a.FCost.CompareTo(b.FCost);
+            return cost != 0 ? cost : a.hCost.CompareTo(b.hCost);
+        }
+    }
+
+    private void PrepareNodeForSearch(PathNode node)
+    {
+        if (node.searchId == searchVersion)
+            return;
+
+        node.searchId = searchVersion;
+        node.closed = false;
+        node.parent = null;
+        node.gCost = float.PositiveInfinity;
+        node.hCost = 0f;
+        node.heapIndex = -1;
     }
 
     private static readonly Vector2Int[] Neighbours =
@@ -248,32 +354,28 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private List<PathNode> FindPath(Vector2Int start, Vector2Int goal)
     {
-        for (int x = 0; x < gridWidth; x++)
-        for (int z = 0; z < gridDepth; z++)
+        searchVersion++;
+        if (searchVersion <= 0)
         {
-            PathNode node = grid[x, z];
-            node.closed = false;
-            node.parent = null;
-            node.gCost = float.PositiveInfinity;
-            node.hCost = 0f;
+            searchVersion = 1;
+            for (int x = 0; x < gridWidth; x++)
+            for (int z = 0; z < gridDepth; z++)
+                grid[x, z].searchId = 0;
         }
 
         PathNode startNode = grid[start.x, start.y];
         PathNode goalNode = grid[goal.x, goal.y];
+        PrepareNodeForSearch(startNode);
+        PrepareNodeForSearch(goalNode);
         startNode.gCost = 0f;
         startNode.hCost = Heuristic(start, goal);
 
-        List<PathNode> open = new List<PathNode> { startNode };
+        PathNodeHeap open = new PathNodeHeap(Mathf.Min(gridWidth * gridDepth, 256));
+        open.Add(startNode);
 
         while (open.Count > 0)
         {
-            int bestIndex = 0;
-            for (int i = 1; i < open.Count; i++)
-                if (open[i].FCost < open[bestIndex].FCost)
-                    bestIndex = i;
-
-            PathNode current = open[bestIndex];
-            open.RemoveAt(bestIndex);
+            PathNode current = open.RemoveFirst();
 
             if (current == goalNode)
                 return ReconstructPath(goalNode);
@@ -288,13 +390,17 @@ public sealed class IsometricPlayerController : MonoBehaviour
                     continue;
 
                 PathNode next = grid[nextGrid.x, nextGrid.y];
-                if (!next.walkable || next.closed)
+                if (!next.walkable)
                     continue;
 
                 bool diagonal = direction.x != 0 && direction.y != 0;
                 if (diagonal &&
                     (!grid[currentGrid.x + direction.x, currentGrid.y].walkable ||
                      !grid[currentGrid.x, currentGrid.y + direction.y].walkable))
+                    continue;
+
+                PrepareNodeForSearch(next);
+                if (next.closed)
                     continue;
 
                 float newCost = current.gCost + (diagonal ? 1.41421356f : 1f);
@@ -305,8 +411,10 @@ public sealed class IsometricPlayerController : MonoBehaviour
                 next.gCost = newCost;
                 next.hCost = Heuristic(nextGrid, goal);
 
-                if (!open.Contains(next))
+                if (next.heapIndex < 0)
                     open.Add(next);
+                else
+                    open.Update(next);
             }
         }
 

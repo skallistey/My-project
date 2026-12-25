@@ -119,21 +119,7 @@ Packages/packages-lock.json linguist-generated
 *.ogv                   lfs
 *.wmv                   lfs
 
-# Images
-*.bmp                   lfs
-*.exr                   lfs
-*.gif                   lfs
-*.hdr                   lfs
-*.iff                   lfs
-*.jpeg                  lfs
-*.jpg                   lfs
-*.pict                  lfs
-*.png                   lfs
-*.psd                   lfs
-*.tga                   lfs
-*.tif                   lfs
-*.tiff                  lfs
-*.webp                  lfs
+# Images are stored directly in Git (no LFS), including screenshots.
 
 # Compressed Archive
 *.7z                    lfs
@@ -141,7 +127,6 @@ Packages/packages-lock.json linguist-generated
 *.gz                    lfs
 *.rar                   lfs
 *.tar                   lfs
-*.zip                   lfs
 
 # Compiled Dynamic Library
 *.dll                   lfs

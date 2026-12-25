@@ -108,7 +108,7 @@ namespace MyProject.Characters.Editor
 
                 selectedRects[i] = rects[rectIndex];
                 List<SpriteBone> existing = boneProvider.GetBones(selectedRects[i].spriteID);
-                if (existing != null && existing.Length > 0)
+                if (existing != null && existing.Count > 0)
                 {
                     EditorUtility.DisplayDialog(
                         "Character Rig",

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System.Collections;\nusing System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
@@ -42,7 +42,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
     private int gridWidth;
     private int gridDepth;
     private PathNode[,] grid;
-    private readonly Collider[] overlapBuffer = new Collider[24];
+    private readonly Collider[] overlapBuffer = new Collider[24];\n    private bool gridReady;
 
     private sealed class PathNode
     {
@@ -99,7 +99,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
     {
         // Time.timeScale does not stop Update or input polling. Explicitly freeze
         // all player-side input, movement and route rendering while the pause UI is open.
-        if (PauseMenuController.IsPaused || Time.timeScale <= 0f)
+        if (!gridReady || PauseMenuController.IsPaused || Time.timeScale <= 0f)
             return;
 
         HandleMouseClick();
@@ -170,7 +170,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
         return waypoints.Count > 0;
     }
 
-    private void BuildGrid()
+    private IEnumerator BuildGrid()
     {
         Bounds bounds = groundCollider.bounds;
         groundY = bounds.max.y;
@@ -182,6 +182,9 @@ public sealed class IsometricPlayerController : MonoBehaviour
             bounds.min.z + gridCellSize * 0.5f);
 
         grid = new PathNode[gridWidth, gridDepth];
+        int totalCells = gridWidth * gridDepth;
+        int processedCells = 0;
+        const int cellsPerFrame = 192;
 
         for (int x = 0; x < gridWidth; x++)
         {
@@ -195,8 +198,17 @@ public sealed class IsometricPlayerController : MonoBehaviour
                     walkable = IsPositionWalkable(position),
                     gCost = float.PositiveInfinity
                 };
+
+                processedCells++;
+                if (processedCells % cellsPerFrame == 0)
+                {
+                    SceneLoader.ReportWorldPreparation((float)processedCells / totalCells);
+                    yield return null;
+                }
             }
         }
+
+        SceneLoader.ReportWorldPreparation(1f);
     }
 
     private bool IsPositionWalkable(Vector3 position)

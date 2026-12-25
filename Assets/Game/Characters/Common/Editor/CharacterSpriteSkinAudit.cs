@@ -28,7 +28,11 @@ namespace MyProject.Characters.Editor
             int errors = 0;
             int warnings = 0;
             SpriteBone[] bones = sprite.GetBones();
-            Matrix4x4[] bindPoses = sprite.GetBindPoses();
+            // Unity returns bind poses as a NativeArray, not a managed Matrix4x4[].
+            var bindPoses = sprite.GetBindPoses();
+            int bindPoseCount = bindPoses.Length;
+            bindPoses.Dispose();
+
             Vector2[] vertices = sprite.vertices;
 
             if (bones == null || bones.Length == 0)
@@ -70,15 +74,15 @@ namespace MyProject.Characters.Editor
                 }
             }
 
-            if (bindPoses == null || bindPoses.Length == 0)
+            if (bindPoseCount == 0)
             {
                 Debug.LogError("[Character Sprite] No bind poses found. Generate them in Skinning Editor after setting up the skeleton.", sprite);
                 errors++;
             }
-            else if (bones != null && bindPoses.Length != bones.Length)
+            else if (bones != null && bindPoseCount != bones.Length)
             {
                 Debug.LogError(
-                    "[Character Sprite] Bind pose count (" + bindPoses.Length +
+                    "[Character Sprite] Bind pose count (" + bindPoseCount +
                     ") does not match bone count (" + bones.Length + ").",
                     sprite);
                 errors++;
@@ -90,14 +94,12 @@ namespace MyProject.Characters.Editor
                 errors++;
             }
 
-            if (bones != null && bones.Length > 0 && (bindPoses == null || bindPoses.Length == 0))
-            {
+            if (bones != null && bones.Length > 0 && bindPoseCount == 0)
                 warnings++;
-            }
 
             string summary = "Sprite: " + sprite.name +
                              "\nBones: " + (bones == null ? 0 : bones.Length) +
-                             "\nBind poses: " + (bindPoses == null ? 0 : bindPoses.Length) +
+                             "\nBind poses: " + bindPoseCount +
                              "\nMesh vertices: " + (vertices == null ? 0 : vertices.Length) +
                              "\nErrors: " + errors +
                              "\nWarnings: " + warnings +

@@ -1,4 +1,5 @@
-using System.Collections;\nusing System.Collections.Generic;
+using System.Collections;\nusing System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
@@ -42,7 +43,8 @@ public sealed class IsometricPlayerController : MonoBehaviour
     private int gridWidth;
     private int gridDepth;
     private PathNode[,] grid;
-    private readonly Collider[] overlapBuffer = new Collider[24];\n    private bool gridReady;
+    private readonly Collider[] overlapBuffer = new Collider[24];
+    private bool gridReady;\n    private bool gridReady;
 
     private sealed class PathNode
     {
@@ -87,12 +89,22 @@ public sealed class IsometricPlayerController : MonoBehaviour
         if (gameCamera == null)
             Debug.LogError("IsometricPlayerController: Main Camera was not found. Tag the gameplay camera as MainCamera.", this);
 
-        // The world obstacles are static in this scene. Build the walkability grid once,
-        // instead of running thousands of physics overlap checks on every mouse click.
-        if (groundCollider != null)
-            BuildGrid();
-
         CreateRouteLine();
+    }
+
+    private void Start()
+    {
+        StartCoroutine(PrepareNavigationGrid());
+    }
+
+    private IEnumerator PrepareNavigationGrid()
+    {
+        if (groundCollider != null)
+            yield return BuildGrid();
+
+        gridReady = grid != null;
+        SceneLoader.ReportWorldPreparation(1f);
+        SceneLoader.NotifyWorldReady();
     }
 
     private void Update()
@@ -132,7 +144,8 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private bool TryBuildPath(Vector3 destination)
     {
-        BuildGrid();
+        if (!gridReady)
+            return false;
 
         if (gridWidth == 0 || gridDepth == 0)
             return false;

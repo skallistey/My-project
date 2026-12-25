@@ -12,7 +12,7 @@ namespace MyProject.Characters.Editor
     /// <summary>
     /// Creates a pixel-space starter skeleton fitted proportionally to each SpriteRect.
     /// Positions are authored as normalized landmarks, then converted to parent-local
-    /// SpriteBone coordinates using the slice dimensions and pivot.
+    /// SpriteBone coordinates using the slice dimensions. Root is relative to the slice origin.
     /// </summary>
     public static class CharacterDirectionalBoneAuthoring
     {
@@ -115,7 +115,7 @@ namespace MyProject.Characters.Editor
 
             string confirmation = hasExistingBones
                 ? "Existing bones on these four slices will be replaced with the new proportional 20-bone template. This cannot be undone by the generator. Mesh geometry and weights are not generated."
-                : "Creates 20 bones on all four directions. Joint landmarks are scaled to each slice's pixel dimensions and offset from its Sprite pivot. The template is proportion-based and still needs visual adjustment. No mesh or skin weights are generated.";
+                : "Creates 20 bones on all four directions. Joint landmarks are scaled to each slice's pixel dimensions and measured from the slice origin. The template is proportion-based and still needs visual adjustment. No mesh or skin weights are generated.";
 
             if (!EditorUtility.DisplayDialog(
                     "Create fitted starter bone hierarchy",
@@ -178,7 +178,6 @@ namespace MyProject.Characters.Editor
         private static List<SpriteBone> BuildBones(Landmark[] landmarks, SpriteRect rect)
         {
             Vector2 size = rect.rect.size;
-            Vector2 pivotPixels = Vector2.Scale(rect.pivot, size);
             Vector2[] targetPixels = new Vector2[landmarks.Length];
 
             for (int i = 0; i < landmarks.Length; i++)
@@ -189,7 +188,7 @@ namespace MyProject.Characters.Editor
             {
                 Landmark landmark = landmarks[i];
                 Vector2 parentPosition = landmark.parent < 0
-                    ? pivotPixels
+                    ? Vector2.zero
                     : targetPixels[landmark.parent];
 
                 Vector2 localPosition = targetPixels[i] - parentPosition;

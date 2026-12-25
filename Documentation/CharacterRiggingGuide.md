@@ -1,42 +1,44 @@
-# Character Sprite Rigging — first pass
+# Character Sprite Rigging — canonical first pass
 
-This workflow authors a shared starter skeleton for the four male directional sprites.
+This workflow keeps one 20-bone hierarchy for male and female characters. The current male 2x2 sheet already contains four directional Sprite slices, matching bone topology, and mesh geometry. Its vertex weights were empty, so the next operation is to create provisional weights without replacing the existing mesh or bones.
 
-## 1. Generate the starter hierarchy
+## 1. Check the four directional slices
 
 1. Select the original 2x2 PNG texture in the Unity Project window.
-2. Run **My Project → Characters → Create Starter Bones For Directional Sheet**.
-3. Confirm the operation. It adds the same 20 bone names and parent relationships to all four slices.
-4. The generator reads each slice rectangle and pivot, converts normalized anatomical landmarks into pixel-space parent-local bone positions, and uses slightly adjusted landmarks for profile views. These remain a proportion-based starting template, not final art placement.
+2. Run **My Project → Characters → Audit Directional Character Sheet**.
+3. Confirm that all four slices exist and share the same 20 bone names and parent relationships.
+4. If the audit reports errors, stop and fix the rig metadata before generating weights.
 
-The generator refuses to overwrite any slice that already contains bones. This protects manual rig work.
+## 2. Generate provisional weights
 
-## 2. Calibrate grouped offsets before manual fitting
+1. Keep the original male 2x2 PNG selected.
+2. Run **My Project → Characters → Generate Provisional Weights For Male Directions**.
+3. Read the confirmation carefully and choose **Generate Weights** only if the sheet has no existing non-zero weights.
+4. The tool assigns up to four normalized influences per mesh vertex using distance to the existing bone segments. It skips attachment sockets and does not change SpriteBone positions, mesh vertices, triangle indices, or edges.
+5. The generator refuses to run if any of the four slices already contains non-zero weights. This protects manual weight painting from accidental replacement.
 
-1. Run **My Project → Characters → Configure Starter Bone Offsets**.
-2. Adjust X/Y offsets independently for **Torso**, **Arms**, and **Legs**. Values are in sprite pixels; positive X moves right and positive Y moves up.
-3. **Root is fixed** and is never shifted by these controls. The offsets are applied to target joint positions before converting them into parent-local SpriteBone coordinates.
-4. Press **Save Offsets**, then select the original 2x2 PNG and run **Create Starter Bones For Directional Sheet**. Confirm replacement to apply the calibration to all four directions.
-5. The default offsets are zero. Start with small changes, inspect the result, and only then increase them. The settings are stored in the Unity Editor and shared by all four directions.
-6. Open **Sprite Editor → Skinning Editor** and inspect each direction. Keep names and parent relationships unchanged. Side views may need overlapping near/far limbs.
+These are starter weights, not final production weights. The distance-based method is a practical first pass and may blend across nearby limbs or torso areas in ways that need correction.
 
-The group mapping is: Torso = Body/Spine/Chest/Neck/Head and body sockets; Arms = both arm/forearm/hand chains and hand sockets; Legs = both leg/foot chains. This is a coarse calibration tool, not a replacement for final joint placement.
+## 3. Inspect and refine in Skinning Editor
 
-The required names match the runtime visual hierarchy: Root, Body, Spine, Chest, Neck, Head, both arm/forearm/hand chains, both leg/foot chains, and the four sockets.
+1. Open the texture's **Sprite Editor → Skinning Editor**.
+2. Inspect all four directions in the Weight view. Confirm that the mesh has visible bone influence and that weights are normalized.
+3. Use Preview Pose to test shoulders, elbows, wrists, hips, knees, ankles, neck, and waist.
+4. Correct unwanted stretching, detached-looking joints, and influence leaking between near/far limbs with the Weight Brush / Weight Slider.
+5. Save the Sprite Editor changes.
 
-## 3. Geometry and weights
+Do not delete or replace the existing bone layout or mesh while refining weights. Keep the same bone names and parent relationships for every direction.
 
-After positioning bones:
+## 4. Run the audits
 
-1. Generate or edit the character mesh geometry so it follows the silhouette.
-2. Generate initial weights, then paint/refine them manually.
-3. Check shoulders, elbows, hips, knees, neck, and the waist for unwanted stretching or detached-looking parts.
-4. Apply changes and reimport the texture.
-5. Select each Sprite sub-asset and run **My Project → Characters → Audit Selected Skinned Sprite**.
-6. Select the original texture and run **My Project → Characters → Audit Directional Character Sheet**.
+1. Select each Sprite sub-asset and run **My Project → Characters → Audit Selected Skinned Sprite**.
+2. Select the original texture and run **My Project → Characters → Audit Directional Character Sheet**.
+3. Treat passing audits as structural checks only. The final acceptance test is a visual deformation check in Skinning Editor and then in a scene with Sprite Skin.
 
-A passing metadata audit is not proof of good deformation. Test representative bone rotations in Skinning Editor before creating animation clips.
+## Previous calibration tools
 
-## Important limitation
+The older **Create Starter Bones For Directional Sheet** and **Configure Starter Bone Offsets** commands remain available for legacy experiments. They are not required for the current male sheet, which already has its canonical bone metadata. Do not run the old generator over the current sheet unless intentionally replacing its bone placement after backing up the asset.
 
-The starter generator writes bone metadata only. It does not generate mesh geometry, skin weights, bind poses by hand, animation clips, or a SpriteSkin component. The art must be fitted and weighted in Unity's Skinning Editor.
+## Important limitations
+
+The provisional weight generator does not create new mesh geometry, change bone placement, generate animation clips, or add a SpriteSkin component to a scene object. Female artwork must use the same canonical 20 bone names and parent relationships, but its own mesh and weights will be authored separately.

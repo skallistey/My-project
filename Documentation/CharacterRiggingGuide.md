@@ -7,7 +7,7 @@ This workflow authors a shared starter skeleton for the four male directional sp
 1. Select the original 2x2 PNG texture in the Unity Project window.
 2. Run **My Project → Characters → Create Starter Bones For Directional Sheet**.
 3. Confirm the operation. It adds the same 20 bone names and parent relationships to all four slices.
-4. The positions are deliberately approximate. They are a starting template, not final art placement.
+4. The generator reads each slice rectangle and pivot, converts normalized anatomical landmarks into pixel-space parent-local bone positions, and uses slightly adjusted landmarks for profile views. These remain a proportion-based starting template, not final art placement.
 
 The generator refuses to overwrite any slice that already contains bones. This protects manual rig work.
 
@@ -15,7 +15,7 @@ The generator refuses to overwrite any slice that already contains bones. This p
 
 1. Open the texture in **Sprite Editor**.
 2. Switch to **Skinning Editor**.
-3. Select each directional Sprite and inspect the generated skeleton.
+3. Select each directional Sprite and inspect the generated skeleton. The template assumes the character fills roughly the same vertical range in each slice; if your artwork has different margins or proportions, adjust the joints to the visible anatomy.
 4. Move each joint to the corresponding anatomical pivot. Keep the names and parent relationships unchanged between directions.
 5. Adjust bone lengths and orientation to match the silhouette. Side views may need overlapping near/far limbs.
 

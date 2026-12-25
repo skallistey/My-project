@@ -1,5 +1,4 @@
 #if UNITY_EDITOR
-using System;
 using UnityEditor;
 using UnityEditor.U2D;
 using UnityEditor.U2D.Sprites;
@@ -97,8 +96,8 @@ namespace MyProject.Characters.Editor
 
             EditorUtility.DisplayDialog(
                 "Character Sheet Import",
-                "Created four directional Sprite slices:\n" +
-                "body_male_south\nbody_male_west\nbody_male_east\nbody_male_north\n\n" +
+                "Created four directional Sprite slices:\\n" +
+                "body_male_south\\nbody_male_west\\nbody_male_east\\nbody_male_north\\n\\n" +
                 "Next: open Sprite Editor > Skinning Editor and author the shared bone layout and weights. These slices are still unrigged reference sprites.",
                 "OK");
         }
@@ -109,7 +108,7 @@ namespace MyProject.Characters.Editor
             {
                 name = spriteName,
                 rect = rect,
-                alignment = SpriteRectAlignment.Custom,
+                alignment = SpriteAlignment.Custom,
                 pivot = new Vector2(0.5f, 0.05f),
                 spriteID = GUID.Generate()
             };

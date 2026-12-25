@@ -98,6 +98,7 @@ namespace MyProject.Characters.Editor
 
             SpriteRect[] rects = dataProvider.GetSpriteRects();
             SpriteRect[] selectedRects = new SpriteRect[RequiredNames.Length];
+            bool hasExistingBones = false;
             for (int i = 0; i < RequiredNames.Length; i++)
             {
                 int rectIndex = Array.FindIndex(rects, item => item.name == RequiredNames[i]);
@@ -109,20 +110,17 @@ namespace MyProject.Characters.Editor
 
                 selectedRects[i] = rects[rectIndex];
                 List<SpriteBone> existing = boneProvider.GetBones(selectedRects[i].spriteID);
-                if (existing != null && existing.Count > 0)
-                {
-                    EditorUtility.DisplayDialog(
-                        "Character Rig",
-                        "At least one directional slice already has bones. Nothing was changed. Remove the old bones from all four slices in Skinning Editor, Apply, then run this generator again.",
-                        "OK");
-                    return;
-                }
+                hasExistingBones |= existing != null && existing.Count > 0;
             }
+
+            string confirmation = hasExistingBones
+                ? "Existing bones on these four slices will be replaced with the new proportional 20-bone template. This cannot be undone by the generator. Mesh geometry and weights are not generated."
+                : "Creates 20 bones on all four directions. Joint landmarks are scaled to each slice's pixel dimensions and offset from its Sprite pivot. The template is proportion-based and still needs visual adjustment. No mesh or skin weights are generated.";
 
             if (!EditorUtility.DisplayDialog(
                     "Create fitted starter bone hierarchy",
-                    "Creates 20 bones on all four directions. Joint landmarks are scaled to each slice's pixel dimensions and offset from its Sprite pivot. The template is proportion-based and still needs visual adjustment. No mesh or skin weights are generated.",
-                    "Create Bones",
+                    confirmation,
+                    "Create / Replace Bones",
                     "Cancel"))
                 return;
 

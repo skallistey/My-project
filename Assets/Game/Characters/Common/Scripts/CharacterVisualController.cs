@@ -1,0 +1,184 @@
+using System;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace MyProject.Characters
+{
+    /// <summary>
+    /// Visual-only adapter for the existing Player. It creates a separate CharacterVisualRoot
+    /// and never reads input, moves the Player, or changes its CharacterController.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class CharacterVisualController : MonoBehaviour
+    {
+        private const string VisualRootName = "CharacterVisualRoot";
+        private static readonly string[] BoneNames =
+        {
+            "Root", "Body", "Spine", "Chest", "Neck", "Head",
+            "LeftArm", "LeftForearm", "LeftHand", "RightArm", "RightForearm", "RightHand",
+            "LeftLeg", "LeftFoot", "RightLeg", "RightFoot",
+            "RightHandSocket", "LeftHandSocket", "BackSocket", "HeadSocket"
+        };
+
+        [Header("Appearance")]
+        [SerializeField] private CharacterAppearanceCatalog catalog;
+        [SerializeField] private CharacterAppearanceData appearance = new CharacterAppearanceData();
+        [Header("Animation")]
+        [SerializeField] private Animator animator;
+        [SerializeField] private Camera directionCamera;
+        [SerializeField, Min(0.01f)] private float movementThreshold = 0.02f;
+
+        private Transform visualRoot;
+        private Transform skeletonRoot;
+        private SortingGroup sortingGroup;
+        private CharacterDirection currentDirection = CharacterDirection.South;
+        private Vector3 previousPosition;
+        private bool initialized;
+
+        public CharacterAppearanceData Appearance => appearance.Clone();
+        public CharacterDirection CurrentDirection => currentDirection;
+        public Transform VisualRoot => visualRoot;
+        public event Action AppearanceChanged;
+
+        private void Awake()
+        {
+            EnsureVisualHierarchy();
+            previousPosition = transform.position;
+            if (directionCamera == null) directionCamera = Camera.main;
+        }
+
+        private void LateUpdate()
+        {
+            if (!initialized) return;
+            Vector3 delta = transform.position - previousPosition;
+            delta.y = 0f;
+            float speed = delta.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+            if (speed > movementThreshold && directionCamera != null)
+                currentDirection = ResolveDirection(delta, directionCamera.transform);
+
+            if (animator != null)
+            {
+                animator.SetFloat("MoveSpeed", speed);
+                animator.SetInteger("Direction", (int)currentDirection);
+                animator.SetBool("IsMoving", speed > movementThreshold);
+            }
+            previousPosition = transform.position;
+        }
+
+        public void ApplyAppearance(CharacterAppearanceData data)
+        {
+            if (data == null) return;
+            EnsureVisualHierarchy();
+            appearance = data.Clone();
+            RefreshAppearance();
+            AppearanceChanged?.Invoke();
+        }
+
+        public void SetBodyType(CharacterBodyType bodyType)
+        {
+            CharacterAppearanceData next = Appearance;
+            next.bodyType = bodyType;
+            ApplyAppearance(next);
+        }
+
+        public void SetOption(CharacterAppearanceSlot slot, string id)
+        {
+            CharacterAppearanceData next = Appearance;
+            next.SetId(slot, id);
+            ApplyAppearance(next);
+        }
+
+        public Transform GetBone(string boneName)
+        {
+            EnsureVisualHierarchy();
+            Transform[] children = skeletonRoot.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+                if (children[i].name == boneName) return children[i];
+            return null;
+        }
+
+        private void EnsureVisualHierarchy()
+        {
+            if (initialized) return;
+            Transform existing = transform.Find(VisualRootName);
+            visualRoot = existing != null ? existing : new GameObject(VisualRootName).transform;
+            if (existing == null) visualRoot.SetParent(transform, false);
+
+            sortingGroup = visualRoot.GetComponent<SortingGroup>();
+            if (sortingGroup == null) sortingGroup = visualRoot.gameObject.AddComponent<SortingGroup>();
+
+            Transform skeleton = visualRoot.Find("Skeleton");
+            skeletonRoot = skeleton != null ? skeleton : new GameObject("Skeleton").transform;
+            if (skeleton == null) skeletonRoot.SetParent(visualRoot, false);
+
+            CreateBone("Root", skeletonRoot, Vector3.zero);
+            CreateBone("Body", GetBoneInternal("Root"), Vector3.zero);
+            CreateBone("Spine", GetBoneInternal("Body"), new Vector3(0f, 0.35f, 0f));
+            CreateBone("Chest", GetBoneInternal("Spine"), new Vector3(0f, 0.25f, 0f));
+            CreateBone("Neck", GetBoneInternal("Chest"), new Vector3(0f, 0.25f, 0f));
+            CreateBone("Head", GetBoneInternal("Neck"), new Vector3(0f, 0.15f, 0f));
+            CreateBone("LeftArm", GetBoneInternal("Chest"), new Vector3(-0.2f, 0.12f, 0f));
+            CreateBone("LeftForearm", GetBoneInternal("LeftArm"), new Vector3(-0.2f, -0.12f, 0f));
+            CreateBone("LeftHand", GetBoneInternal("LeftForearm"), new Vector3(-0.18f, -0.08f, 0f));
+            CreateBone("RightArm", GetBoneInternal("Chest"), new Vector3(0.2f, 0.12f, 0f));
+            CreateBone("RightForearm", GetBoneInternal("RightArm"), new Vector3(0.2f, -0.12f, 0f));
+            CreateBone("RightHand", GetBoneInternal("RightForearm"), new Vector3(0.18f, -0.08f, 0f));
+            CreateBone("LeftLeg", GetBoneInternal("Body"), new Vector3(-0.1f, -0.15f, 0f));
+            CreateBone("LeftFoot", GetBoneInternal("LeftLeg"), new Vector3(0f, -0.3f, 0f));
+            CreateBone("RightLeg", GetBoneInternal("Body"), new Vector3(0.1f, -0.15f, 0f));
+            CreateBone("RightFoot", GetBoneInternal("RightLeg"), new Vector3(0f, -0.3f, 0f));
+            CreateBone("RightHandSocket", GetBoneInternal("RightHand"), Vector3.zero);
+            CreateBone("LeftHandSocket", GetBoneInternal("LeftHand"), Vector3.zero);
+            CreateBone("BackSocket", GetBoneInternal("Chest"), new Vector3(0f, 0.05f, -0.12f));
+            CreateBone("HeadSocket", GetBoneInternal("Head"), Vector3.zero);
+
+            animator = animator != null ? animator : visualRoot.GetComponent<Animator>();
+            if (animator == null) animator = visualRoot.gameObject.AddComponent<Animator>();
+            initialized = true;
+            RefreshAppearance();
+        }
+
+        private Transform GetBoneInternal(string name)
+        {
+            Transform[] all = skeletonRoot.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < all.Length; i++) if (all[i].name == name) return all[i];
+            return null;
+        }
+
+        private static Transform CreateBone(string name, Transform parent, Vector3 localPosition)
+        {
+            Transform bone = parent.Find(name);
+            if (bone == null)
+            {
+                bone = new GameObject(name).transform;
+                bone.SetParent(parent, false);
+            }
+            bone.localPosition = localPosition;
+            return bone;
+        }
+
+        private void RefreshAppearance()
+        {
+            // The rig and stable data contract are created now. SpriteSkin/SpriteResolver
+            // renderers are attached by the art-import stage when real character sprites exist.
+            if (catalog == null) return;
+            foreach (CharacterAppearanceSlot slot in Enum.GetValues(typeof(CharacterAppearanceSlot)))
+                catalog.Find(slot, appearance.GetId(slot), appearance.bodyType);
+        }
+
+        private static CharacterDirection ResolveDirection(Vector3 movement, Transform cameraTransform)
+        {
+            Vector3 right = cameraTransform.right;
+            Vector3 forward = cameraTransform.forward;
+            right.y = 0f;
+            forward.y = 0f;
+            right.Normalize();
+            forward.Normalize();
+            float horizontal = Vector3.Dot(movement.normalized, right);
+            float vertical = Vector3.Dot(movement.normalized, forward);
+            if (Mathf.Abs(horizontal) >= Mathf.Abs(vertical))
+                return horizontal < 0f ? CharacterDirection.West : CharacterDirection.East;
+            return vertical < 0f ? CharacterDirection.South : CharacterDirection.North;
+        }
+    }
+}

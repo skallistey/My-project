@@ -155,7 +155,187 @@ TextureImporter:
       outline: []
       physicsShape: []
       tessellationDetail: 0
-      bones: []
+      bones:
+      - name: Root
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: -1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Body
+        guid: 
+        position: {x: 0, y: 0.3, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.22
+        parentId: 0
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Spine
+        guid: 
+        position: {x: 0, y: 0.12, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Chest
+        guid: 
+        position: {x: 0, y: 0.14, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.18
+        parentId: 2
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Neck
+        guid: 
+        position: {x: 0, y: 0.15, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.08
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Head
+        guid: 
+        position: {x: 0, y: 0.1, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 4
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftArm
+        guid: 
+        position: {x: -0.16, y: 0.08, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftForearm
+        guid: 
+        position: {x: -0.12, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.14
+        parentId: 6
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftHand
+        guid: 
+        position: {x: -0.11, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.06
+        parentId: 7
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightArm
+        guid: 
+        position: {x: 0.16, y: 0.08, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightForearm
+        guid: 
+        position: {x: 0.12, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.14
+        parentId: 9
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightHand
+        guid: 
+        position: {x: 0.11, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.06
+        parentId: 10
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftLeg
+        guid: 
+        position: {x: -0.07, y: -0.1, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.18
+        parentId: 1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftFoot
+        guid: 
+        position: {x: 0, y: -0.18, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.09
+        parentId: 12
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightLeg
+        guid: 
+        position: {x: 0.07, y: -0.1, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.18
+        parentId: 1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightFoot
+        guid: 
+        position: {x: 0, y: -0.18, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.09
+        parentId: 14
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightHandSocket
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 11
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftHandSocket
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 8
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: BackSocket
+        guid: 
+        position: {x: 0, y: 0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: HeadSocket
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 5
+        color:
+          serializedVersion: 2
+          rgba: 0
       spriteID: 6f0c434cdfd16a240aea719f18366e2d
       internalID: -1478217254
       vertices: []
@@ -177,7 +357,187 @@ TextureImporter:
       outline: []
       physicsShape: []
       tessellationDetail: 0
-      bones: []
+      bones:
+      - name: Root
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: -1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Body
+        guid: 
+        position: {x: 0, y: 0.3, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.22
+        parentId: 0
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Spine
+        guid: 
+        position: {x: 0, y: 0.12, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Chest
+        guid: 
+        position: {x: 0, y: 0.14, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.18
+        parentId: 2
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Neck
+        guid: 
+        position: {x: 0, y: 0.15, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.08
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Head
+        guid: 
+        position: {x: 0, y: 0.1, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 4
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftArm
+        guid: 
+        position: {x: -0.16, y: 0.08, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftForearm
+        guid: 
+        position: {x: -0.12, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.14
+        parentId: 6
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftHand
+        guid: 
+        position: {x: -0.11, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.06
+        parentId: 7
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightArm
+        guid: 
+        position: {x: 0.16, y: 0.08, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightForearm
+        guid: 
+        position: {x: 0.12, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.14
+        parentId: 9
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightHand
+        guid: 
+        position: {x: 0.11, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.06
+        parentId: 10
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftLeg
+        guid: 
+        position: {x: -0.07, y: -0.1, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.18
+        parentId: 1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftFoot
+        guid: 
+        position: {x: 0, y: -0.18, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.09
+        parentId: 12
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightLeg
+        guid: 
+        position: {x: 0.07, y: -0.1, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.18
+        parentId: 1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightFoot
+        guid: 
+        position: {x: 0, y: -0.18, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.09
+        parentId: 14
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightHandSocket
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 11
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftHandSocket
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 8
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: BackSocket
+        guid: 
+        position: {x: 0, y: 0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: HeadSocket
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 5
+        color:
+          serializedVersion: 2
+          rgba: 0
       spriteID: c5acaa3343273f549a0a5b38e2f50dba
       internalID: -1768225677
       vertices: []
@@ -199,7 +559,187 @@ TextureImporter:
       outline: []
       physicsShape: []
       tessellationDetail: 0
-      bones: []
+      bones:
+      - name: Root
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: -1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Body
+        guid: 
+        position: {x: 0, y: 0.3, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.22
+        parentId: 0
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Spine
+        guid: 
+        position: {x: 0, y: 0.12, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Chest
+        guid: 
+        position: {x: 0, y: 0.14, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.18
+        parentId: 2
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Neck
+        guid: 
+        position: {x: 0, y: 0.15, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.08
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Head
+        guid: 
+        position: {x: 0, y: 0.1, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 4
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftArm
+        guid: 
+        position: {x: -0.16, y: 0.08, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftForearm
+        guid: 
+        position: {x: -0.12, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.14
+        parentId: 6
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftHand
+        guid: 
+        position: {x: -0.11, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.06
+        parentId: 7
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightArm
+        guid: 
+        position: {x: 0.16, y: 0.08, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightForearm
+        guid: 
+        position: {x: 0.12, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.14
+        parentId: 9
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightHand
+        guid: 
+        position: {x: 0.11, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.06
+        parentId: 10
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftLeg
+        guid: 
+        position: {x: -0.07, y: -0.1, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.18
+        parentId: 1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftFoot
+        guid: 
+        position: {x: 0, y: -0.18, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.09
+        parentId: 12
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightLeg
+        guid: 
+        position: {x: 0.07, y: -0.1, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.18
+        parentId: 1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightFoot
+        guid: 
+        position: {x: 0, y: -0.18, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.09
+        parentId: 14
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightHandSocket
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 11
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftHandSocket
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 8
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: BackSocket
+        guid: 
+        position: {x: 0, y: 0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: HeadSocket
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 5
+        color:
+          serializedVersion: 2
+          rgba: 0
       spriteID: 6a45e38dee65e544e9269a618f228d45
       internalID: 1959502718
       vertices: []
@@ -221,7 +761,187 @@ TextureImporter:
       outline: []
       physicsShape: []
       tessellationDetail: 0
-      bones: []
+      bones:
+      - name: Root
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: -1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Body
+        guid: 
+        position: {x: 0, y: 0.3, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.22
+        parentId: 0
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Spine
+        guid: 
+        position: {x: 0, y: 0.12, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Chest
+        guid: 
+        position: {x: 0, y: 0.14, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.18
+        parentId: 2
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Neck
+        guid: 
+        position: {x: 0, y: 0.15, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.08
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: Head
+        guid: 
+        position: {x: 0, y: 0.1, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 4
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftArm
+        guid: 
+        position: {x: -0.16, y: 0.08, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftForearm
+        guid: 
+        position: {x: -0.12, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.14
+        parentId: 6
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftHand
+        guid: 
+        position: {x: -0.11, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.06
+        parentId: 7
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightArm
+        guid: 
+        position: {x: 0.16, y: 0.08, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.16
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightForearm
+        guid: 
+        position: {x: 0.12, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.14
+        parentId: 9
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightHand
+        guid: 
+        position: {x: 0.11, y: -0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.06
+        parentId: 10
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftLeg
+        guid: 
+        position: {x: -0.07, y: -0.1, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.18
+        parentId: 1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftFoot
+        guid: 
+        position: {x: 0, y: -0.18, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.09
+        parentId: 12
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightLeg
+        guid: 
+        position: {x: 0.07, y: -0.1, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.18
+        parentId: 1
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightFoot
+        guid: 
+        position: {x: 0, y: -0.18, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0.09
+        parentId: 14
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: RightHandSocket
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 11
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: LeftHandSocket
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 8
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: BackSocket
+        guid: 
+        position: {x: 0, y: 0.04, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 3
+        color:
+          serializedVersion: 2
+          rgba: 0
+      - name: HeadSocket
+        guid: 
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        length: 0
+        parentId: 5
+        color:
+          serializedVersion: 2
+          rgba: 0
       spriteID: 5d9066b26c293f241839d431abee99c3
       internalID: -1393112808
       vertices: []

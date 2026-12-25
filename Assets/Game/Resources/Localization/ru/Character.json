@@ -88,6 +88,14 @@
     {
       "key": "CHARACTER_DIRECTION_WEST",
       "value": "Запад"
+    },
+    {
+      "key": "CHARACTER_EYE_COLOR",
+      "value": "Цвет глаз"
+    },
+    {
+      "key": "CHARACTER_BEARD_COLOR",
+      "value": "Цвет бороды"
     }
   ]
 }

@@ -89,6 +89,28 @@ namespace MyProject.Characters.Editor
             }
 
             SpriteRect[] rects = dataProvider.GetSpriteRects();
+
+            // Sprite assets created by scripted/custom slicing can retain IDs that differ
+            // from the SpriteRect IDs stored by the importer. SpriteMeshDataTransfer.Apply
+            // resolves mesh data through those IDs and can throw when the IDs do not match.
+            // Synchronize the imported Sprite sub-assets by name before changing mesh data.
+            UnityEngine.Object[] importedAssets = AssetDatabase.LoadAllAssetsAtPath(path);
+            var importedSprites = new Dictionary<string, Sprite>();
+            for (int assetIndex = 0; assetIndex < importedAssets.Length; assetIndex++)
+            {
+                Sprite importedSprite = importedAssets[assetIndex] as Sprite;
+                if (importedSprite != null)
+                    importedSprites[importedSprite.name] = importedSprite;
+            }
+
+            for (int rectIndex = 0; rectIndex < rects.Length; rectIndex++)
+            {
+                SpriteRect rect = rects[rectIndex];
+                Sprite importedSprite;
+                if (importedSprites.TryGetValue(rect.name, out importedSprite))
+                    importedSprite.SetSpriteID(rect.spriteID);
+            }
+
             var targets = new SpriteRect[RequiredNames.Length];
             var verticesByDirection = new Vertex2DMetaData[RequiredNames.Length][];
             var segmentsByDirection = new List<BoneSegment>[RequiredNames.Length];

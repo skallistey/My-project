@@ -107,8 +107,22 @@ namespace MyProject.Characters.Editor
             {
                 SpriteRect rect = rects[rectIndex];
                 Sprite importedSprite;
-                if (importedSprites.TryGetValue(rect.name, out importedSprite))
-                    importedSprite.SetSpriteID(rect.spriteID);
+                if (!importedSprites.TryGetValue(rect.name, out importedSprite))
+                {
+                    EditorUtility.DisplayDialog("Character Weights",
+                        "Could not find the imported Sprite sub-asset for '" + rect.name +
+                        "'. No changes were made.", "OK");
+                    return;
+                }
+
+                importedSprite.SetSpriteID(rect.spriteID);
+                if (importedSprite.GetSpriteID().ToString() != rect.spriteID.ToString())
+                {
+                    EditorUtility.DisplayDialog("Character Weights",
+                        "Could not synchronize the Sprite ID for '" + rect.name +
+                        "'. No changes were made.", "OK");
+                    return;
+                }
             }
 
             var targets = new SpriteRect[RequiredNames.Length];

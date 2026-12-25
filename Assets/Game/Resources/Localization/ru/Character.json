@@ -1,0 +1,93 @@
+{
+  "language": "ru",
+  "entries": [
+    {
+      "key": "CHARACTER_CREATOR_TITLE",
+      "value": "Создание персонажа"
+    },
+    {
+      "key": "CHARACTER_BODY_TYPE",
+      "value": "Тип телосложения"
+    },
+    {
+      "key": "CHARACTER_BODY_MALE",
+      "value": "Мужское"
+    },
+    {
+      "key": "CHARACTER_BODY_FEMALE",
+      "value": "Женское"
+    },
+    {
+      "key": "CHARACTER_APPEARANCE",
+      "value": "Внешность"
+    },
+    {
+      "key": "CHARACTER_SKIN_COLOR",
+      "value": "Цвет кожи"
+    },
+    {
+      "key": "CHARACTER_FACE",
+      "value": "Лицо"
+    },
+    {
+      "key": "CHARACTER_EYES",
+      "value": "Глаза"
+    },
+    {
+      "key": "CHARACTER_HAIR",
+      "value": "Причёска"
+    },
+    {
+      "key": "CHARACTER_HAIR_COLOR",
+      "value": "Цвет волос"
+    },
+    {
+      "key": "CHARACTER_BEARD",
+      "value": "Борода"
+    },
+    {
+      "key": "CHARACTER_CLOTHING",
+      "value": "Одежда"
+    },
+    {
+      "key": "CHARACTER_ACCESSORIES",
+      "value": "Аксессуары"
+    },
+    {
+      "key": "CHARACTER_PREVIEW",
+      "value": "Предпросмотр"
+    },
+    {
+      "key": "CHARACTER_RANDOMIZE",
+      "value": "Случайный образ"
+    },
+    {
+      "key": "CHARACTER_CONFIRM",
+      "value": "Подтвердить"
+    },
+    {
+      "key": "CHARACTER_CANCEL",
+      "value": "Отмена"
+    },
+    {
+      "key": "CHARACTER_EDIT_APPEARANCE",
+      "value": "Изменить внешность"
+    },
+    {
+      "key": "CHARACTER_DIRECTION_NORTH",
+      "value": "Север"
+    },
+    {
+      "key": "CHARACTER_DIRECTION_SOUTH",
+      "value": "Юг"
+    },
+    {
+      "key": "CHARACTER_DIRECTION_EAST",
+      "value": "Восток"
+    },
+    {
+      "key": "CHARACTER_DIRECTION_WEST",
+      "value": "Запад"
+    }
+  ]
+}

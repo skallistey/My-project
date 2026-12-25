@@ -1,0 +1,93 @@
+{
+  "language": "en",
+  "entries": [
+    {
+      "key": "CHARACTER_CREATOR_TITLE",
+      "value": "Character Creation"
+    },
+    {
+      "key": "CHARACTER_BODY_TYPE",
+      "value": "Body Type"
+    },
+    {
+      "key": "CHARACTER_BODY_MALE",
+      "value": "Male"
+    },
+    {
+      "key": "CHARACTER_BODY_FEMALE",
+      "value": "Female"
+    },
+    {
+      "key": "CHARACTER_APPEARANCE",
+      "value": "Appearance"
+    },
+    {
+      "key": "CHARACTER_SKIN_COLOR",
+      "value": "Skin Color"
+    },
+    {
+      "key": "CHARACTER_FACE",
+      "value": "Face"
+    },
+    {
+      "key": "CHARACTER_EYES",
+      "value": "Eyes"
+    },
+    {
+      "key": "CHARACTER_HAIR",
+      "value": "Hairstyle"
+    },
+    {
+      "key": "CHARACTER_HAIR_COLOR",
+      "value": "Hair Color"
+    },
+    {
+      "key": "CHARACTER_BEARD",
+      "value": "Beard"
+    },
+    {
+      "key": "CHARACTER_CLOTHING",
+      "value": "Clothing"
+    },
+    {
+      "key": "CHARACTER_ACCESSORIES",
+      "value": "Accessories"
+    },
+    {
+      "key": "CHARACTER_PREVIEW",
+      "value": "Preview"
+    },
+    {
+      "key": "CHARACTER_RANDOMIZE",
+      "value": "Randomize"
+    },
+    {
+      "key": "CHARACTER_CONFIRM",
+      "value": "Confirm"
+    },
+    {
+      "key": "CHARACTER_CANCEL",
+      "value": "Cancel"
+    },
+    {
+      "key": "CHARACTER_EDIT_APPEARANCE",
+      "value": "Edit Appearance"
+    },
+    {
+      "key": "CHARACTER_DIRECTION_NORTH",
+      "value": "North"
+    },
+    {
+      "key": "CHARACTER_DIRECTION_SOUTH",
+      "value": "South"
+    },
+    {
+      "key": "CHARACTER_DIRECTION_EAST",
+      "value": "East"
+    },
+    {
+      "key": "CHARACTER_DIRECTION_WEST",
+      "value": "West"
+    }
+  ]
+}

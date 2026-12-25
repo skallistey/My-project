@@ -12,14 +12,6 @@ namespace MyProject.Characters
     public sealed class CharacterVisualController : MonoBehaviour
     {
         private const string VisualRootName = "CharacterVisualRoot";
-        private static readonly string[] BoneNames =
-        {
-            "Root", "Body", "Spine", "Chest", "Neck", "Head",
-            "LeftArm", "LeftForearm", "LeftHand", "RightArm", "RightForearm", "RightHand",
-            "LeftLeg", "LeftFoot", "RightLeg", "RightFoot",
-            "RightHandSocket", "LeftHandSocket", "BackSocket", "HeadSocket"
-        };
-
         [Header("Appearance")]
         [SerializeField] private CharacterAppearanceCatalog catalog;
         [SerializeField] private CharacterAppearanceData appearance = new CharacterAppearanceData();
@@ -161,29 +153,45 @@ namespace MyProject.Characters
         {
             foreach (CharacterAppearanceSlot slot in Enum.GetValues(typeof(CharacterAppearanceSlot)))
             {
-                Transform parent = GetSlotParent(slot);
-                if (parent == null) continue;
-
-                string objectName = "Appearance_" + slot;
-                Transform slotTransform = parent.Find(objectName);
-                if (slotTransform == null)
-                {
-                    slotTransform = new GameObject(objectName).transform;
-                    slotTransform.SetParent(parent, false);
-                }
-
-                SpriteRenderer renderer = slotTransform.GetComponent<SpriteRenderer>();
-                if (renderer == null) renderer = slotTransform.gameObject.AddComponent<SpriteRenderer>();
-
                 CharacterAppearanceOption option = catalog != null
                     ? catalog.Find(slot, appearance.GetId(slot), appearance.bodyType)
                     : null;
 
-                renderer.sprite = option != null ? option.sprite : null;
-                renderer.color = option != null ? option.tint : Color.white;
-                renderer.enabled = renderer.sprite != null;
-                renderer.sortingOrder = GetSortingOrder(slot);
+                if (slot == CharacterAppearanceSlot.Shoes)
+                {
+                    RefreshSlotRenderer(GetBoneInternal("LeftFoot"), "Appearance_Shoes_Left", option, GetSortingOrder(slot));
+                    RefreshSlotRenderer(GetBoneInternal("RightFoot"), "Appearance_Shoes_Right", option, GetSortingOrder(slot));
+                    continue;
+                }
+
+                Transform parent = GetSlotParent(slot);
+                if (parent != null)
+                    RefreshSlotRenderer(parent, "Appearance_" + slot, option, GetSortingOrder(slot));
             }
+        }
+
+        private static void RefreshSlotRenderer(
+            Transform parent,
+            string objectName,
+            CharacterAppearanceOption option,
+            int sortingOrder)
+        {
+            if (parent == null) return;
+
+            Transform slotTransform = parent.Find(objectName);
+            if (slotTransform == null)
+            {
+                slotTransform = new GameObject(objectName).transform;
+                slotTransform.SetParent(parent, false);
+            }
+
+            SpriteRenderer renderer = slotTransform.GetComponent<SpriteRenderer>();
+            if (renderer == null) renderer = slotTransform.gameObject.AddComponent<SpriteRenderer>();
+
+            renderer.sprite = option != null ? option.sprite : null;
+            renderer.color = option != null ? option.tint : Color.white;
+            renderer.enabled = renderer.sprite != null;
+            renderer.sortingOrder = sortingOrder;
         }
 
         private Transform GetSlotParent(CharacterAppearanceSlot slot)
@@ -205,7 +213,6 @@ namespace MyProject.Characters
                 case CharacterAppearanceSlot.Accessory: return GetBoneInternal("Chest");
                 case CharacterAppearanceSlot.Pants:
                 case CharacterAppearanceSlot.Dress: return GetBoneInternal("Body");
-                case CharacterAppearanceSlot.Shoes: return GetBoneInternal("LeftFoot");
                 default: return skeletonRoot;
             }
         }

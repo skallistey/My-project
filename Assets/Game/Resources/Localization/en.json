@@ -249,5 +249,5 @@
       "key": "PAUSE_UNSAVED_EXIT_FORCE",
       "value": "Exit anyway"
     }
-  ]
+    {\n      "key": "LOADING_TITLE",\n      "value": "Loading World"\n    },\n    {\n      "key": "LOADING_PREPARING",\n      "value": "Preparing the world and navigation…"\n    },\n    {\n      "key": "LOADING_READY",\n      "value": "World ready!"\n    },\n  ]
 }

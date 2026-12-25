@@ -181,7 +181,10 @@ namespace MyProject.Characters.Editor
             Vector2[] targetPixels = new Vector2[landmarks.Length];
 
             for (int i = 0; i < landmarks.Length; i++)
+            {
                 targetPixels[i] = Vector2.Scale(landmarks[i].normalized, size);
+                targetPixels[i] += CharacterBoneOffsetSettings.GetOffset(i);
+            }
 
             var bones = new List<SpriteBone>(landmarks.Length);
             for (int i = 0; i < landmarks.Length; i++)
@@ -211,5 +214,108 @@ namespace MyProject.Characters.Editor
             return Selection.activeObject is Texture2D;
         }
     }
+
+    /// <summary>
+    /// Pixel-space calibration offsets for anatomical bone groups.
+    /// Root is intentionally fixed; offsets move target joints before parent-local conversion.
+    /// </summary>
+    internal static class CharacterBoneOffsetSettings
+    {
+        private const string Prefix = "MyProject.CharacterRig.Offset.";
+        private static readonly Vector2 Zero = Vector2.zero;
+
+        public static Vector2 GetOffset(int boneIndex)
+        {
+            if ((boneIndex >= 1 && boneIndex <= 5) || boneIndex == 18 || boneIndex == 19)
+                return Read("Torso");
+            if ((boneIndex >= 6 && boneIndex <= 11) || boneIndex == 16 || boneIndex == 17)
+                return Read("Arms");
+            if (boneIndex >= 12 && boneIndex <= 15)
+                return Read("Legs");
+            return Zero;
+        }
+
+        public static Vector2 Read(string group)
+        {
+            return new Vector2(
+                EditorPrefs.GetFloat(Prefix + group + ".X", 0f),
+                EditorPrefs.GetFloat(Prefix + group + ".Y", 0f));
+        }
+
+        public static void Write(string group, Vector2 value)
+        {
+            EditorPrefs.SetFloat(Prefix + group + ".X", value.x);
+            EditorPrefs.SetFloat(Prefix + group + ".Y", value.y);
+        }
+
+        public static void Reset()
+        {
+            foreach (string group in new[] { "Torso", "Arms", "Legs" })
+                Write(group, Zero);
+        }
+    }
+
+    /// <summary>Small editor window for calibrating groups without editing source code.</summary>
+    internal sealed class CharacterBoneOffsetWindow : EditorWindow
+    {
+        private Vector2 torso;
+        private Vector2 arms;
+        private Vector2 legs;
+
+        [MenuItem("My Project/Characters/Configure Starter Bone Offsets")]
+        private static void Open()
+        {
+            GetWindow<CharacterBoneOffsetWindow>("Bone Offsets");
+        }
+
+        private void OnEnable()
+        {
+            torso = CharacterBoneOffsetSettings.Read("Torso");
+            arms = CharacterBoneOffsetSettings.Read("Arms");
+            legs = CharacterBoneOffsetSettings.Read("Legs");
+        }
+
+        private void OnGUI()
+        {
+            EditorGUILayout.HelpBox(
+                "Offsets are in sprite pixels and are applied to target joint positions before parent-local conversion. Root never moves. Positive X = right; positive Y = up. Values start at zero so no unverified correction is applied.",
+                MessageType.Info);
+
+            DrawGroup("Torso (Body, Spine, Chest, Neck, Head, sockets)", ref torso);
+            DrawGroup("Arms (upper arms, forearms, hands)", ref arms);
+            DrawGroup("Legs (thighs and feet)", ref legs);
+
+            EditorGUILayout.Space();
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("Save Offsets"))
+                {
+                    CharacterBoneOffsetSettings.Write("Torso", torso);
+                    CharacterBoneOffsetSettings.Write("Arms", arms);
+                    CharacterBoneOffsetSettings.Write("Legs", legs);
+                    EditorUtility.DisplayDialog("Character Rig", "Bone offsets saved. Regenerate the starter bones to apply them.", "OK");
+                }
+
+                if (GUILayout.Button("Reset"))
+                {
+                    torso = arms = legs = Vector2.zero;
+                    CharacterBoneOffsetSettings.Reset();
+                }
+            }
+
+            EditorGUILayout.HelpBox(
+                "After changing offsets, select the source 2x2 texture and run Create Starter Bones For Directional Sheet. Confirm replacement. Offsets are shared by all four directions.",
+                MessageType.Warning);
+        }
+
+        private static void DrawGroup(string label, ref Vector2 value)
+        {
+            EditorGUILayout.LabelField(label, EditorStyles.boldLabel);
+            value.x = EditorGUILayout.FloatField("Horizontal X (px)", value.x);
+            value.y = EditorGUILayout.FloatField("Vertical Y (px)", value.y);
+            EditorGUILayout.Space(4f);
+        }
+    }
+
 }
 #endif

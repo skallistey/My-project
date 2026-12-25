@@ -167,7 +167,7 @@ TextureImporter:
           rgba: 0
       - name: Body
         guid: 
-        position: {x: 0, y: 229.59999, z: 0}
+        position: {x: 45, y: 229.59999, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
         length: 0
         parentId: 0
@@ -369,7 +369,7 @@ TextureImporter:
           rgba: 0
       - name: Body
         guid: 
-        position: {x: 0, y: 229.59999, z: 0}
+        position: {x: 45, y: 229.59999, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
         length: 0
         parentId: 0
@@ -571,7 +571,7 @@ TextureImporter:
           rgba: 0
       - name: Body
         guid: 
-        position: {x: 0, y: 229.59999, z: 0}
+        position: {x: 45, y: 229.59999, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
         length: 0
         parentId: 0
@@ -773,7 +773,7 @@ TextureImporter:
           rgba: 0
       - name: Body
         guid: 
-        position: {x: 0, y: 229.59999, z: 0}
+        position: {x: 45, y: 229.59999, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
         length: 0
         parentId: 0
@@ -818,7 +818,7 @@ TextureImporter:
           rgba: 0
       - name: LeftArm
         guid: 
-        position: {x: -66.000015, y: -6.5599976, z: 0}
+        position: {x: -66, y: -6.5599976, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
         length: 0
         parentId: 3
@@ -827,7 +827,7 @@ TextureImporter:
           rgba: 0
       - name: LeftForearm
         guid: 
-        position: {x: -38.999985, y: -104.95999, z: 0}
+        position: {x: -39, y: -104.95999, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
         length: 0
         parentId: 6

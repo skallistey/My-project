@@ -462,6 +462,7 @@ Assets/
 - [x] Editor-валидатор учитывает, что цветовые опции являются данными цвета и не требуют отдельного Sprite.
 - [x] Добавлен `CharacterSpriteSkinAudit`: Editor-команда проверяет выбранный Sprite на наличие костей, единственного корня, корректных parentId, bind poses и mesh vertices.
 - [x] Добавлен `CharacterDirectionalSheetImporter`: Editor-команда настраивает PNG как Sprite (Multiple) и режет лист 2×2 на `body_male_south/west/east/north` с нижним pivot.
+- [x] Добавлен `CharacterDirectionalRigAudit`: проверяет наличие четырёх направлений и совпадение имён / порядка / parentId костей между Sprite-срезами; не подменяет ручную настройку skin weights.
 - [x] Добавлены локализационные ключи категорий внешности на RU / UK / EN.
 - [x] Добавлены подписи «Цвет глаз» и «Цвет бороды» во все три локализации.
 - [ ] Наполнить каталог реальными графическими вариантами.
@@ -484,4 +485,5 @@ Assets/
 
 - **2026-12-25** — продолжена реализация в `ai-development`: добавлены независимые цветовые слоты SkinColor / EyeColor / HairColor / BeardColor, их ID в модели сохранения и применение tint через каталог; валидатор больше не требует Sprite у цветовых опций. Папка `ithappy/Creative_Characters_FREE` не используется как графическая основа персонажа.
 - **2026-12-25** — добавлен `CharacterSpriteSkinAudit` для проверки реального Sprite-ассета после авторинга в Skinning Editor: кости, root, parentId, bind poses и геометрия. Инструмент не генерирует веса автоматически и не объявляет деформацию проверенной; базовый оригинальный спрайт ещё предстоит создать и импортировать.
-- **2026-12-25** — добавлен `CharacterDirectionalSheetImporter`: автоматически настраивает выбранную текстуру как Sprite (Multiple) и делит 2×2 лист на четыре направленных Sprite sub-assets (`south`, `west`, `east`, `north`).\n- **2026-12-25** — создан собственный векторный концепт мужского персонажа в четырёх направлениях и добавлен прямо в `Documentation/CharacterReferences/`. Это исходный визуальный референс, а не готовый PNG/Sprite Skin; нарезка, геометрия, кости и веса остаются следующими задачами.
+- **2026-12-25** — добавлен `CharacterDirectionalSheetImporter`: автоматически настраивает выбранную текстуру как Sprite (Multiple) и делит 2×2 лист на четыре направленных Sprite sub-assets (`south`, `west`, `east`, `north`).
+- **2026-12-25** — добавлен `CharacterDirectionalRigAudit`; квадранты листа зафиксированы: верхний левый — South/front, верхний правый — West/profile, нижний левый — East/profile, нижний правый — North/back. После Slice можно выбрать исходную Texture и запустить `My Project/Characters/Audit Directional Character Sheet`.\n- **2026-12-25** — создан собственный векторный концепт мужского персонажа в четырёх направлениях и добавлен прямо в `Documentation/CharacterReferences/`. Это исходный визуальный референс, а не готовый PNG/Sprite Skin; нарезка, геометрия, кости и веса остаются следующими задачами.

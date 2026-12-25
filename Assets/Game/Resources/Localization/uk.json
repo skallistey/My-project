@@ -249,5 +249,17 @@
       "key": "PAUSE_UNSAVED_EXIT_FORCE",
       "value": "Усе одно вийти"
     }
-    {\n      "key": "LOADING_TITLE",\n      "value": "Завантаження світу"\n    },\n    {\n      "key": "LOADING_PREPARING",\n      "value": "Готуємо ігровий світ і навігацію…"\n    },\n    {\n      "key": "LOADING_READY",\n      "value": "Світ готовий!"\n    },\n  ]
+,    {
+      "key": "LOADING_TITLE",
+      "value": "Завантаження світу"
+    },
+    {
+      "key": "LOADING_PREPARING",
+      "value": "Готуємо ігровий світ і навігацію…"
+    },
+    {
+      "key": "LOADING_READY",
+      "value": "Світ готовий!"
+    }
+  ]
 }

@@ -88,6 +88,14 @@
     {
       "key": "CHARACTER_DIRECTION_WEST",
       "value": "West"
+    },
+    {
+      "key": "CHARACTER_EYE_COLOR",
+      "value": "Eye Color"
+    },
+    {
+      "key": "CHARACTER_BEARD_COLOR",
+      "value": "Beard Color"
     }
   ]
 }

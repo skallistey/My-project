@@ -8,7 +8,8 @@ namespace MyProject.Characters
     public enum CharacterAppearanceSlot
     {
         Body, Face, Eyes, Eyebrows, Nose, Mouth, Hair, Beard,
-        Shirt, Jacket, Pants, Dress, Shoes, Hat, Glasses, Accessory
+        Shirt, Jacket, Pants, Dress, Shoes, Hat, Glasses, Accessory,
+        SkinColor, EyeColor, HairColor, BeardColor
     }
 
     /// <summary>Persistent, language-independent description of a character's appearance.</summary>
@@ -20,6 +21,7 @@ namespace MyProject.Characters
         public string skinId = "skin_default";
         public string faceId = "face_default";
         public string eyesId = "eyes_default";
+        public string eyeColorId = "eyes_brown";
         public string eyebrowsId = "eyebrows_default";
         public string noseId = "nose_default";
         public string mouthId = "mouth_default";
@@ -46,13 +48,17 @@ namespace MyProject.Characters
             switch (slot)
             {
                 case CharacterAppearanceSlot.Body: return bodyType.ToString().ToLowerInvariant();
+                case CharacterAppearanceSlot.SkinColor: return skinId;
                 case CharacterAppearanceSlot.Face: return faceId;
                 case CharacterAppearanceSlot.Eyes: return eyesId;
+                case CharacterAppearanceSlot.EyeColor: return eyeColorId;
                 case CharacterAppearanceSlot.Eyebrows: return eyebrowsId;
                 case CharacterAppearanceSlot.Nose: return noseId;
                 case CharacterAppearanceSlot.Mouth: return mouthId;
                 case CharacterAppearanceSlot.Hair: return hairId;
+                case CharacterAppearanceSlot.HairColor: return hairColorId;
                 case CharacterAppearanceSlot.Beard: return beardId;
+                case CharacterAppearanceSlot.BeardColor: return beardColorId;
                 case CharacterAppearanceSlot.Shirt: return shirtId;
                 case CharacterAppearanceSlot.Jacket: return jacketId;
                 case CharacterAppearanceSlot.Pants: return pantsId;
@@ -70,13 +76,17 @@ namespace MyProject.Characters
             id = string.IsNullOrWhiteSpace(id) ? string.Empty : id.Trim();
             switch (slot)
             {
+                case CharacterAppearanceSlot.SkinColor: skinId = id; break;
                 case CharacterAppearanceSlot.Face: faceId = id; break;
                 case CharacterAppearanceSlot.Eyes: eyesId = id; break;
+                case CharacterAppearanceSlot.EyeColor: eyeColorId = id; break;
                 case CharacterAppearanceSlot.Eyebrows: eyebrowsId = id; break;
                 case CharacterAppearanceSlot.Nose: noseId = id; break;
                 case CharacterAppearanceSlot.Mouth: mouthId = id; break;
                 case CharacterAppearanceSlot.Hair: hairId = id; break;
+                case CharacterAppearanceSlot.HairColor: hairColorId = id; break;
                 case CharacterAppearanceSlot.Beard: beardId = id; break;
+                case CharacterAppearanceSlot.BeardColor: beardColorId = id; break;
                 case CharacterAppearanceSlot.Shirt: shirtId = id; break;
                 case CharacterAppearanceSlot.Jacket: jacketId = id; break;
                 case CharacterAppearanceSlot.Pants: pantsId = id; break;

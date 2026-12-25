@@ -55,6 +55,9 @@ namespace MyProject.Characters.Editor
                     errors++;
                 }
 
+                if (IsColorOnlySlot(option.slot))
+                    continue;
+
                 if (option.sprite == null)
                 {
                     Debug.LogWarning("[Character Rig] " + label + ": no sprite assigned yet.", catalog);
@@ -123,6 +126,14 @@ namespace MyProject.Characters.Editor
 
             Debug.Log("[Character Rig] Validation finished. " + summary, catalog);
             EditorUtility.DisplayDialog("Character Rig Validation", summary, "OK");
+        }
+
+        private static bool IsColorOnlySlot(CharacterAppearanceSlot slot)
+        {
+            return slot == CharacterAppearanceSlot.SkinColor ||
+                   slot == CharacterAppearanceSlot.EyeColor ||
+                   slot == CharacterAppearanceSlot.HairColor ||
+                   slot == CharacterAppearanceSlot.BeardColor;
         }
 
         [MenuItem("My Project/Characters/Validate Selected Appearance Catalog", true)]

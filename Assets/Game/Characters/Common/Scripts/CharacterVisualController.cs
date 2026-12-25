@@ -157,16 +157,35 @@ namespace MyProject.Characters
                     ? catalog.Find(slot, appearance.GetId(slot), appearance.bodyType)
                     : null;
 
+                if (slot == CharacterAppearanceSlot.SkinColor ||
+                    slot == CharacterAppearanceSlot.EyeColor ||
+                    slot == CharacterAppearanceSlot.HairColor ||
+                    slot == CharacterAppearanceSlot.BeardColor)
+                    continue;
+
+                if (option == null && slot != CharacterAppearanceSlot.Body)
+                    continue;
+
+                Color tint = option != null ? option.tint : Color.white;
+                CharacterAppearanceSlot colorSlot;
+                if (TryGetColorSlot(slot, out colorSlot))
+                {
+                    CharacterAppearanceOption colorOption = catalog != null
+                        ? catalog.Find(colorSlot, appearance.GetId(colorSlot), appearance.bodyType)
+                        : null;
+                    if (colorOption != null) tint *= colorOption.tint;
+                }
+
                 if (slot == CharacterAppearanceSlot.Shoes)
                 {
-                    RefreshSlotRenderer(GetBoneInternal("LeftFoot"), "Appearance_Shoes_Left", option, GetSortingOrder(slot));
-                    RefreshSlotRenderer(GetBoneInternal("RightFoot"), "Appearance_Shoes_Right", option, GetSortingOrder(slot));
+                    RefreshSlotRenderer(GetBoneInternal("LeftFoot"), "Appearance_Shoes_Left", option, tint, GetSortingOrder(slot));
+                    RefreshSlotRenderer(GetBoneInternal("RightFoot"), "Appearance_Shoes_Right", option, tint, GetSortingOrder(slot));
                     continue;
                 }
 
                 Transform parent = GetSlotParent(slot);
                 if (parent != null)
-                    RefreshSlotRenderer(parent, "Appearance_" + slot, option, GetSortingOrder(slot));
+                    RefreshSlotRenderer(parent, "Appearance_" + slot, option, tint, GetSortingOrder(slot));
             }
         }
 
@@ -174,6 +193,7 @@ namespace MyProject.Characters
             Transform parent,
             string objectName,
             CharacterAppearanceOption option,
+            Color tint,
             int sortingOrder)
         {
             if (parent == null) return;
@@ -189,23 +209,39 @@ namespace MyProject.Characters
             if (renderer == null) renderer = slotTransform.gameObject.AddComponent<SpriteRenderer>();
 
             renderer.sprite = option != null ? option.sprite : null;
-            renderer.color = option != null ? option.tint : Color.white;
+            renderer.color = tint;
             renderer.enabled = renderer.sprite != null;
             renderer.sortingOrder = sortingOrder;
+        }
+
+        private static bool TryGetColorSlot(CharacterAppearanceSlot slot, out CharacterAppearanceSlot colorSlot)
+        {
+            switch (slot)
+            {
+                case CharacterAppearanceSlot.Body: colorSlot = CharacterAppearanceSlot.SkinColor; return true;
+                case CharacterAppearanceSlot.Eyes: colorSlot = CharacterAppearanceSlot.EyeColor; return true;
+                case CharacterAppearanceSlot.Hair: colorSlot = CharacterAppearanceSlot.HairColor; return true;
+                case CharacterAppearanceSlot.Beard: colorSlot = CharacterAppearanceSlot.BeardColor; return true;
+                default: colorSlot = CharacterAppearanceSlot.Body; return false;
+            }
         }
 
         private Transform GetSlotParent(CharacterAppearanceSlot slot)
         {
             switch (slot)
             {
-                case CharacterAppearanceSlot.Body: return GetBoneInternal("Body");
+                case CharacterAppearanceSlot.Body:
+                case CharacterAppearanceSlot.SkinColor: return GetBoneInternal("Body");
                 case CharacterAppearanceSlot.Face:
                 case CharacterAppearanceSlot.Eyes:
+                case CharacterAppearanceSlot.EyeColor:
                 case CharacterAppearanceSlot.Eyebrows:
                 case CharacterAppearanceSlot.Nose:
                 case CharacterAppearanceSlot.Mouth:
                 case CharacterAppearanceSlot.Hair:
+                case CharacterAppearanceSlot.HairColor:
                 case CharacterAppearanceSlot.Beard:
+                case CharacterAppearanceSlot.BeardColor:
                 case CharacterAppearanceSlot.Hat:
                 case CharacterAppearanceSlot.Glasses: return GetBoneInternal("Head");
                 case CharacterAppearanceSlot.Shirt:

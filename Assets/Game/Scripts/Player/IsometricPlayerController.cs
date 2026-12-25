@@ -1,4 +1,4 @@
-using System.Collections;\nusing System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -44,7 +44,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
     private int gridDepth;
     private PathNode[,] grid;
     private readonly Collider[] overlapBuffer = new Collider[24];
-    private bool gridReady;\n    private bool gridReady;
+    private bool gridReady;
 
     private sealed class PathNode
     {

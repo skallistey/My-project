@@ -275,10 +275,14 @@ public sealed class PassageCellLinkPopup : EditorWindow
         Bounds b=grid.GetWorldBounds();
         int width=Mathf.Max(1,Mathf.CeilToInt(b.size.x/grid.CellSize));
         int depth=Mathf.Max(1,Mathf.CeilToInt(b.size.z/grid.CellSize));
-        cells=new Vector2Int[width*depth]; ids=new string[cells.Length];
+        cells=new Vector2Int[Mathf.Max(1,width*depth-1)]; ids=new string[cells.Length];
         int i=0;
         for(int x=0;x<width;x++) for(int z=0;z<depth;z++)
-        { cells[i]=new Vector2Int(x,z); ids[i]=grid.GetCellId(cells[i]); i++; }
+        {
+            Vector2Int candidate=new Vector2Int(x,z);
+            if(candidate==source) continue;
+            cells[i]=candidate; ids[i]=grid.GetCellId(candidate); i++;
+        }
     }
 
     private void OnGUI()

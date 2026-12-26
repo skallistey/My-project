@@ -183,6 +183,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
             { selectionEnd = hoveredCell; isSelectingArea = false; Repaint(); e.Use(); }
             else if (e.type == EventType.MouseDown && e.button == 1 && !e.alt)
             {
+                if (!ConfirmPassageRemoval(new[] { hoveredCell }, "очистить клетку")) { e.Use(); return; }
                 Undo.RecordObject(targetGrid, "Очистить клетку сетки");
                 targetGrid.ClearCell(hoveredCell);
                 EditorUtility.SetDirty(targetGrid);
@@ -194,11 +195,9 @@ public sealed class WorldGridEditorWindow : EditorWindow
                 bool paint = (e.type == EventType.MouseDown || e.type == EventType.MouseDrag) && e.button == 0 && !e.alt;
                 if (paint && (hoveredCell.x != lastPaintedX || hoveredCell.y != lastPaintedZ))
                 {
-                    if (selectedType == WorldGrid.CellType.Passage && e.type == EventType.MouseDown)
-                    {
-                        PaintCell(hoveredCell);
+                    if (selectedType == WorldGrid.CellType.Passage && e.type == EventType.MouseDown &&
+                        targetGrid.GetCellType(hoveredCell) == WorldGrid.CellType.Passage)
                         PassageCellLinkPopup.Open(targetGrid, hoveredCell);
-                    }
                     else PaintCell(hoveredCell);
                     lastPaintedX = hoveredCell.x; lastPaintedZ = hoveredCell.y;
                     e.Use();
@@ -288,6 +287,30 @@ public sealed class WorldGridEditorWindow : EditorWindow
         else if (e.keyCode == KeyCode.V && cellClipboard.Count > 0) { PasteClipboard(); e.Use(); }
     }
 
+    private bool ConfirmPassageRemoval(IEnumerable<Vector2Int> cells, string action)
+    {
+        List<int> ids = new List<int>();
+        foreach (Vector2Int cell in cells)
+        {
+            int id = targetGrid.GetPassageId(cell);
+            if (id > 0 && !ids.Contains(id)) ids.Add(id);
+        }
+        if (ids.Count == 0) return true;
+        ids.Sort();
+        return EditorUtility.DisplayDialog("Удаление точки перехода",
+            $"При операции «{action}» будут затронуты фиолетовые точки с ID: {string.Join(", ", ids)}. Их связь может быть потеряна.\n\nДействительно продолжить?",
+            "Да, продолжить", "Отмена");
+    }
+
+    private List<Vector2Int> GetSelectedCells()
+    {
+        List<Vector2Int> result = new List<Vector2Int>();
+        int minX=Mathf.Min(selectionStart.x,selectionEnd.x), maxX=Mathf.Max(selectionStart.x,selectionEnd.x);
+        int minZ=Mathf.Min(selectionStart.y,selectionEnd.y), maxZ=Mathf.Max(selectionStart.y,selectionEnd.y);
+        for(int x=minX;x<=maxX;x++) for(int z=minZ;z<=maxZ;z++) result.Add(new Vector2Int(x,z));
+        return result;
+    }
+
     private void CopySelectedArea()
     {
         cellClipboard.Clear();
@@ -311,6 +334,9 @@ public sealed class WorldGridEditorWindow : EditorWindow
     {
         if(cellClipboard.Count==0 || !hasSelection) return;
         int minX=Mathf.Min(selectionStart.x,selectionEnd.x), minZ=Mathf.Min(selectionStart.y,selectionEnd.y);
+        List<Vector2Int> overwritten = new List<Vector2Int>();
+        foreach(var pair in cellClipboard) overwritten.Add(new Vector2Int(minX+pair.Key.x,minZ+pair.Key.y));
+        if (!ConfirmPassageRemoval(overwritten, "вставить область")) return;
         Undo.RecordObject(targetGrid,"Вставить область сетки");
         foreach(var pair in cellClipboard)
         {
@@ -334,8 +360,10 @@ public sealed class WorldGridEditorWindow : EditorWindow
         if(!hasSelection) return;
         int minX=Mathf.Min(selectionStart.x,selectionEnd.x), maxX=Mathf.Max(selectionStart.x,selectionEnd.x);
         int minZ=Mathf.Min(selectionStart.y,selectionEnd.y), maxZ=Mathf.Max(selectionStart.y,selectionEnd.y);
+        List<Vector2Int> selectedCells = GetSelectedCells();
+        if (!ConfirmPassageRemoval(selectedCells, "очистить область")) return;
         Undo.RecordObject(targetGrid,"Очистить выделенную область");
-        for(int x=minX;x<=maxX;x++) for(int z=minZ;z<=maxZ;z++) targetGrid.ClearCell(new Vector2Int(x,z));
+        foreach(Vector2Int cell in selectedCells) targetGrid.ClearCell(cell);
         EditorUtility.SetDirty(targetGrid); Repaint();
     }
 
@@ -343,10 +371,10 @@ public sealed class WorldGridEditorWindow : EditorWindow
     {
         int minX=Mathf.Min(a.x,b.x), maxX=Mathf.Max(a.x,b.x);
         int minZ=Mathf.Min(a.y,b.y), maxZ=Mathf.Max(a.y,b.y);
+        List<Vector2Int> selectedCells = GetSelectedCells();
+        if (fillType != WorldGrid.CellType.Passage && !ConfirmPassageRemoval(selectedCells, "залить область другим цветом")) return;
         Undo.RecordObject(targetGrid, "Залить область сетки");
-        for(int x=minX;x<=maxX;x++)
-            for(int z=minZ;z<=maxZ;z++)
-                ApplyCellType(new Vector2Int(x,z),fillType);
+        foreach(Vector2Int cell in selectedCells) ApplyCellType(cell,fillType);
         EditorUtility.SetDirty(targetGrid);
         Repaint();
     }
@@ -403,6 +431,8 @@ public sealed class WorldGridEditorWindow : EditorWindow
 
     private void PaintCell(Vector2Int cell)
     {
+        if (selectedType != WorldGrid.CellType.Passage &&
+            !ConfirmPassageRemoval(new[] { cell }, "закрасить клетку другим цветом")) return;
         Undo.RecordObject(targetGrid,"Раскрасить клетку сетки");
         ApplyCellType(cell);
         EditorUtility.SetDirty(targetGrid);
@@ -446,25 +476,33 @@ public sealed class PassageCellLinkPopup : EditorWindow
 
     private void BuildOptions()
     {
-        Bounds b=grid.GetWorldBounds();
-        int width=Mathf.Max(1,Mathf.CeilToInt(b.size.x/grid.CellSize));
-        int depth=Mathf.Max(1,Mathf.CeilToInt(b.size.z/grid.CellSize));
-        cells=new Vector2Int[Mathf.Max(1,width*depth-1)]; ids=new string[cells.Length];
-        int i=0;
-        for(int x=0;x<width;x++) for(int z=0;z<depth;z++)
+        List<Vector2Int> passageCells = new List<Vector2Int>();
+        List<int> passageIds = new List<int>();
+        grid.GetPassageCells(passageCells, passageIds);
+        List<Vector2Int> availableCells = new List<Vector2Int>();
+        List<string> availableIds = new List<string>();
+        for (int i = 0; i < passageCells.Count; i++)
         {
-            Vector2Int candidate=new Vector2Int(x,z);
-            if(candidate==source) continue;
-            cells[i]=candidate; ids[i]=grid.GetCellId(candidate); i++;
+            if (passageCells[i] == source) continue;
+            availableCells.Add(passageCells[i]);
+            availableIds.Add($"ID {passageIds[i]} — {grid.GetCellId(passageCells[i])}");
         }
+        cells = availableCells.ToArray();
+        ids = availableIds.ToArray();
     }
 
     private void OnGUI()
     {
-        EditorGUILayout.LabelField("ИД исходной клетки",EditorStyles.boldLabel);
+        EditorGUILayout.LabelField($"Исходная точка: ID {grid.GetPassageId(source)}",EditorStyles.boldLabel);
         EditorGUILayout.SelectableLabel(grid.GetCellId(source),EditorStyles.textField,GUILayout.Height(20f));
         EditorGUILayout.Space(5f);
-        EditorGUILayout.LabelField("Связанная клетка");
+        EditorGUILayout.LabelField("Связать с точкой");
+        if (cells.Length == 0)
+        {
+            EditorGUILayout.HelpBox("Других фиолетовых точек пока нет. Создай ещё одну и нажми на неё для настройки связи.", MessageType.Info);
+            if (GUILayout.Button("Закрыть")) Close();
+            return;
+        }
         selectedIndex=EditorGUILayout.Popup(selectedIndex,ids);
         if(GUILayout.Button("Связать",GUILayout.Height(27f)))
         {

@@ -95,10 +95,11 @@ public sealed class PseudoSceneGroundPartition : MonoBehaviour
 
         // Put the incoming tile in place before parking the previous one,
         // so the visible floor never has a one-frame gap during region changes.
-        Vector3 center = new Vector3(
-            bounds.min.x + Mathf.Min((region.x + 0.5f) * regionSize, bounds.size.x - region.x * regionSize),
-            bounds.max.y,
-            bounds.min.z + Mathf.Min((region.y + 0.5f) * regionSize, bounds.size.z - region.y * regionSize));
+        float minX = bounds.min.x + region.x * regionSize;
+        float minZ = bounds.min.z + region.y * regionSize;
+        float width = Mathf.Min(regionSize, bounds.max.x - minX);
+        float depth = Mathf.Min(regionSize, bounds.max.z - minZ);
+        Vector3 center = new Vector3(minX + width * 0.5f, bounds.max.y, minZ + depth * 0.5f);
         nextTile.localPosition = transform.InverseTransformPoint(center);
 
         if (activeRegion.x != int.MinValue && tiles.TryGetValue(activeRegion, out Transform previousTile) && previousTile != nextTile)
@@ -136,7 +137,9 @@ public sealed class PseudoSceneGroundPartition : MonoBehaviour
         if (zMarker < 0) return false;
         string xText = tileName.Substring(13, zMarker - 13);
         string zText = tileName.Substring(zMarker + 2);
-        return int.TryParse(xText, out int x) && int.TryParse(zText, out int z)
-            && (region = new Vector2Int(x, z)) == new Vector2Int(x, z);
+        if (!int.TryParse(xText, out int x) || !int.TryParse(zText, out int z))
+            return false;
+        region = new Vector2Int(x, z);
+        return true;
     }
 }

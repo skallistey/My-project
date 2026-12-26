@@ -472,7 +472,7 @@ public sealed class PassageCellLinkPopup : EditorWindow
             for(int i=0;i<w.cells.Length;i++) if(w.cells[i]==linked) { w.selectedIndex=i; break; }
         }
         w.titleContent=new GUIContent("Связь перехода");
-        w.position=new Rect(Screen.width/2f,Screen.height/2f,280f,145f);
+        w.position=new Rect(Screen.width/2f,Screen.height/2f,320f,190f);
         w.ShowUtility();
     }
 

@@ -37,7 +37,6 @@ public static class MainMenuResolutionSetup
         new Vector2Int(1920, 1080)
     };
 
-    [MenuItem("My Project/Main Menu/Create 6 Resolution Layouts")]
     public static void CreateSixResolutionLayouts()
     {
         if (!System.IO.File.Exists(ArchivePath))

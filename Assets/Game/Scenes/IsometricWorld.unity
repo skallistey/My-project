@@ -527,7 +527,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IsometricCameraFollow
   orthographicSize: 12
-  zoomSensitivity: 0.02
   minZoom: 5
   maxZoom: 24
   pseudoSceneSize: 50

@@ -26,7 +26,6 @@ public static class FarmMenuThemeSetup
         EditorApplication.delayCall += Begin;
     }
 
-    [MenuItem("My Project/Main Menu/Apply Farm Theme")]
     public static void ApplyFarmTheme()
     {
         EditorPrefs.DeleteKey(AppliedKey);

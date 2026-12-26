@@ -247,6 +247,7 @@ namespace MyProject.Characters
                 case CharacterAppearanceSlot.Shirt:
                 case CharacterAppearanceSlot.Jacket:
                 case CharacterAppearanceSlot.Accessory: return GetBoneInternal("Chest");
+                case CharacterAppearanceSlot.Tool: return GetBoneInternal("RightHandSocket");
                 case CharacterAppearanceSlot.Pants:
                 case CharacterAppearanceSlot.Dress: return GetBoneInternal("Body");
                 default: return skeletonRoot;
@@ -271,7 +272,8 @@ namespace MyProject.Characters
                 case CharacterAppearanceSlot.Hair: return 50;
                 case CharacterAppearanceSlot.Hat:
                 case CharacterAppearanceSlot.Glasses: return 60;
-                case CharacterAppearanceSlot.Accessory: return 70;\n                case CharacterAppearanceSlot.Tool: return 80;
+                case CharacterAppearanceSlot.Accessory: return 70;
+                case CharacterAppearanceSlot.Tool: return 80;\n                case CharacterAppearanceSlot.Tool: return 80;
                 case CharacterAppearanceSlot.Shoes: return 15;
                 default: return 25;
             }

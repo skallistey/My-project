@@ -51,7 +51,7 @@ public static class SceneLoader
 
         string requestedId = pendingLocationSpawnId;
         pendingLocationSpawnId = null;
-        LocationSpawnPoint[] spawnPoints = Object.FindObjectsOfType<LocationSpawnPoint>();
+        LocationSpawnPoint[] spawnPoints = Object.FindObjectsByType<LocationSpawnPoint>(FindObjectsSortMode.None);
         foreach (LocationSpawnPoint spawnPoint in spawnPoints)
         {
             if (spawnPoint == null || spawnPoint.SpawnId != requestedId)

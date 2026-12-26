@@ -31,12 +31,12 @@ Use stable, language-independent IDs in CharacterAppearanceData and CharacterApp
 
 ## Import and authoring checklist
 1. Import each directional base body as Sprite (2D and UI), Mesh Type Tight, Filter Mode Bilinear, Compression None or a visually lossless setting.
-2. Open Sprite Editor > Skinning Editor; bind the sprite mesh to the canonical 20 bones and generate/refine weights.
+2. Open Sprite Editor > Skinning Editor; bind the sprite mesh to the canonical 20 bones and generate/refine weights. Keep bone names and parent relationships identical in every direction and every skinned clothing layer.
 3. Validate weights around shoulders, elbows, hips, knees, neck and waist. Avoid influences across opposite limbs.
 4. Reuse the same bone hierarchy and bind-pose convention for clothing and hair layers.
 5. Attach hand tools to RightHandSocket or LeftHandSocket; use BackSocket and HeadSocket for other attachments.
 6. Test all four directions with idle and walk before adding more outfits.
-7. Keep old 3D assets and experimental character files until the sprite pipeline is validated in the running project.
+7. Keep unrelated 3D environment/prototype assets until each corresponding scene has a sprite replacement. The unused `Creative_Characters_FREE` character pack has been removed because it was only a reference/test package and is not used by the sprite system.
 
 ## Current implementation notes\n- The runtime hierarchy and appearance slots are a functional foundation, but they are not the finished artwork pipeline.\n- Current slot renderers are attached to bone transforms. Production clothing that must bend around elbows, knees and the torso still needs SpriteSkin meshes with authored bone weights and compatible bind poses.\n- No finished male/female art pack or production walk-cycle sprite sheets are included yet.\n\n## First milestone
 A single polished male base skin with four directions, smooth idle and walk, plus one interchangeable hair layer and one tool attachment. Female base artwork and the full wardrobe follow on the same rig.

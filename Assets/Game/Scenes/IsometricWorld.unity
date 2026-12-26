@@ -1175,6 +1175,253 @@ MonoBehaviour:
     z: 235
     traversal: 2
     building: 0
+  - x: 107
+    z: 43
+    traversal: 2
+    building: 0
+  - x: 108
+    z: 44
+    traversal: 2
+    building: 0
+  - x: 109
+    z: 45
+    traversal: 2
+    building: 0
+  - x: 110
+    z: 46
+    traversal: 2
+    building: 0
+  - x: 110
+    z: 47
+    traversal: 2
+    building: 0
+  - x: 112
+    z: 48
+    traversal: 2
+    building: 0
+  - x: 113
+    z: 50
+    traversal: 2
+    building: 0
+  - x: 114
+    z: 50
+    traversal: 2
+    building: 0
+  - x: 116
+    z: 51
+    traversal: 2
+    building: 0
+  - x: 117
+    z: 52
+    traversal: 2
+    building: 0
+  - x: 119
+    z: 53
+    traversal: 2
+    building: 0
+  - x: 121
+    z: 54
+    traversal: 2
+    building: 0
+  - x: 124
+    z: 56
+    traversal: 2
+    building: 0
+  - x: 125
+    z: 56
+    traversal: 2
+    building: 0
+  - x: 128
+    z: 58
+    traversal: 2
+    building: 0
+  - x: 129
+    z: 59
+    traversal: 2
+    building: 0
+  - x: 130
+    z: 60
+    traversal: 2
+    building: 0
+  - x: 132
+    z: 62
+    traversal: 2
+    building: 0
+  - x: 134
+    z: 64
+    traversal: 2
+    building: 0
+  - x: 137
+    z: 65
+    traversal: 2
+    building: 0
+  - x: 137
+    z: 66
+    traversal: 2
+    building: 0
+  - x: 139
+    z: 68
+    traversal: 2
+    building: 0
+  - x: 140
+    z: 69
+    traversal: 2
+    building: 0
+  - x: 141
+    z: 69
+    traversal: 2
+    building: 0
+  - x: 142
+    z: 69
+    traversal: 2
+    building: 0
+  - x: 145
+    z: 71
+    traversal: 2
+    building: 0
+  - x: 147
+    z: 72
+    traversal: 2
+    building: 0
+  - x: 148
+    z: 72
+    traversal: 2
+    building: 0
+  - x: 149
+    z: 72
+    traversal: 2
+    building: 0
+  - x: 150
+    z: 72
+    traversal: 2
+    building: 0
+  - x: 151
+    z: 73
+    traversal: 2
+    building: 0
+  - x: 152
+    z: 73
+    traversal: 2
+    building: 0
+  - x: 154
+    z: 73
+    traversal: 2
+    building: 0
+  - x: 155
+    z: 73
+    traversal: 2
+    building: 0
+  - x: 156
+    z: 74
+    traversal: 2
+    building: 0
+  - x: 157
+    z: 74
+    traversal: 2
+    building: 0
+  - x: 158
+    z: 75
+    traversal: 2
+    building: 0
+  - x: 159
+    z: 75
+    traversal: 2
+    building: 0
+  - x: 160
+    z: 75
+    traversal: 2
+    building: 0
+  - x: 161
+    z: 75
+    traversal: 2
+    building: 0
+  - x: 162
+    z: 75
+    traversal: 2
+    building: 0
+  - x: 164
+    z: 75
+    traversal: 2
+    building: 0
+  - x: 166
+    z: 75
+    traversal: 2
+    building: 0
+  - x: 167
+    z: 75
+    traversal: 2
+    building: 0
+  - x: 169
+    z: 74
+    traversal: 2
+    building: 0
+  - x: 170
+    z: 74
+    traversal: 2
+    building: 0
+  - x: 173
+    z: 74
+    traversal: 2
+    building: 0
+  - x: 174
+    z: 74
+    traversal: 2
+    building: 0
+  - x: 175
+    z: 74
+    traversal: 2
+    building: 0
+  - x: 177
+    z: 73
+    traversal: 2
+    building: 0
+  - x: 178
+    z: 74
+    traversal: 2
+    building: 0
+  - x: 180
+    z: 73
+    traversal: 2
+    building: 0
+  - x: 182
+    z: 73
+    traversal: 2
+    building: 0
+  - x: 184
+    z: 73
+    traversal: 2
+    building: 0
+  - x: 185
+    z: 73
+    traversal: 2
+    building: 0
+  - x: 186
+    z: 73
+    traversal: 2
+    building: 0
+  - x: 187
+    z: 73
+    traversal: 2
+    building: 0
+  - x: 187
+    z: 72
+    traversal: 2
+    building: 0
+  - x: 188
+    z: 72
+    traversal: 2
+    building: 0
+  - x: 189
+    z: 72
+    traversal: 2
+    building: 0
+  - x: 190
+    z: 72
+    traversal: 2
+    building: 0
+  gridToggleKey: 97
+  runtimeGridColor: {r: 0.2, g: 0.85, b: 1, a: 0.8}
+  runtimeGridHeightOffset: 0.035
 --- !u!1 &1542336675
 GameObject:
   m_ObjectHideFlags: 0

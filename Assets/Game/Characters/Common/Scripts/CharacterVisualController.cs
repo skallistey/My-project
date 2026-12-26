@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using UnityEngine.Rendering;
+using UnityEngine.Rendering;\nusing UnityEngine.U2D;\nusing UnityEngine.U2D.Animation;
 
 namespace MyProject.Characters
 {
@@ -103,26 +103,27 @@ namespace MyProject.Characters
             skeletonRoot = skeleton != null ? skeleton : new GameObject("Skeleton").transform;
             if (skeleton == null) skeletonRoot.SetParent(visualRoot, false);
 
-            CreateBone("Root", skeletonRoot, Vector3.zero);
-            CreateBone("Body", GetBoneInternal("Root"), Vector3.zero);
-            CreateBone("Spine", GetBoneInternal("Body"), new Vector3(0f, 0.35f, 0f));
-            CreateBone("Chest", GetBoneInternal("Spine"), new Vector3(0f, 0.25f, 0f));
-            CreateBone("Neck", GetBoneInternal("Chest"), new Vector3(0f, 0.25f, 0f));
-            CreateBone("Head", GetBoneInternal("Neck"), new Vector3(0f, 0.15f, 0f));
-            CreateBone("LeftArm", GetBoneInternal("Chest"), new Vector3(-0.2f, 0.12f, 0f));
-            CreateBone("LeftForearm", GetBoneInternal("LeftArm"), new Vector3(-0.2f, -0.12f, 0f));
-            CreateBone("LeftHand", GetBoneInternal("LeftForearm"), new Vector3(-0.18f, -0.08f, 0f));
-            CreateBone("RightArm", GetBoneInternal("Chest"), new Vector3(0.2f, 0.12f, 0f));
-            CreateBone("RightForearm", GetBoneInternal("RightArm"), new Vector3(0.2f, -0.12f, 0f));
-            CreateBone("RightHand", GetBoneInternal("RightForearm"), new Vector3(0.18f, -0.08f, 0f));
-            CreateBone("LeftLeg", GetBoneInternal("Body"), new Vector3(-0.1f, -0.15f, 0f));
-            CreateBone("LeftFoot", GetBoneInternal("LeftLeg"), new Vector3(0f, -0.3f, 0f));
-            CreateBone("RightLeg", GetBoneInternal("Body"), new Vector3(0.1f, -0.15f, 0f));
-            CreateBone("RightFoot", GetBoneInternal("RightLeg"), new Vector3(0f, -0.3f, 0f));
-            CreateBone("RightHandSocket", GetBoneInternal("RightHand"), Vector3.zero);
-            CreateBone("LeftHandSocket", GetBoneInternal("LeftHand"), Vector3.zero);
-            CreateBone("BackSocket", GetBoneInternal("Chest"), new Vector3(0f, 0.05f, -0.12f));
-            CreateBone("HeadSocket", GetBoneInternal("Head"), Vector3.zero);
+            // Positions match CharacterReferenceRigBuilder: a 2-unit reference character.
+            CreateCanonicalBone("Root", skeletonRoot, 0.50f, 0.05f, 0.50f, 0.05f, true);
+            CreateCanonicalBone("Body", GetBoneInternal("Root"), 0.50f, 0.40f, 0.50f, 0.05f);
+            CreateCanonicalBone("Spine", GetBoneInternal("Body"), 0.50f, 0.52f, 0.50f, 0.40f);
+            CreateCanonicalBone("Chest", GetBoneInternal("Spine"), 0.50f, 0.63f, 0.50f, 0.52f);
+            CreateCanonicalBone("Neck", GetBoneInternal("Chest"), 0.50f, 0.72f, 0.50f, 0.63f);
+            CreateCanonicalBone("Head", GetBoneInternal("Neck"), 0.50f, 0.83f, 0.50f, 0.72f);
+            CreateCanonicalBone("LeftArm", GetBoneInternal("Chest"), 0.37f, 0.62f, 0.50f, 0.63f);
+            CreateCanonicalBone("LeftForearm", GetBoneInternal("LeftArm"), 0.33f, 0.46f, 0.37f, 0.62f);
+            CreateCanonicalBone("LeftHand", GetBoneInternal("LeftForearm"), 0.31f, 0.36f, 0.33f, 0.46f);
+            CreateCanonicalBone("RightArm", GetBoneInternal("Chest"), 0.63f, 0.62f, 0.50f, 0.63f);
+            CreateCanonicalBone("RightForearm", GetBoneInternal("RightArm"), 0.67f, 0.46f, 0.63f, 0.62f);
+            CreateCanonicalBone("RightHand", GetBoneInternal("RightForearm"), 0.69f, 0.36f, 0.67f, 0.46f);
+            CreateCanonicalBone("LeftLeg", GetBoneInternal("Body"), 0.445f, 0.24f, 0.50f, 0.40f);
+            CreateCanonicalBone("LeftFoot", GetBoneInternal("LeftLeg"), 0.425f, 0.07f, 0.445f, 0.24f);
+            CreateCanonicalBone("RightLeg", GetBoneInternal("Body"), 0.555f, 0.24f, 0.50f, 0.40f);
+            CreateCanonicalBone("RightFoot", GetBoneInternal("RightLeg"), 0.575f, 0.07f, 0.555f, 0.24f);
+            CreateCanonicalBone("RightHandSocket", GetBoneInternal("RightHand"), 0.69f, 0.36f, 0.69f, 0.36f);
+            CreateCanonicalBone("LeftHandSocket", GetBoneInternal("LeftHand"), 0.31f, 0.36f, 0.31f, 0.36f);
+            CreateCanonicalBone("BackSocket", GetBoneInternal("Chest"), 0.50f, 0.60f, 0.50f, 0.63f);
+            CreateCanonicalBone("HeadSocket", GetBoneInternal("Head"), 0.50f, 0.83f, 0.50f, 0.83f);
 
             animator = animator != null ? animator : visualRoot.GetComponent<Animator>();
             if (animator == null) animator = visualRoot.gameObject.AddComponent<Animator>();
@@ -147,6 +148,19 @@ namespace MyProject.Characters
             }
             bone.localPosition = localPosition;
             return bone;
+        }
+
+        private static Transform CreateCanonicalBone(
+            string name, Transform parent,
+            float x, float y, float parentX, float parentY,
+            bool isRoot = false)
+        {
+            const float referenceHeight = 2f;
+            const float referenceWidth = 1.1f;
+            Vector2 world = new Vector2((x - 0.5f) * referenceWidth, y * referenceHeight);
+            Vector2 parentWorld = new Vector2((parentX - 0.5f) * referenceWidth, parentY * referenceHeight);
+            Vector2 local = isRoot ? world : world - parentWorld;
+            return CreateBone(name, parent, new Vector3(local.x, local.y, 0f));
         }
 
         private void RefreshAppearance()
@@ -212,6 +226,55 @@ namespace MyProject.Characters
             renderer.color = tint;
             renderer.enabled = renderer.sprite != null;
             renderer.sortingOrder = sortingOrder;
+
+            // Skinned artwork carries its own bone metadata and must live at the skeleton origin,
+            // not underneath one of the animated bones (which would apply that transform twice).
+            if (renderer.sprite != null)
+            {
+                SpriteBone[] spriteBones = renderer.sprite.GetBones();
+                if (spriteBones != null && spriteBones.Length > 0)
+                {
+                    Transform skeleton = parent.root.Find(VisualRootName + "/Skeleton");
+                    if (skeleton == null) skeleton = parent.root;
+                    slotTransform.SetParent(skeleton, false);
+                    slotTransform.localPosition = Vector3.zero;
+                    slotTransform.localRotation = Quaternion.identity;
+                    slotTransform.localScale = Vector3.one;
+
+                    SpriteSkin skin = slotTransform.GetComponent<SpriteSkin>();
+                    if (skin == null) skin = slotTransform.gameObject.AddComponent<SpriteSkin>();
+                    Transform root = FindChildByName(skeleton, "Root");
+                    Transform[] mappedBones = new Transform[spriteBones.Length];
+                    bool valid = root != null;
+                    for (int i = 0; i < spriteBones.Length; i++)
+                    {
+                        mappedBones[i] = FindChildByName(skeleton, spriteBones[i].name);
+                        if (mappedBones[i] == null) valid = false;
+                    }
+
+                    if (valid)
+                    {
+                        skin.rootBone = root;
+                        skin.boneTransforms = mappedBones;
+                        skin.enabled = true;
+                    }
+                    else
+                    {
+                        skin.enabled = false;
+                        Debug.LogError("[Character Sprite] Sprite '" + renderer.sprite.name +
+                            "' uses bones that are not present in the canonical character rig.", renderer);
+                    }
+                }
+            }
+        }
+
+        private static Transform FindChildByName(Transform root, string name)
+        {
+            if (root == null) return null;
+            Transform[] children = root.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+                if (children[i].name == name) return children[i];
+            return null;
         }
 
         private static bool TryGetColorSlot(CharacterAppearanceSlot slot, out CharacterAppearanceSlot colorSlot)

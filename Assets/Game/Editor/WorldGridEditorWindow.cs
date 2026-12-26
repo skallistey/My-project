@@ -16,10 +16,21 @@ public sealed class WorldGridEditorWindow : EditorWindow
     private float cellPixels = DefaultCellPixels;
     private int lastPaintedX = int.MinValue;
     private int lastPaintedZ = int.MinValue;
-    private bool areaSelectionMode;
+    private bool selectionMode;
     private bool isSelectingArea;
+    private bool hasSelection;
     private Vector2Int selectionStart;
     private Vector2Int selectionEnd;
+    private struct ClipboardCell
+    {
+        public WorldGrid.CellType type;
+        public WorldGrid.TraversalRule traversal;
+        public WorldGrid.BuildRule building;
+        public bool hasLink;
+        public Vector2Int linkedCell;
+    }
+    private Dictionary<Vector2Int, ClipboardCell> cellClipboard = new Dictionary<Vector2Int, ClipboardCell>();
+    private Vector2Int clipboardSize;
     private HashSet<Vector2Int> occupiedCellCache = new HashSet<Vector2Int>();
     private double nextOccupancyRefreshTime;
 
@@ -64,6 +75,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
             return;
         }
         DrawToolbar();
+        OnGUIShortcuts();
         EditorGUILayout.Space(4f);
         if (viewMode == ViewMode.WorldMap) DrawWorldMap(); else DrawRegionEditor();
     }
@@ -141,13 +153,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
         EditorGUILayout.EndHorizontal();
 
         DrawPalette();
-        EditorGUILayout.BeginHorizontal();
-        areaSelectionMode = GUILayout.Toggle(areaSelectionMode, "Выделение области", "Button", GUILayout.Width(145f));
-        EditorGUILayout.LabelField(areaSelectionMode
-            ? "ЛКМ + перетаскивание — выделить и залить область; ПКМ — очистить клетку."
-            : "ЛКМ — рисовать по одной клетке; ПКМ — очистить клетку.", EditorStyles.miniLabel);
-        if(GUILayout.Button("Вся карта",GUILayout.Width(85f))) viewMode=ViewMode.WorldMap;
-        EditorGUILayout.EndHorizontal();
+        DrawEditToolbar();
 
         Bounds world=targetGrid.GetWorldBounds();
         float size=RegionSize;
@@ -166,7 +172,16 @@ public sealed class WorldGridEditorWindow : EditorWindow
         Event e=Event.current;
         if (TryGetCanvasCell(e.mousePosition, canvas, columns, rows, sx, sz, out Vector2Int hoveredCell))
         {
-            if (e.type == EventType.MouseDown && e.button == 1 && !e.alt)
+            if (selectionMode && e.type == EventType.MouseDown && e.button == 0 && !e.alt)
+            {
+                isSelectingArea = true; hasSelection = true;
+                selectionStart = selectionEnd = hoveredCell; e.Use();
+            }
+            else if (selectionMode && e.type == EventType.MouseDrag && isSelectingArea && e.button == 0)
+            { selectionEnd = hoveredCell; Repaint(); e.Use(); }
+            else if (selectionMode && e.type == EventType.MouseUp && isSelectingArea && e.button == 0)
+            { selectionEnd = hoveredCell; isSelectingArea = false; Repaint(); e.Use(); }
+            else if (e.type == EventType.MouseDown && e.button == 1 && !e.alt)
             {
                 Undo.RecordObject(targetGrid, "Очистить клетку сетки");
                 targetGrid.ClearCell(hoveredCell);
@@ -174,29 +189,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
                 lastPaintedX = lastPaintedZ = int.MinValue;
                 e.Use();
             }
-            else if (areaSelectionMode)
-            {
-                if (e.type == EventType.MouseDown && e.button == 0 && !e.alt)
-                {
-                    isSelectingArea = true;
-                    selectionStart = selectionEnd = hoveredCell;
-                    e.Use();
-                }
-                else if (e.type == EventType.MouseDrag && isSelectingArea && e.button == 0)
-                {
-                    selectionEnd = hoveredCell;
-                    Repaint();
-                    e.Use();
-                }
-                else if (e.type == EventType.MouseUp && isSelectingArea && e.button == 0)
-                {
-                    selectionEnd = hoveredCell;
-                    FillSelectedArea(selectionStart, selectionEnd);
-                    isSelectingArea = false;
-                    e.Use();
-                }
-            }
-            else
+            else if (!selectionMode)
             {
                 bool paint = (e.type == EventType.MouseDown || e.type == EventType.MouseDrag) && e.button == 0 && !e.alt;
                 if (paint && (hoveredCell.x != lastPaintedX || hoveredCell.y != lastPaintedZ))
@@ -235,7 +228,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
             else if(targetGrid.GetCellType(cell)==WorldGrid.CellType.Passage && targetGrid.TryGetLinkedCell(cell,out Vector2Int dest))
                 GUI.Label(r,"↔",EditorStyles.whiteBoldLabel);
         }
-        if (isSelectingArea)
+        if (hasSelection)
         {
             int left = Mathf.Min(selectionStart.x, selectionEnd.x) - sx;
             int right = Mathf.Max(selectionStart.x, selectionEnd.x) - sx;
@@ -264,14 +257,96 @@ public sealed class WorldGridEditorWindow : EditorWindow
         return true;
     }
 
-    private void FillSelectedArea(Vector2Int a, Vector2Int b)
+    private void DrawEditToolbar()
+    {
+        EditorGUILayout.BeginHorizontal();
+        bool next = GUILayout.Toggle(selectionMode, "Выделение", "Button", GUILayout.Width(90f));
+        if (next != selectionMode) { selectionMode = next; isSelectingArea = false; }
+        GUI.enabled = hasSelection && !isSelectingArea;
+        if (GUILayout.Button("Заливка", GUILayout.Width(75f))) CellFillColorPopup.Open(this);
+        if (GUILayout.Button("Очистить", GUILayout.Width(75f))) ClearSelectedArea();
+        if (GUILayout.Button("Копировать", GUILayout.Width(85f))) CopySelectedArea();
+        GUI.enabled = cellClipboard.Count > 0 && hasSelection && !isSelectingArea;
+        if (GUILayout.Button("Вставить", GUILayout.Width(75f))) PasteClipboard();
+        GUI.enabled = true;
+        GUILayout.FlexibleSpace();
+        if (GUILayout.Button("Вся карта", GUILayout.Width(85f))) viewMode = ViewMode.WorldMap;
+        EditorGUILayout.EndHorizontal();
+        EditorGUILayout.LabelField(selectionMode
+            ? "ЛКМ + перетаскивание — выделить область. Выделение сохраняется."
+            : "ЛКМ — рисовать; ПКМ — очистить клетку. Ctrl+C / Ctrl+V — копировать / вставить.",
+            EditorStyles.miniLabel);
+        if (hasSelection)
+            EditorGUILayout.LabelField($"Выделено: {Mathf.Abs(selectionEnd.x-selectionStart.x)+1} × {Mathf.Abs(selectionEnd.y-selectionStart.y)+1} клеток", EditorStyles.miniBoldLabel);
+    }
+
+    private void OnGUIShortcuts()
+    {
+        Event e = Event.current;
+        if (e.type != EventType.KeyDown || !e.control || !hasSelection || isSelectingArea) return;
+        if (e.keyCode == KeyCode.C) { CopySelectedArea(); e.Use(); }
+        else if (e.keyCode == KeyCode.V && cellClipboard.Count > 0) { PasteClipboard(); e.Use(); }
+    }
+
+    private void CopySelectedArea()
+    {
+        cellClipboard.Clear();
+        int minX=Mathf.Min(selectionStart.x,selectionEnd.x), minZ=Mathf.Min(selectionStart.y,selectionEnd.y);
+        int maxX=Mathf.Max(selectionStart.x,selectionEnd.x), maxZ=Mathf.Max(selectionStart.y,selectionEnd.y);
+        clipboardSize = new Vector2Int(maxX-minX+1,maxZ-minZ+1);
+        for(int x=minX;x<=maxX;x++) for(int z=minZ;z<=maxZ;z++)
+        {
+            Vector2Int cell=new Vector2Int(x,z);
+            targetGrid.GetCellRules(cell,out WorldGrid.TraversalRule tr,out WorldGrid.BuildRule br);
+            bool linked=targetGrid.TryGetLinkedCell(cell,out Vector2Int destination);
+            cellClipboard[new Vector2Int(x-minX,z-minZ)] = new ClipboardCell {
+                type=targetGrid.GetCellType(cell), traversal=tr, building=br,
+                hasLink=linked, linkedCell=linked ? destination-new Vector2Int(minX,minZ) : default
+            };
+        }
+        ShowNotification(new GUIContent($"Скопировано: {clipboardSize.x} × {clipboardSize.y}"));
+    }
+
+    private void PasteClipboard()
+    {
+        if(cellClipboard.Count==0 || !hasSelection) return;
+        int minX=Mathf.Min(selectionStart.x,selectionEnd.x), minZ=Mathf.Min(selectionStart.y,selectionEnd.y);
+        Undo.RecordObject(targetGrid,"Вставить область сетки");
+        foreach(var pair in cellClipboard)
+        {
+            Vector2Int dst=new Vector2Int(minX+pair.Key.x,minZ+pair.Key.y);
+            targetGrid.ClearCell(dst);
+            targetGrid.SetCellType(dst,pair.Value.type);
+            targetGrid.SetCell(dst,pair.Value.traversal,pair.Value.building);
+        }
+        foreach(var pair in cellClipboard)
+        {
+            if(!pair.Value.hasLink || !cellClipboard.ContainsKey(pair.Value.linkedCell)) continue;
+            Vector2Int a=new Vector2Int(minX+pair.Key.x,minZ+pair.Key.y);
+            Vector2Int b=new Vector2Int(minX+pair.Value.linkedCell.x,minZ+pair.Value.linkedCell.y);
+            if(a!=b) targetGrid.LinkPassageCells(a,b);
+        }
+        EditorUtility.SetDirty(targetGrid); Repaint();
+    }
+
+    private void ClearSelectedArea()
+    {
+        if(!hasSelection) return;
+        int minX=Mathf.Min(selectionStart.x,selectionEnd.x), maxX=Mathf.Max(selectionStart.x,selectionEnd.x);
+        int minZ=Mathf.Min(selectionStart.y,selectionEnd.y), maxZ=Mathf.Max(selectionStart.y,selectionEnd.y);
+        Undo.RecordObject(targetGrid,"Очистить выделенную область");
+        for(int x=minX;x<=maxX;x++) for(int z=minZ;z<=maxZ;z++) targetGrid.ClearCell(new Vector2Int(x,z));
+        EditorUtility.SetDirty(targetGrid); Repaint();
+    }
+
+    private void FillSelectedArea(Vector2Int a, Vector2Int b, WorldGrid.CellType fillType)
     {
         int minX=Mathf.Min(a.x,b.x), maxX=Mathf.Max(a.x,b.x);
         int minZ=Mathf.Min(a.y,b.y), maxZ=Mathf.Max(a.y,b.y);
         Undo.RecordObject(targetGrid, "Залить область сетки");
         for(int x=minX;x<=maxX;x++)
             for(int z=minZ;z<=maxZ;z++)
-                ApplyCellType(new Vector2Int(x,z));
+                ApplyCellType(new Vector2Int(x,z),fillType);
         EditorUtility.SetDirty(targetGrid);
         Repaint();
     }
@@ -334,14 +409,17 @@ public sealed class WorldGridEditorWindow : EditorWindow
         Repaint();
     }
 
-    private void ApplyCellType(Vector2Int cell)
+    private void ApplyCellType(Vector2Int cell) { ApplyCellType(cell,selectedType); }
+    private void ApplyCellType(Vector2Int cell,WorldGrid.CellType type)
     {
-        targetGrid.SetCellType(cell,selectedType);
-        if(selectedType==WorldGrid.CellType.Walkable||selectedType==WorldGrid.CellType.Path||selectedType==WorldGrid.CellType.BuildSite||selectedType==WorldGrid.CellType.Passage)
-            targetGrid.SetCell(cell,WorldGrid.TraversalRule.Walkable,selectedType==WorldGrid.CellType.BuildSite?WorldGrid.BuildRule.Allowed:WorldGrid.BuildRule.Default);
-        else if(selectedType==WorldGrid.CellType.Blocked)
+        targetGrid.SetCellType(cell,type);
+        if(type==WorldGrid.CellType.Walkable||type==WorldGrid.CellType.Path||type==WorldGrid.CellType.BuildSite||type==WorldGrid.CellType.Passage)
+            targetGrid.SetCell(cell,WorldGrid.TraversalRule.Walkable,type==WorldGrid.CellType.BuildSite?WorldGrid.BuildRule.Allowed:WorldGrid.BuildRule.Default);
+        else if(type==WorldGrid.CellType.Blocked)
             targetGrid.SetCell(cell,WorldGrid.TraversalRule.Blocked,WorldGrid.BuildRule.Blocked);
     }
+    public void FillSelection(WorldGrid.CellType type)
+    { if(hasSelection) FillSelectedArea(selectionStart,selectionEnd,type); }
 }
 
 public sealed class PassageCellLinkPopup : EditorWindow
@@ -397,4 +475,26 @@ public sealed class PassageCellLinkPopup : EditorWindow
             Close();
         }
     }
+}
+
+public sealed class CellFillColorPopup : EditorWindow
+{
+    private WorldGridEditorWindow owner;
+    public static void Open(WorldGridEditorWindow window)
+    {
+        CellFillColorPopup popup=CreateInstance<CellFillColorPopup>();
+        popup.owner=window; popup.titleContent=new GUIContent("Цвет заливки");
+        popup.position=new Rect(Screen.width/2f,Screen.height/2f,245f,190f); popup.ShowUtility();
+    }
+    private void OnGUI()
+    {
+        EditorGUILayout.LabelField("Выбери цвет для выделенной области",EditorStyles.boldLabel);
+        DrawOption(WorldGrid.CellType.Walkable,"Зелёный");
+        DrawOption(WorldGrid.CellType.Path,"Жёлтый");
+        DrawOption(WorldGrid.CellType.BuildSite,"Синий");
+        DrawOption(WorldGrid.CellType.Blocked,"Красный");
+        DrawOption(WorldGrid.CellType.Passage,"Фиолетовый");
+    }
+    private void DrawOption(WorldGrid.CellType type,string label)
+    { if(GUILayout.Button(label,GUILayout.Height(25f))) { owner.FillSelection(type); Close(); } }
 }

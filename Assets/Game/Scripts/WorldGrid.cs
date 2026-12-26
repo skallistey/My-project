@@ -338,6 +338,10 @@ public sealed class WorldGrid : MonoBehaviour
             data=new CellData { x=cell.x, z=cell.y };
             cells.Add(data); lookup.Add(cell,data);
         }
+        if (data.type == CellType.Passage && type != CellType.Passage && data.hasLinkedCell &&
+            lookup.TryGetValue(data.linkedCell, out CellData linkedData) &&
+            linkedData.hasLinkedCell && linkedData.linkedCell == cell)
+            linkedData.hasLinkedCell = false;
         if (type == CellType.Passage && data.type != CellType.Passage)
             data.passageId = AllocatePassageId();
         data.type=type;

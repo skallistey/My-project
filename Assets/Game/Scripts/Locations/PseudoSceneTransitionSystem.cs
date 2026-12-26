@@ -46,6 +46,7 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
     private PseudoScenePassageTrigger activePassage;
     private bool activeGridPassage;
     private Vector3 activeGridDestination;
+    private Vector2Int promptedPassageCell = new Vector2Int(int.MinValue, int.MinValue);
     private Vector2Int suppressedPassageCell = new Vector2Int(int.MinValue, int.MinValue);
     private bool initialized;
 
@@ -86,39 +87,43 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
         if (!initialized || PauseMenuController.IsPaused || Time.timeScale <= 0f)
             return;
 
-        if (activePassage == null && !activeGridPassage)
-            CheckForLinkedCellPassage();
+        if (activePassage == null)
+            UpdateLinkedCellPassagePrompt();
 
         if (activePassage != null || activeGridPassage)
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
-                return;
-
-            if (keyboard[Key.E].wasPressedThisFrame)
+            if (keyboard != null && keyboard[Key.E].wasPressedThisFrame)
                 ConfirmPassage();
-            else if (keyboard[Key.Escape].wasPressedThisFrame)
-                DeclinePassage();
         }
     }
 
-    private void CheckForLinkedCellPassage()
+    private void UpdateLinkedCellPassagePrompt()
     {
         if (worldGrid == null || playerController == null)
+        {
+            activeGridPassage = false;
             return;
+        }
 
         Vector2Int currentCell = worldGrid.WorldToCell(playerController.transform.position);
+
+        // A linked-cell prompt is active only while the player is standing on
+        // that cell. Movement is never stopped, so the player may walk around
+        // on it or leave it without confirming the passage.
+        if (activeGridPassage && currentCell != promptedPassageCell)
+            activeGridPassage = false;
+
         if (currentCell == suppressedPassageCell)
             return;
 
-        suppressedPassageCell = new Vector2Int(int.MinValue, int.MinValue);
         if (!worldGrid.TryGetLinkedCell(currentCell, out Vector2Int destinationCell))
             return;
 
         activeGridDestination = worldGrid.CellCenter(destinationCell);
         activeGridDestination.y = playerController.transform.position.y;
+        promptedPassageCell = currentCell;
         activeGridPassage = true;
-        playerController.CancelMovement();
     }
 
     private void OnGUI()
@@ -142,7 +147,7 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
                 normal = { textColor = Color.white }
             });
         GUI.Label(new Rect(panel.x + 10f, panel.y + 29f, width - 20f, 20f),
-            "E — перейти    Esc — остаться", new GUIStyle(GUI.skin.label)
+            "E — перейти", new GUIStyle(GUI.skin.label)
             {
                 alignment = TextAnchor.MiddleCenter,
                 fontSize = 12,
@@ -189,15 +194,6 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
         Physics.SyncTransforms();
         if (cameraController != null)
             cameraController.RefreshAfterPassage();
-    }
-
-    private void DeclinePassage()
-    {
-        if (activeGridPassage && worldGrid != null && playerController != null)
-            suppressedPassageCell = worldGrid.WorldToCell(playerController.transform.position);
-
-        activeGridPassage = false;
-        activePassage = null;
     }
 
     private void BuildPassages()

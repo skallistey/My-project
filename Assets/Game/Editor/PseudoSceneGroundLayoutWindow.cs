@@ -197,13 +197,15 @@ internal static class PseudoSceneGroundSceneInstaller
         if (collider == null || sourceRenderer == null) return;
 
         PseudoSceneGroundPartition partition = ground.GetComponent<PseudoSceneGroundPartition>();
+        bool hadPartition = partition != null;
+        bool rendererWasEnabled = sourceRenderer.enabled;
         int before = ground.transform.childCount;
         PseudoSceneGroundPartition.EnsureTileObjects(ground.transform, collider, sourceRenderer, 50f, 10000f, 60f);
         sourceRenderer.enabled = false;
         if (partition == null) partition = ground.AddComponent<PseudoSceneGroundPartition>();
         partition.RebuildStorageLayout();
 
-        bool changed = before != ground.transform.childCount || !EditorUtility.IsDirty(ground);
+        bool changed = before != ground.transform.childCount || !hadPartition || rendererWasEnabled;
         if (!changed) return;
 
         EditorUtility.SetDirty(ground);

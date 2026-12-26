@@ -8,6 +8,7 @@ using UnityEngine.SceneManagement;
 public static class SceneLoader
 {
     private static SceneLoadingController driver;
+    private static string pendingLocationSpawnId;
 
     public static void Load(string sceneName)
     {
@@ -27,6 +28,43 @@ public static class SceneLoader
         Object.DontDestroyOnLoad(host);
         driver = host.AddComponent<SceneLoadingController>();
         driver.Begin(sceneName);
+    }
+
+    public static void LoadLocation(string sceneName, string spawnId)
+    {
+        if (string.IsNullOrWhiteSpace(sceneName))
+            throw new System.ArgumentException("Scene name cannot be empty.", nameof(sceneName));
+        if (string.IsNullOrWhiteSpace(spawnId))
+            throw new System.ArgumentException("Spawn ID cannot be empty.", nameof(spawnId));
+
+        pendingLocationSpawnId = spawnId;
+        Load(sceneName);
+    }
+
+    public static void ApplyPendingLocationSpawn(GameObject player)
+    {
+        if (player == null || string.IsNullOrEmpty(pendingLocationSpawnId))
+            return;
+
+        string requestedId = pendingLocationSpawnId;
+        pendingLocationSpawnId = null;
+        LocationSpawnPoint[] spawnPoints = Object.FindObjectsOfType<LocationSpawnPoint>();
+        foreach (LocationSpawnPoint spawnPoint in spawnPoints)
+        {
+            if (spawnPoint == null || spawnPoint.SpawnId != requestedId)
+                continue;
+
+            CharacterController characterController = player.GetComponent<CharacterController>();
+            if (characterController != null)
+                characterController.enabled = false;
+            player.transform.SetPositionAndRotation(spawnPoint.SpawnTransform.position, spawnPoint.SpawnTransform.rotation);
+            if (characterController != null)
+                characterController.enabled = true;
+            Physics.SyncTransforms();
+            return;
+        }
+
+        Debug.LogError($"Location spawn point '{requestedId}' was not found in scene '{SceneManager.GetActiveScene().name}'.");
     }
 
     public static void LoadMainMenu()

@@ -175,6 +175,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
     {
         gridCellSize = Mathf.Max(2f, gridCellSize);
         characterController = GetComponent<CharacterController>();
+        SceneLoader.ApplyPendingLocationSpawn(gameObject);
 
         if (gameCamera == null)
             gameCamera = Camera.main;

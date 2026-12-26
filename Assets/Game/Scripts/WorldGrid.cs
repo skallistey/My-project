@@ -429,8 +429,12 @@ public sealed class WorldGrid : MonoBehaviour
         foreach (CellData cell in cells)
         {
             if (cell == null) continue;
-            if (cell.type == CellType.Passage && cell.passageId <= 0) cell.passageId = AllocatePassageId();
-            if (cell.type != CellType.Passage) cell.passageId = 0;
+            if (cell.type == CellType.Passage)
+            {
+                if (cell.passageId <= 0) cell.passageId = AllocatePassageId();
+                else nextPassageId = Mathf.Max(nextPassageId, cell.passageId + 1);
+            }
+            else cell.passageId = 0;
             lookup[new Vector2Int(cell.x, cell.z)] = cell;
         }
     }

@@ -364,6 +364,7 @@ MonoBehaviour:
     toolId: tool_none
   directionCamera: {fileID: 0}
   movementThreshold: 0.02
+  directionHysteresis: 1.15
 --- !u!1 &217058584
 GameObject:
   m_ObjectHideFlags: 0
@@ -977,6 +978,7 @@ GameObject:
   - component: {fileID: 1537929347}
   - component: {fileID: 1537929346}
   - component: {fileID: 1537929345}
+  - component: {fileID: 1537929349}
   m_Layer: 0
   m_Name: World Ground
   m_TagString: Untagged
@@ -1078,6 +1080,117 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1537929349
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537929344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c31a9f42b6e4d8c91f0a5b3e2d7c614, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldGrid
+  cellSize: 0.5
+  groundCollider: {fileID: 1537929346}
+  cells:
+  - x: 335
+    z: 173
+    traversal: 2
+    building: 0
+  - x: 336
+    z: 173
+    traversal: 2
+    building: 0
+  - x: 339
+    z: 174
+    traversal: 2
+    building: 0
+  - x: 345
+    z: 179
+    traversal: 2
+    building: 0
+  - x: 355
+    z: 187
+    traversal: 2
+    building: 0
+  - x: 363
+    z: 194
+    traversal: 2
+    building: 0
+  - x: 375
+    z: 201
+    traversal: 2
+    building: 0
+  - x: 385
+    z: 208
+    traversal: 2
+    building: 0
+  - x: 397
+    z: 212
+    traversal: 2
+    building: 0
+  - x: 409
+    z: 216
+    traversal: 2
+    building: 0
+  - x: 417
+    z: 218
+    traversal: 2
+    building: 0
+  - x: 428
+    z: 224
+    traversal: 2
+    building: 0
+  - x: 447
+    z: 227
+    traversal: 2
+    building: 0
+  - x: 460
+    z: 229
+    traversal: 2
+    building: 0
+  - x: 475
+    z: 230
+    traversal: 2
+    building: 0
+  - x: 491
+    z: 232
+    traversal: 2
+    building: 0
+  - x: 508
+    z: 233
+    traversal: 2
+    building: 0
+  - x: 520
+    z: 234
+    traversal: 2
+    building: 0
+  - x: 528
+    z: 235
+    traversal: 2
+    building: 0
+  - x: 529
+    z: 235
+    traversal: 2
+    building: 0
+  - x: 1
+    z: 0
+    traversal: 2
+    building: 0
+  - x: 3
+    z: 0
+    traversal: 2
+    building: 0
+  - x: 0
+    z: 0
+    traversal: 2
+    building: 0
+  - x: 7
+    z: 5
+    traversal: 2
+    building: 0
 --- !u!1 &1542336675
 GameObject:
   m_ObjectHideFlags: 0

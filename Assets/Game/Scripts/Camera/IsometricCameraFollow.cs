@@ -195,6 +195,15 @@ public sealed class IsometricCameraFollow : MonoBehaviour
         transform.position = cameraPosition;
     }
 
+    /// <summary>Пересчитывает участок и переносит камеру после подтверждённого прохода.</summary>
+    public void RefreshAfterPassage()
+    {
+        if (player == null || worldGround == null)
+            return;
+
+        MoveToPlayerRegion(true);
+    }
+
     private void OnValidate()
     {
         pseudoSceneSize = Mathf.Max(1f, pseudoSceneSize);

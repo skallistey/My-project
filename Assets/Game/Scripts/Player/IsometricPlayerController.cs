@@ -219,6 +219,30 @@ public sealed class IsometricPlayerController : MonoBehaviour
         SceneLoader.NotifyWorldReady();
     }
 
+    public void CancelMovement()
+    {
+        waypoints.Clear();
+        waypointIndex = 0;
+        if (routeLine != null)
+            routeLine.positionCount = 0;
+    }
+
+    public void TeleportTo(Vector3 position, Quaternion rotation)
+    {
+        CancelMovement();
+
+        bool controllerWasEnabled = characterController != null && characterController.enabled;
+        if (controllerWasEnabled)
+            characterController.enabled = false;
+
+        transform.SetPositionAndRotation(position, rotation);
+
+        if (controllerWasEnabled)
+            characterController.enabled = true;
+
+        verticalVelocity = -2f;
+    }
+
     private void Update()
     {
         // Time.timeScale does not stop Update or input polling. Explicitly freeze

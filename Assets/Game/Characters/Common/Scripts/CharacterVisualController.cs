@@ -276,16 +276,21 @@ namespace MyProject.Characters
             bool previousIsHorizontal = previousDirection == CharacterDirection.West || previousDirection == CharacterDirection.East;
             bool previousIsVertical = previousDirection == CharacterDirection.North || previousDirection == CharacterDirection.South;
 
-            // Avoid rapidly swapping sprite rows while moving diagonally near a 45-degree boundary.
-            if (previousIsHorizontal && absVertical < absHorizontal * directionHysteresis)
+            CharacterDirection candidate = absHorizontal >= absVertical
+                ? (horizontal < 0f ? CharacterDirection.East : CharacterDirection.West)
+                : (vertical < 0f ? CharacterDirection.South : CharacterDirection.North);
+
+            // Keep the previous axis near a diagonal boundary, but never block a real
+            // reversal from West to East (or South to North).
+            bool candidateIsHorizontal = candidate == CharacterDirection.West || candidate == CharacterDirection.East;
+            if (previousIsHorizontal && !candidateIsHorizontal &&
+                absHorizontal >= absVertical * directionHysteresis)
                 return previousDirection;
-            if (previousIsVertical && absHorizontal < absVertical * directionHysteresis)
+            if (previousIsVertical && candidateIsHorizontal &&
+                absVertical >= absHorizontal * directionHysteresis)
                 return previousDirection;
 
-            if (absHorizontal >= absVertical)
-                return horizontal < 0f ? CharacterDirection.East : CharacterDirection.West;
-
-            return vertical < 0f ? CharacterDirection.South : CharacterDirection.North;
+            return candidate;
         }
     }
 }

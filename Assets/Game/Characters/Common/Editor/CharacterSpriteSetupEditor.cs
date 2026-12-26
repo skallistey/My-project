@@ -5,10 +5,10 @@ using MyProject.Characters;
 
 namespace MyProject.Characters.Editor
 {
-    /// <summary>One-click setup for the visual-only character adapter on the selected Player.</summary>
-    public static class CharacterRigSetupEditor
+    /// <summary>Attaches the sprite-only visual adapter and appearance save section to the selected Player.</summary>
+    public static class CharacterSpriteSetupEditor
     {
-        [MenuItem("My Project/Characters/Attach Visual Rig To Selected Player")]
+        [MenuItem("My Project/Characters/Attach Sprite Visuals To Selected Player")]
         private static void AttachToSelectedPlayer()
         {
             GameObject target = Selection.activeGameObject;
@@ -18,7 +18,7 @@ namespace MyProject.Characters.Editor
                 return;
             }
 
-            Undo.RecordObject(target, "Attach Character Visual Rig");
+            Undo.RecordObject(target, "Attach Character Sprite Visuals");
             if (target.GetComponent<CharacterVisualController>() == null)
                 Undo.AddComponent<CharacterVisualController>(target);
             if (target.GetComponent<CharacterAppearanceSaveSection>() == null)
@@ -27,11 +27,11 @@ namespace MyProject.Characters.Editor
             EditorUtility.SetDirty(target);
             EditorUtility.DisplayDialog(
                 "Character System",
-                "Visual-only character adapter attached. Existing movement components were not modified. The CharacterVisualRoot and shared bone hierarchy are created when the Player starts.",
+                "Sprite-only visual adapter attached. CharacterVisualRoot is created at runtime. Existing movement and collision components are not modified.",
                 "OK");
         }
 
-        [MenuItem("My Project/Characters/Attach Visual Rig To Selected Player", true)]
+        [MenuItem("My Project/Characters/Attach Sprite Visuals To Selected Player", true)]
         private static bool ValidateAttach()
         {
             return Selection.activeGameObject != null &&

@@ -1,42 +1,56 @@
-# Shared Sprite Character System
+# Покадровая 2D-система персонажей
 
-## Direction
-The game uses smooth, hand-painted 2D sprites for character visuals. Runtime movement, world coordinates, collision and navigation remain independent from the visual rig.
+## Принятое направление
 
-## One shared rig
-- One canonical 20-bone hierarchy for both male and female skins.
-- One shared set of skeletal motion: idle, walk and run; work is an additional upper-body motion.
-- Skin parts are SpriteSkin-compatible artwork bound to the canonical bones.
-- Clothes, hair, beard and body variants use the same bone names, hierarchy and compatible bind poses.
-- Tools use the dedicated `Tool` appearance slot and attach to `RightHandSocket`; accessories and headwear use the chest/head attachment points.\n- `CharacterAppearanceData.toolId` stores a stable tool ID just like hair and clothing IDs.
-- Do not create a separate skeleton or animation controller for each skin.
+Визуал персонажей полностью 2D и использует обычные покадровые спрайты. Скелетная анимация, SpriteSkin, кости, геометрия Skinning Editor и веса костей не используются.
 
-## Smooth visual style
-- Hand-painted / softly shaded illustration, not pixel art.
-- Transparent PNG artwork with clean antialiased edges.
-- Consistent proportions, camera angle, light direction, scale and anchor points across layers.
-- Use high-resolution source artwork for smooth camera zoom; downsample through Unity import settings rather than drawing pixel art.
-- Walk loops should have contact, passing, down and up poses, with feet planted during contact.
+Мир, перемещение, коллизии, навигация и физика Unity остаются независимыми от визуального представления. Персонаж отображается через SpriteRenderer внутри CharacterVisualRoot; система не двигает Player и не меняет его CharacterController.
 
-## Directional artwork
-Prepare four directional skin variants: South, West, East and North. Each directional variant uses the same canonical skeleton and animation timing. Direction changes select corresponding directional artwork; they do not create another rig.
-For modular skins, every layer needs matching directional artwork and frame timing. A missing optional layer must not affect the base animation.
+## Направления
 
-## Runtime driver
-CharacterSpriteAnimationDriver supplies a lightweight procedural first-pass idle/walk/run/work motion on the canonical Transform bones. It is a rig preview and fallback. Final production motion should be authored as shared Unity 2D Animation clips against the same hierarchy and reused by all compatible skins.
-The driver does not move the gameplay Player or replace navigation. It only animates CharacterVisualRoot.
+Для каждого персонажа подготавливаются четыре самостоятельных ракурса:
 
-## Skin composition
-Use stable, language-independent IDs in CharacterAppearanceData and CharacterAppearanceCatalog. Keep body, face, eyes, hair, beard, clothing, shoes, accessories and tools as separate visual slots. Male/female differences belong to selected artwork and allowed options, not separate code or skeletons.
+- South — спереди.
+- West — левый бок.
+- East — правый бок.
+- North — сзади.
 
-## Import and authoring checklist
-1. Import each directional base body as Sprite (2D and UI), Mesh Type Tight, Filter Mode Bilinear, Compression None or a visually lossless setting.
-2. Open Sprite Editor > Skinning Editor; bind the sprite mesh to the canonical 20 bones and generate/refine weights. Keep bone names and parent relationships identical in every direction and every skinned clothing layer.
-3. Validate weights around shoulders, elbows, hips, knees, neck and waist. Avoid influences across opposite limbs.
-4. Reuse the same bone hierarchy and bind-pose convention for clothing and hair layers.
-5. Attach hand tools to RightHandSocket or LeftHandSocket; use BackSocket and HeadSocket for other attachments.
-6. Test all four directions with idle and walk before adding more outfits.
-7. Keep unrelated 3D environment/prototype assets until each corresponding scene has a sprite replacement. The unused `Creative_Characters_FREE` character pack has been removed because it was only a reference/test package and is not used by the sprite system.
+Все кадры одного персонажа должны иметь одинаковый размер холста, масштаб, нижнюю линию опоры и pivot в точке контакта ног с землёй.
 
-## Current implementation notes\n- The runtime hierarchy and appearance slots are a functional foundation, but they are not the finished artwork pipeline.\n- Current slot renderers are attached to bone transforms. Production clothing that must bend around elbows, knees and the torso still needs SpriteSkin meshes with authored bone weights and compatible bind poses.\n- No finished male/female art pack or production walk-cycle sprite sheets are included yet.\n\n## First milestone
-A single polished male base skin with four directions, smooth idle and walk, plus one interchangeable hair layer and one tool attachment. Female base artwork and the full wardrobe follow on the same rig.
+## Покадровые состояния
+
+Для каждого направления предусмотрены отдельные последовательности:
+
+- Idle — спокойная стойка/дыхание.
+- Walk — ходьба.
+- Run — бег.
+- Work — работа инструментом.
+
+Последовательности хранятся в CharacterSpriteAnimationSet. CharacterSpriteAnimationDriver выбирает направление и состояние по движению Player и меняет только спрайт тела. Если кадров ещё нет, контроллер показывает обычный статичный спрайт из каталога.
+
+## Внешность и слои
+
+CharacterAppearanceData и CharacterAppearanceCatalog сохраняют стабильные ID внешности. Поддерживаются мужской и женский типы, цвет кожи, глаз и волос, причёски, борода, одежда, обувь, аксессуары и инструменты.
+
+Дополнительные слои располагаются обычными SpriteRenderer на одном CharacterVisualRoot с одинаковым масштабом и pivot. Никаких костей или деформации сетки для этого не требуется. Если элемент должен двигаться вместе с телом, для него позднее можно подготовить согласованный набор покадровых изображений.
+
+## Текущий исходный лист
+
+Assets/Game/Characters/Bodies/Male/Reference/Male_FourDirection_Reference.png — лист статичной внешности мужчины с четырьмя ракурсами в горизонтальном расположении. Он является визуальным эталоном, а не готовой анимацией.
+
+Команда My Project > Characters > Import Four-Direction Sprite Sheet делит горизонтальный лист из четырёх одинаковых квадратных панелей на South, West, East и North. Команда не создаёт кости, веса или SpriteSkin.
+
+## Порядок производства
+
+1. Импортировать четыре статичных ракурса из эталонного листа.
+2. Проверить единый масштаб, pivot, прозрачность и ориентацию.
+3. Подготовить покадровые последовательности Idle, Walk, Run и Work для всех четырёх направлений.
+4. Создать CharacterSpriteAnimationSet и назначить последовательности.
+5. Подключить каталог внешности и проверить смену направления во время движения.
+6. После базового мужского персонажа подготовить женский вариант и сменные визуальные слои.
+
+## Правила сохранности проекта
+
+- Не удалять старые 3D-ассеты мира, пока не проверены их ссылки в сценах и не готовы замены.
+- Удалять инструменты, код и документацию скелетного 2D-подхода, поскольку он отвергнут.
+- Не удалять систему стабильных ID внешности и сохранения: она нужна и покадровому варианту.

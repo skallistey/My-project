@@ -1,74 +1,56 @@
-# Character Sprite Production Specification
+# Спецификация производства покадровых спрайтов персонажа
 
-This is the production contract for the first reusable character skin. It is intentionally independent from any single male/female design.
+## Художественное направление
 
-## Art direction
-- Soft, polished, hand-painted cartoon illustration.
-- Smooth antialiased contours, gentle painted shading and restrained texture.
-- Not pixel art, not photorealistic, not 3D renders.
-- Consistent orthographic/isometric game presentation: four authored facings (South, West, East, North).
-- Transparent PNG; no floor, shadow blob, labels, grid, perspective camera or background.
-- Keep the complete character inside the canvas with consistent scale and foot baseline.
+- Мягкая, аккуратная мультяшная иллюстрация с рисованными тенями.
+- Плавные сглаженные контуры; не пиксель-арт, не фотореализм и не 3D-рендер.
+- Единый изометрический игровой стиль и четыре заранее нарисованных направления.
+- Прозрачный PNG без пола, фоновой тени, подписей, сетки и перспективной камеры.
+- Полный персонаж целиком внутри каждого кадра.
 
-## Master canvas
-- Reference character height: 2 Unity units.
-- Work at 1024 x 1024 per directional sprite as a starting source resolution.
-- Feet baseline and character center must match in all directions.
-- Sprite pivot: bottom-center at the ground contact point.
-- Export each direction as its own PNG/Sprite asset. Do not pack four facings into a single texture if each facing needs independent SpriteSkin metadata.
+## Холст и pivot
 
-## Shared skeleton
-Every skinned base body and deforming clothing layer uses exactly these bone names and hierarchy:
-1. Root
-2. Body -> Root
-3. Spine -> Body
-4. Chest -> Spine
-5. Neck -> Chest
-6. Head -> Neck
-7. LeftArm -> Chest -> LeftForearm -> LeftHand
-8. RightArm -> Chest -> RightForearm -> RightHand
-9. LeftLeg -> Body -> LeftFoot
-10. RightLeg -> Body -> RightFoot
-11. RightHandSocket -> RightHand
-12. LeftHandSocket -> LeftHand
-13. BackSocket -> Chest
-14. HeadSocket -> Head
+- Исходный ориентир: 1024 x 1024 пикселя на один кадр направления.
+- Одинаковый размер холста во всех кадрах.
+- Pivot: нижняя центральная точка опоры ног.
+- Одинаковые масштаб, высота, базовая линия ног и положение персонажа во всех кадрах и направлениях.
+- Не обрезать руки, волосы, инструменты или другие части персонажа на крайних кадрах.
 
-The full hierarchy contains 20 transforms. Do not rename, reorder semantically, or insert skin-specific replacement bones. SpriteSkin bone metadata must use the same names. All directional variants use compatible bind-pose conventions.
+## Направления
 
-## Modular layers
-- Base body: skin silhouette, arms, legs, neck and head.
-- Face details: eyes, eyebrows, nose and mouth; can be rigid head-attached sprites if they do not need deformation.
-- Hair and beard: separate layers; head-attached or skinned if they cross bending areas.
-- Shirt, jacket, trousers and dress: skinned layers with authored mesh geometry, weights and bind poses.
-- Shoes: foot-attached sprites or skinned layers if deformation is needed.
-- Hat, glasses and small accessories: rigid socket/head-attached sprites.
-- Hand tools: rigid sprites attached to RightHandSocket or LeftHandSocket.
-- Back accessories: BackSocket.
-- Every optional layer may be absent without breaking the base body.
+Каждое состояние имеет четыре отдельные последовательности:
 
-## Directional artwork contract
-Each catalog option may define South, West, East and North sprites. If a direction is not provided, the generic sprite field is used as a fallback. Keep matching scale, pivot, bone names, layer order and visual style across all four directions.
+1. South — вид спереди.
+2. West — левый профиль.
+3. East — правый профиль.
+4. North — вид сзади.
 
-## First animation target
-The shared 20-bone rig is animated once, independently from the skin:
-- Idle: subtle breathing and small natural posture shifts.
-- Walk: contact, down, passing and up phases; feet should not slide during contact.
-- Run: faster cadence and larger arm/leg swing.
-- Work: planted legs and a repeated upper-body/tool action.
-- Use the same motion data for male and female skins.
+Для исходного статичного листа допускается одна горизонтальная полоса из четырёх квадратных панелей: South, West, East, North. Импортер проекта разрежет её на четыре независимых Sprite.
 
-For a smooth walk, author a reusable 2D Animation clip on the shared hierarchy. Do not create a separate clip for every outfit. The procedural runtime driver is only a preview/fallback until authored clips are connected.
+## Анимации
 
-## Unity import and validation
-1. Import as Sprite (2D and UI), Bilinear filtering, no lossy compression for master artwork.
-2. In Sprite Editor > Skinning Editor, create the canonical 20 bones and mesh geometry.
-3. Generate weights, then manually refine shoulders, elbows, hips, knees, neck and waist.
-4. Generate bind poses and save the sprite.
-5. Run My Project > Characters > Audit Selected Skinned Sprite.
-6. Test the sprite with the shared visual rig at Idle, Walk and Run.
-7. Repeat for each direction and each deforming clothing layer.
-8. Rigid layers can omit bone metadata and attach to their designated socket.
+Для каждого направления подготовить:
 
-## Scope guard
-Do not delete unrelated 3D environment, terrain, prototype or starter assets until their scene references are identified and their sprite replacements are implemented. Only the unused Creative_Characters_FREE test package has been removed so far.
+- Idle: 4–6 кадров, едва заметные естественные изменения позы.
+- Walk: 6–8 кадров, устойчивый цикл шага без скольжения опорной ноги.
+- Run: 6–8 кадров, более быстрый и широкий шаг.
+- Work: 6–8 кадров повторяющегося действия с инструментом.
+
+Количество кадров можно увеличить, если этого требует плавность движения. Частота воспроизведения настраивается отдельно для каждой последовательности в CharacterSpriteAnimationSet.
+
+## Внешность и сменные элементы
+
+Базовое тело и одежда должны быть визуально согласованы по силуэту и pivot. Волосы, борода, одежда, обувь и инструменты могут быть отдельными 2D-слоями, если это не создаёт несовпадения кадров. Для анимируемого слоя нужны синхронные кадры и одинаковые временные интервалы; статичный слой допускается только там, где движение его не деформирует и не смещает.
+
+## Проверка перед импортом
+
+- Фон действительно прозрачный, не чёрный и не зелёный.
+- Нет цветного ореола по краям.
+- Четыре направления имеют одинаковый масштаб.
+- Положение ног и pivot совпадают.
+- Между кадрами нет скачков размера или положения.
+- Все кадры имеют одинаковый размер.
+
+## Ограничения конвейера
+
+Не использовать SpriteSkin, Skinning Editor, Auto Geometry, Auto Weights, костные иерархии, bind poses или веса костей. Анимация создаётся только сменой обычных Sprite-кадров.

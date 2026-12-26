@@ -284,10 +284,16 @@ public sealed class WorldGrid : MonoBehaviour
 
     public void LinkPassageCells(Vector2Int source, Vector2Int destination)
     {
-        SetCellType(source,CellType.Passage);
-        CellData data=lookup[source];
-        data.linkedCell=destination;
-        data.hasLinkedCell=true;
+        SetCellType(source, CellType.Passage);
+        SetCellType(destination, CellType.Passage);
+
+        CellData sourceData = lookup[source];
+        sourceData.linkedCell = destination;
+        sourceData.hasLinkedCell = true;
+
+        CellData destinationData = lookup[destination];
+        destinationData.linkedCell = source;
+        destinationData.hasLinkedCell = true;
     }
 
     public string GetCellId(Vector2Int cell) => $"X{cell.x} / Z{cell.y}";

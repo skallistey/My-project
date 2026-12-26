@@ -24,12 +24,14 @@ public sealed class WorldGrid : MonoBehaviour
         public CellType type;
         public Vector2Int linkedCell;
         public bool hasLinkedCell;
+        public int passageId;
     }
 
     [Header("Grid")]
     [SerializeField, Min(0.1f)] private float cellSize = 0.5f;
     [SerializeField] private Collider groundCollider;
     [SerializeField] private List<CellData> cells = new List<CellData>();
+    [SerializeField, Min(1)] private int nextPassageId = 1;
 
     private readonly Dictionary<Vector2Int, CellData> lookup = new Dictionary<Vector2Int, CellData>();
 
@@ -336,8 +338,10 @@ public sealed class WorldGrid : MonoBehaviour
             data=new CellData { x=cell.x, z=cell.y };
             cells.Add(data); lookup.Add(cell,data);
         }
+        if (type == CellType.Passage && data.type != CellType.Passage)
+            data.passageId = AllocatePassageId();
         data.type=type;
-        if (type != CellType.Passage) data.hasLinkedCell=false;
+        if (type != CellType.Passage) { data.hasLinkedCell=false; data.passageId=0; }
         if (type == CellType.Automatic && data.traversal == TraversalRule.Automatic && data.building == BuildRule.Default)
         { cells.Remove(data); lookup.Remove(cell); }
     }
@@ -377,6 +381,39 @@ public sealed class WorldGrid : MonoBehaviour
 
     public string GetCellId(Vector2Int cell) => $"X{cell.x} / Z{cell.y}";
 
+    public int GetPassageId(Vector2Int cell)
+    {
+        return lookup.TryGetValue(cell, out CellData data) && data.type == CellType.Passage ? data.passageId : 0;
+    }
+
+    public void GetPassageCells(List<Vector2Int> passageCells, List<int> passageIds)
+    {
+        passageCells.Clear();
+        passageIds.Clear();
+        foreach (KeyValuePair<Vector2Int, CellData> pair in lookup)
+        {
+            if (pair.Value.type != CellType.Passage) continue;
+            if (pair.Value.passageId <= 0) pair.Value.passageId = AllocatePassageId();
+            passageCells.Add(pair.Key);
+            passageIds.Add(pair.Value.passageId);
+        }
+        // Stable, readable ID order; this only sorts existing passage points.
+        for (int i = 0; i < passageIds.Count - 1; i++)
+            for (int j = i + 1; j < passageIds.Count; j++)
+                if (passageIds[j] < passageIds[i])
+                {
+                    int id = passageIds[i]; passageIds[i] = passageIds[j]; passageIds[j] = id;
+                    Vector2Int cell = passageCells[i]; passageCells[i] = passageCells[j]; passageCells[j] = cell;
+                }
+    }
+
+    private int AllocatePassageId()
+    {
+        if (nextPassageId < 1) nextPassageId = 1;
+        int id = nextPassageId++;
+        return id;
+    }
+
     private void OnValidate()
     {
         cellSize = Mathf.Max(0.1f, cellSize);
@@ -392,6 +429,8 @@ public sealed class WorldGrid : MonoBehaviour
         foreach (CellData cell in cells)
         {
             if (cell == null) continue;
+            if (cell.type == CellType.Passage && cell.passageId <= 0) cell.passageId = AllocatePassageId();
+            if (cell.type != CellType.Passage) cell.passageId = 0;
             lookup[new Vector2Int(cell.x, cell.z)] = cell;
         }
     }

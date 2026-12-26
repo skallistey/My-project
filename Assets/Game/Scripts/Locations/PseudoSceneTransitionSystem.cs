@@ -92,8 +92,13 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
         if (activePassage != null || activeGridPassage)
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard[Key.E].wasPressedThisFrame)
+            if (keyboard == null)
+                return;
+
+            if (keyboard[Key.E].wasPressedThisFrame)
                 ConfirmPassage();
+            else if (keyboard[Key.Escape].wasPressedThisFrame)
+                DeclinePassage();
         }
     }
 
@@ -137,7 +142,7 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
                 normal = { textColor = Color.white }
             });
         GUI.Label(new Rect(panel.x + 10f, panel.y + 29f, width - 20f, 20f),
-            "E — подтвердить переход", new GUIStyle(GUI.skin.label)
+            "E — перейти    Esc — остаться", new GUIStyle(GUI.skin.label)
             {
                 alignment = TextAnchor.MiddleCenter,
                 fontSize = 12,
@@ -184,6 +189,15 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
         Physics.SyncTransforms();
         if (cameraController != null)
             cameraController.RefreshAfterPassage();
+    }
+
+    private void DeclinePassage()
+    {
+        if (activeGridPassage && worldGrid != null && playerController != null)
+            suppressedPassageCell = worldGrid.WorldToCell(playerController.transform.position);
+
+        activeGridPassage = false;
+        activePassage = null;
     }
 
     private void BuildPassages()

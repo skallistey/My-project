@@ -166,7 +166,15 @@ public sealed class WorldGridEditorWindow : EditorWindow
         Event e=Event.current;
         if (TryGetCanvasCell(e.mousePosition, canvas, columns, rows, sx, sz, out Vector2Int hoveredCell))
         {
-            if (areaSelectionMode)
+            if (e.type == EventType.MouseDown && e.button == 1 && !e.alt)
+            {
+                Undo.RecordObject(targetGrid, "Очистить клетку сетки");
+                targetGrid.ClearCell(hoveredCell);
+                EditorUtility.SetDirty(targetGrid);
+                lastPaintedX = lastPaintedZ = int.MinValue;
+                e.Use();
+            }
+            else if (areaSelectionMode)
             {
                 if (e.type == EventType.MouseDown && e.button == 0 && !e.alt)
                 {
@@ -191,16 +199,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
             else
             {
                 bool paint = (e.type == EventType.MouseDown || e.type == EventType.MouseDrag) && e.button == 0 && !e.alt;
-                bool erase = e.type == EventType.MouseDown && e.button == 1 && !e.alt;
-                if (erase)
-                {
-                    Undo.RecordObject(targetGrid, "Очистить клетку сетки");
-                    targetGrid.ClearCell(hoveredCell);
-                    EditorUtility.SetDirty(targetGrid);
-                    lastPaintedX = lastPaintedZ = int.MinValue;
-                    e.Use();
-                }
-                else if (paint && (hoveredCell.x != lastPaintedX || hoveredCell.y != lastPaintedZ))
+                if (paint && (hoveredCell.x != lastPaintedX || hoveredCell.y != lastPaintedZ))
                 {
                     if (selectedType == WorldGrid.CellType.Passage && e.type == EventType.MouseDown)
                     {

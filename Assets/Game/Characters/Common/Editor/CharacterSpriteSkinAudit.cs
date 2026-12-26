@@ -13,7 +13,7 @@ namespace MyProject.Characters.Editor
     public static class CharacterSpriteSkinAudit
     {
         [MenuItem("My Project/Characters/Audit Selected Skinned Sprite")]
-        private static void AuditSelectedSprite()
+        private static readonly string[] RequiredBones =\n        {\n            "Root", "Body", "Spine", "Chest", "Neck", "Head",\n            "LeftArm", "LeftForearm", "LeftHand",\n            "RightArm", "RightForearm", "RightHand",\n            "LeftLeg", "LeftFoot", "RightLeg", "RightFoot",\n            "RightHandSocket", "LeftHandSocket", "BackSocket", "HeadSocket"\n        };\n\n        private static void AuditSelectedSprite()
         {
             Sprite sprite = Selection.activeObject as Sprite;
             if (sprite == null)
@@ -71,6 +71,22 @@ namespace MyProject.Characters.Editor
                 {
                     Debug.LogError("[Character Sprite] Expected one root bone, found " + roots + ".", sprite);
                     errors++;
+                }
+
+                for (int i = 0; i < RequiredBones.Length; i++)
+                {
+                    if (!names.Contains(RequiredBones[i]))
+                    {
+                        Debug.LogError("[Character Sprite] Missing canonical bone: " + RequiredBones[i], sprite);
+                        errors++;
+                    }
+                }
+
+                if (bones.Length != RequiredBones.Length)
+                {
+                    Debug.LogWarning("[Character Sprite] Expected exactly " + RequiredBones.Length +
+                        " canonical bones, found " + bones.Length + ". Check that this sprite uses the shared rig.", sprite);
+                    warnings++;
                 }
             }
 

@@ -286,6 +286,8 @@ public sealed class WorldGrid : MonoBehaviour
     {
         SetCellType(source, CellType.Passage);
         SetCellType(destination, CellType.Passage);
+        SetCell(source, TraversalRule.Walkable, BuildRule.Default);
+        SetCell(destination, TraversalRule.Walkable, BuildRule.Default);
 
         CellData sourceData = lookup[source];
         sourceData.linkedCell = destination;

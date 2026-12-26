@@ -22,8 +22,8 @@ public sealed class IsometricPlayerController : MonoBehaviour
     [SerializeField] private float gravity = -20f;
 
     [Header("Pathfinding")]
-    [SerializeField, Min(0.5f)] private float gridCellSize = 0.5f;
-    private const int MaxNavigationCells = 30000;
+    private float gridCellSize = 0.5f; // Runtime value is synchronized with WorldGrid.CellSize.
+    private const int MaxNavigationCells = 120000;
     [SerializeField, Min(0.05f)] private float obstacleCheckRadius = 0.55f;
     [SerializeField] private LayerMask obstacleLayers = ~0;
 
@@ -333,6 +333,11 @@ public sealed class IsometricPlayerController : MonoBehaviour
                 worldGrid = groundCollider.GetComponentInParent<WorldGrid>();
         }
 
+        // Navigation nodes must use exactly the same cell dimensions as
+        // the visible/editable WorldGrid. The scene previously serialized 2 m
+        // navigation cells while the displayed grid used 1 m cells.
+        gridCellSize = worldGrid != null ? worldGrid.CellSize : 0.5f;
+
         groundY = bounds.max.y;
         gridWidth = Mathf.Max(1, Mathf.FloorToInt(bounds.size.x / gridCellSize));
         gridDepth = Mathf.Max(1, Mathf.FloorToInt(bounds.size.z / gridCellSize));
@@ -361,7 +366,9 @@ public sealed class IsometricPlayerController : MonoBehaviour
         {
             for (int z = 0; z < gridDepth; z++)
             {
-                Vector3 position = gridOrigin + new Vector3(x * gridCellSize, 0f, z * gridCellSize);
+                Vector3 position = worldGrid != null
+                    ? worldGrid.CellCenter(new Vector2Int(x, z))
+                    : gridOrigin + new Vector3(x * gridCellSize, 0f, z * gridCellSize);
                 position.y = groundY + 0.5f;
                 grid[x, z] = new PathNode
                 {
@@ -384,7 +391,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private bool IsPositionWalkable(Vector3 position, Vector2Int cell)
     {
-        if (worldGrid != null && worldGrid.TryGetWalkabilityOverride(worldGrid.WorldToCell(position), out bool overridden))
+        if (worldGrid != null && worldGrid.TryGetTraversalOverride(worldGrid.WorldToCell(position), out bool overridden))
             return overridden;
 
         int count = Physics.OverlapSphereNonAlloc(
@@ -641,6 +648,10 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private Vector2Int WorldToGrid(Vector3 worldPosition)
     {
+        // Share the exact world-to-cell conversion with the visible grid.
+        if (worldGrid != null)
+            return worldGrid.WorldToCell(worldPosition);
+
         Vector3 gridMinimum = gridOrigin - new Vector3(gridCellSize * 0.5f, 0f, gridCellSize * 0.5f);
         return new Vector2Int(
             Mathf.FloorToInt((worldPosition.x - gridMinimum.x) / gridCellSize),

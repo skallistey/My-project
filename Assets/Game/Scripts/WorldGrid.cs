@@ -466,13 +466,9 @@ public sealed class WorldGrid : MonoBehaviour
             bounds.min.z + (cell.y + 0.5f) * CellSize);
     }
 
-    public bool TryGetWalkabilityOverride(Vector2Int cell, out bool walkable)
+    /// <summary>Returns only authored traversal rules, without running a physics occupancy query.</summary>
+    public bool TryGetTraversalOverride(Vector2Int cell, out bool walkable)
     {
-        if (IsCellOccupied(cell))
-        {
-            walkable = false;
-            return true;
-        }
         if (lookup.TryGetValue(cell, out CellData data) && data.traversal != TraversalRule.Automatic && data.type != CellType.BuildSite)
         {
             walkable = data.traversal == TraversalRule.Walkable;
@@ -480,6 +476,16 @@ public sealed class WorldGrid : MonoBehaviour
         }
         walkable = false;
         return false;
+    }
+
+    public bool TryGetWalkabilityOverride(Vector2Int cell, out bool walkable)
+    {
+        if (IsCellOccupied(cell))
+        {
+            walkable = false;
+            return true;
+        }
+        return TryGetTraversalOverride(cell, out walkable);
     }
 
     public bool IsBuildable(Vector2Int cell)

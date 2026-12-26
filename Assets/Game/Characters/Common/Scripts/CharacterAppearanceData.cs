@@ -36,7 +36,8 @@ namespace MyProject.Characters
         public string shoesId = "shoes_default";
         public string hatId = "hat_none";
         public string glassesId = "glasses_none";
-        public string accessoryId = "accessory_none";\n        public string toolId = "tool_none";
+        public string accessoryId = "accessory_none";
+        public string toolId = "tool_none";
 
         public CharacterAppearanceData Clone()
         {
@@ -66,7 +67,8 @@ namespace MyProject.Characters
                 case CharacterAppearanceSlot.Shoes: return shoesId;
                 case CharacterAppearanceSlot.Hat: return hatId;
                 case CharacterAppearanceSlot.Glasses: return glassesId;
-                case CharacterAppearanceSlot.Accessory: return accessoryId;\n                case CharacterAppearanceSlot.Tool: return toolId;
+                case CharacterAppearanceSlot.Accessory: return accessoryId;
+                case CharacterAppearanceSlot.Tool: return toolId;
                 default: return string.Empty;
             }
         }
@@ -94,7 +96,8 @@ namespace MyProject.Characters
                 case CharacterAppearanceSlot.Shoes: shoesId = id; break;
                 case CharacterAppearanceSlot.Hat: hatId = id; break;
                 case CharacterAppearanceSlot.Glasses: glassesId = id; break;
-                case CharacterAppearanceSlot.Accessory: accessoryId = id; break;\n                case CharacterAppearanceSlot.Tool: toolId = id; break;
+                case CharacterAppearanceSlot.Accessory: accessoryId = id; break;
+                case CharacterAppearanceSlot.Tool: toolId = id; break;
             }
         }
     }

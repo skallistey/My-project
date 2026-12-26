@@ -261,8 +261,7 @@ public sealed class WorldGrid : MonoBehaviour
         foreach (Collider sceneCollider in sceneColliders)
         {
             if (sceneCollider == null || !sceneCollider.enabled || sceneCollider.isTrigger ||
-                sceneCollider == GroundCollider || sceneCollider.transform == transform ||
-                sceneCollider.transform.IsChildOf(transform))
+                sceneCollider == GroundCollider)
                 continue;
             Transform root = sceneCollider.transform.root;
             if (root != null && root.CompareTag("Player")) continue;
@@ -296,8 +295,7 @@ public sealed class WorldGrid : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             Collider candidate = occupancyQueryResults[i];
-            if (candidate == null || candidate == GroundCollider ||
-                candidate.transform == transform || candidate.transform.IsChildOf(transform))
+            if (candidate == null || candidate == GroundCollider)
                 continue;
             Transform root = candidate.transform.root;
             if (root != null && root.CompareTag("Player")) continue;

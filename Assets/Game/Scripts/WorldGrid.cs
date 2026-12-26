@@ -291,7 +291,7 @@ public sealed class WorldGrid : MonoBehaviour
         center.y += 10f;
         Vector3 halfExtents = new Vector3(CellSize * 0.48f, 10.05f, CellSize * 0.48f);
         int count = Physics.OverlapBoxNonAlloc(center, halfExtents, occupancyQueryResults,
-            Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < count; i++)
         {
             Collider candidate = occupancyQueryResults[i];

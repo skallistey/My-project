@@ -32,6 +32,12 @@ Shader "MyProject/Ground/Procedural Natural Ground"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+            TEXTURE2D(_WorldSurfaceMap);
+            SAMPLER(sampler_WorldSurfaceMap);
+            float4 _WorldSurfaceOrigin;
+            float4 _WorldSurfaceSize;
+            float _WorldSurfaceMapEnabled;
+
             CBUFFER_START(UnityPerMaterial)
                 half4 _GrassColor;
                 half4 _GrassLight;
@@ -129,6 +135,14 @@ Shader "MyProject/Ground/Procedural Natural Ground"
                 float grassFleck = smoothstep(0.76, 0.9, Noise(world * 7.2 + 17.0));
                 color = lerp(color, _GrassLight.rgb, grassFleck * (1.0 - pathMask) * 0.13);
                 color = lerp(color, path, pathMask);
+
+                // Authored cell painting is sampled in absolute world coordinates.
+                // The same map therefore lines up across every parked/active 50 m tile.
+                float2 surfaceUv = (world - _WorldSurfaceOrigin.xy) / max(_WorldSurfaceSize.xy, float2(0.001, 0.001));
+                half4 paintedSurface = SAMPLE_TEXTURE2D(_WorldSurfaceMap, sampler_WorldSurfaceMap, surfaceUv);
+                float paintedMask = saturate(paintedSurface.a * _WorldSurfaceMapEnabled);
+                half3 paintedColor = paintedSurface.rgb * (0.94 + medium * 0.08 + fine * 0.05);
+                color = lerp(color, paintedColor, paintedMask);
 
                 float3 normalWS = normalize(input.normalWS);
                 float lighting = 0.84 + 0.16 * saturate(dot(normalWS, normalize(float3(-0.35, 1.0, 0.28))));

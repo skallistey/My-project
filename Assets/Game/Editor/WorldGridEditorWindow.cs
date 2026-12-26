@@ -103,7 +103,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
     {
         get
         {
-            if (transitionSystem == null) transitionSystem = FindObjectOfType<PseudoSceneTransitionSystem>();
+            if (transitionSystem == null) transitionSystem = FindAnyObjectByType<PseudoSceneTransitionSystem>();
             if (transitionSystem == null) return 50f;
             SerializedObject serialized = new SerializedObject(transitionSystem);
             SerializedProperty property = serialized.FindProperty("regionSize");

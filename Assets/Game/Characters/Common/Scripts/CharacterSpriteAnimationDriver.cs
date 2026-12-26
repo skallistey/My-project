@@ -14,7 +14,6 @@ namespace MyProject.Characters
         [SerializeField] private bool useAutomaticMovementDetection = true;
         [SerializeField, Min(0.01f)] private float walkThreshold = 0.08f;
         [SerializeField, Min(0.1f)] private float runThreshold = 4f;
-        [SerializeField, Range(1f, 1.5f)] private float directionHysteresis = 1.15f;
 
         private CharacterVisualController visual;
         private CharacterSpriteMotion motion = CharacterSpriteMotion.Idle;

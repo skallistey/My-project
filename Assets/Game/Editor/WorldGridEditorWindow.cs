@@ -227,7 +227,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
             EditorGUI.DrawRect(r,color);
             if (occupied) GUI.Label(r, "■", EditorStyles.whiteBoldLabel);
             else if(targetGrid.GetCellType(cell)==WorldGrid.CellType.Passage && targetGrid.TryGetLinkedCell(cell,out Vector2Int dest))
-                GUI.Label(r,"↔",EditorStyles.whiteBoldLabel);
+                GUI.Label(r,"⇄",EditorStyles.whiteBoldLabel);
         }
         if (hasSelection)
         {

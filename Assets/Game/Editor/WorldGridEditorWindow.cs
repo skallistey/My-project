@@ -46,7 +46,16 @@ public sealed class WorldGridEditorWindow : EditorWindow
             return;
         }
 
-        EditorGUILayout.LabelField("Размер клетки", targetGrid.CellSize.ToString("0.##") + " м");
+        EditorGUILayout.LabelField("Размер клетки правил", targetGrid.CellSize.ToString("0.##") + " м");
+        Bounds gridBounds = targetGrid.GetWorldBounds();
+        int navWidth = Mathf.Max(1, Mathf.FloorToInt(gridBounds.size.x / 2f));
+        int navDepth = Mathf.Max(1, Mathf.FloorToInt(gridBounds.size.z / 2f));
+        long estimatedNavigationCells = (long)navWidth * navDepth;
+        EditorGUILayout.LabelField("Оценка клеток навигации (шаг 2 м)", estimatedNavigationCells.ToString("N0"));
+        if (estimatedNavigationCells > 30000)
+            EditorGUILayout.HelpBox("Локация слишком велика для одной навигационной сетки. Разделите её на отдельные сцены/локации или увеличьте шаг навигации.", MessageType.Error);
+        else
+            EditorGUILayout.HelpBox("Навигация использует отдельный шаг 2 м; правила WorldGrid и кисть сохраняют собственный размер клетки.", MessageType.Info);
         EditorGUILayout.HelpBox("Предпросмотр выключен по умолчанию, чтобы не нагружать Scene View. Кисть работает и без отображения сетки.", MessageType.Info);
         showGrid = EditorGUILayout.Toggle("Показывать линии сетки", showGrid);
         showCellFill = EditorGUILayout.Toggle("Показывать заливку клеток", showCellFill);

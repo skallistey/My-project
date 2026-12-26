@@ -23,7 +23,8 @@ public sealed class IsometricPlayerController : MonoBehaviour
     [SerializeField, Min(0.05f)] private float stoppingDistance = 0.12f;
 
     [Header("Pathfinding")]
-    [SerializeField, Min(0.2f)] private float gridCellSize = 0.5f;
+    [SerializeField, Min(0.5f)] private float gridCellSize = 2f;
+    private const int MaxNavigationCells = 30000;
     [SerializeField, Min(0.05f)] private float obstacleCheckRadius = 0.55f;
     [SerializeField] private LayerMask obstacleLayers = ~0;
 
@@ -192,8 +193,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
             worldGrid = groundCollider.GetComponent<WorldGrid>();
             if (worldGrid == null)
                 worldGrid = groundCollider.GetComponentInParent<WorldGrid>();
-            if (worldGrid != null)
-                gridCellSize = worldGrid.CellSize;
+
         }
         else
             Debug.LogError("IsometricPlayerController: Ground collider was not found. Add a collider to the object named 'Ground'.", this);
@@ -309,8 +309,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
             if (worldGrid == null)
                 worldGrid = groundCollider.GetComponentInParent<WorldGrid>();
         }
-        if (worldGrid != null)
-            gridCellSize = worldGrid.CellSize;
+
         groundY = bounds.max.y;
         gridWidth = Mathf.Max(1, Mathf.FloorToInt(bounds.size.x / gridCellSize));
         gridDepth = Mathf.Max(1, Mathf.FloorToInt(bounds.size.z / gridCellSize));
@@ -320,7 +319,18 @@ public sealed class IsometricPlayerController : MonoBehaviour
             bounds.min.z + gridCellSize * 0.5f);
 
         grid = new PathNode[gridWidth, gridDepth];
-        int totalCells = gridWidth * gridDepth;
+        long totalCellCount = (long)gridWidth * gridDepth;
+        if (totalCellCount > MaxNavigationCells)
+        {
+            Debug.LogError($"Navigation grid for this location is too large ({totalCellCount:N0} cells). Split the ground into smaller locations or increase the navigation cell size. Maximum: {MaxNavigationCells:N0}.", this);
+            grid = null;
+            gridWidth = 0;
+            gridDepth = 0;
+            SceneLoader.ReportWorldPreparation(1f);
+            yield break;
+        }
+
+        int totalCells = (int)totalCellCount;
         int processedCells = 0;
         const int cellsPerFrame = 192;
 
@@ -351,7 +361,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private bool IsPositionWalkable(Vector3 position, Vector2Int cell)
     {
-        if (worldGrid != null && worldGrid.TryGetWalkabilityOverride(cell, out bool overridden))
+        if (worldGrid != null && worldGrid.TryGetWalkabilityOverride(worldGrid.WorldToCell(position), out bool overridden))
             return overridden;
 
         int count = Physics.OverlapSphereNonAlloc(

@@ -13,7 +13,6 @@ namespace FarmGame.Editor.WorldObjects
         private const string OutputRoot = "Assets/Game/Art/WorldObjects/Prefabs";
 
         private Texture2D atlas;
-        private Vector2 scroll;
         private string status = "Выберите PNG-атлас из Assets/Downloads.";
 
         [MenuItem("Tools/Farming Assets/Atlas Importer & Prefab Generator")]

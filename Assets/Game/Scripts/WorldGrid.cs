@@ -277,6 +277,7 @@ public sealed class WorldGrid : MonoBehaviour
             cells.Add(data); lookup.Add(cell,data);
         }
         data.type=type;
+        if (type != CellType.Passage) data.hasLinkedCell=false;
         if (type == CellType.Automatic && data.traversal == TraversalRule.Automatic && data.building == BuildRule.Default)
         { cells.Remove(data); lookup.Remove(cell); }
     }

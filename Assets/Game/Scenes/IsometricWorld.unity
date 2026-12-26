@@ -1075,7 +1075,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 40, y: 1, z: 25}
+  m_LocalScale: {x: 25, y: 1, z: 25}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -1095,100 +1095,84 @@ MonoBehaviour:
   cellSize: 0.5
   groundCollider: {fileID: 1537929346}
   cells:
-  - x: 335
+  - x: 185
     z: 173
     traversal: 2
     building: 0
-  - x: 336
+  - x: 186
     z: 173
     traversal: 2
     building: 0
-  - x: 339
+  - x: 189
     z: 174
     traversal: 2
     building: 0
-  - x: 345
+  - x: 195
     z: 179
     traversal: 2
     building: 0
-  - x: 355
+  - x: 205
     z: 187
     traversal: 2
     building: 0
-  - x: 363
+  - x: 213
     z: 194
     traversal: 2
     building: 0
-  - x: 375
+  - x: 225
     z: 201
     traversal: 2
     building: 0
-  - x: 385
+  - x: 235
     z: 208
     traversal: 2
     building: 0
-  - x: 397
+  - x: 247
     z: 212
     traversal: 2
     building: 0
-  - x: 409
+  - x: 259
     z: 216
     traversal: 2
     building: 0
-  - x: 417
+  - x: 267
     z: 218
     traversal: 2
     building: 0
-  - x: 428
+  - x: 278
     z: 224
     traversal: 2
     building: 0
-  - x: 447
+  - x: 297
     z: 227
     traversal: 2
     building: 0
-  - x: 460
+  - x: 310
     z: 229
     traversal: 2
     building: 0
-  - x: 475
+  - x: 325
     z: 230
     traversal: 2
     building: 0
-  - x: 491
+  - x: 341
     z: 232
     traversal: 2
     building: 0
-  - x: 508
+  - x: 358
     z: 233
     traversal: 2
     building: 0
-  - x: 520
+  - x: 370
     z: 234
     traversal: 2
     building: 0
-  - x: 528
+  - x: 378
     z: 235
     traversal: 2
     building: 0
-  - x: 529
+  - x: 379
     z: 235
-    traversal: 2
-    building: 0
-  - x: 1
-    z: 0
-    traversal: 2
-    building: 0
-  - x: 3
-    z: 0
-    traversal: 2
-    building: 0
-  - x: 0
-    z: 0
-    traversal: 2
-    building: 0
-  - x: 7
-    z: 5
     traversal: 2
     building: 0
 --- !u!1 &1542336675

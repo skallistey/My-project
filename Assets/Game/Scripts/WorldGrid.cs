@@ -68,10 +68,13 @@ public sealed class WorldGrid : MonoBehaviour
         int width = Mathf.Max(1, Mathf.CeilToInt(bounds.size.x / CellSize));
         int depth = Mathf.Max(1, Mathf.CeilToInt(bounds.size.z / CellSize));
 
-        // Keep the overlay lightweight on very large maps by limiting line density.
+        // Runtime F4 overlay is intentionally coarser than the 0.5 m rule grid:
+        // 2 m display cells are easier to read at gameplay camera distance.
+        const float runtimeDisplayCellSize = 2f;
         const int maxLinesPerAxis = 400;
-        int xStride = Mathf.Max(1, Mathf.CeilToInt((float)width / maxLinesPerAxis));
-        int zStride = Mathf.Max(1, Mathf.CeilToInt((float)depth / maxLinesPerAxis));
+        int displayStride = Mathf.Max(1, Mathf.CeilToInt(runtimeDisplayCellSize / CellSize));
+        int xStride = Mathf.Max(displayStride, Mathf.CeilToInt((float)width / maxLinesPerAxis));
+        int zStride = Mathf.Max(displayStride, Mathf.CeilToInt((float)depth / maxLinesPerAxis));
 
         List<Vector3> vertices = new List<Vector3>((width + depth + 2) * 4);
         List<int> indices = new List<int>((width + depth + 2) * 4);

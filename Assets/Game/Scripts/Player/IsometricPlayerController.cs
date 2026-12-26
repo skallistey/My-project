@@ -173,6 +173,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private void Awake()
     {
+        gridCellSize = Mathf.Max(2f, gridCellSize);
         characterController = GetComponent<CharacterController>();
 
         if (gameCamera == null)
@@ -318,7 +319,6 @@ public sealed class IsometricPlayerController : MonoBehaviour
             groundY,
             bounds.min.z + gridCellSize * 0.5f);
 
-        grid = new PathNode[gridWidth, gridDepth];
         long totalCellCount = (long)gridWidth * gridDepth;
         if (totalCellCount > MaxNavigationCells)
         {
@@ -330,6 +330,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
             yield break;
         }
 
+        grid = new PathNode[gridWidth, gridDepth];
         int totalCells = (int)totalCellCount;
         int processedCells = 0;
         const int cellsPerFrame = 192;

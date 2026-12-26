@@ -246,7 +246,10 @@ public sealed class WorldGridEditorWindow : EditorWindow
     private bool TryGetCanvasCell(Vector2 mouse, Rect canvas, int columns, int rows, int sx, int sz, out Vector2Int cell)
     {
         cell = default;
-        if (!canvas.Contains(mouse)) return false;
+        bool inside = canvas.Contains(mouse);
+        if (!inside && !isSelectingArea) return false;
+        mouse.x = Mathf.Clamp(mouse.x, canvas.x, canvas.xMax-1f);
+        mouse.y = Mathf.Clamp(mouse.y, canvas.y, canvas.yMax-1f);
         int x = Mathf.FloorToInt((mouse.x-canvas.x)/cellPixels);
         int row = Mathf.FloorToInt((mouse.y-canvas.y)/cellPixels);
         int z = rows-1-row;

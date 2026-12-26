@@ -20,6 +20,7 @@ namespace MyProject.Characters
         [Header("Direction")]
         [SerializeField] private Camera directionCamera;
         [SerializeField, Min(0.01f)] private float movementThreshold = 0.02f;
+        [SerializeField, Range(1f, 1.5f)] private float directionHysteresis = 1.15f;
 
         private Transform visualRoot;
         private SpriteRenderer bodyRenderer;
@@ -58,7 +59,7 @@ namespace MyProject.Characters
 
             if (MovementSpeed > movementThreshold && directionCamera != null)
             {
-                CharacterDirection nextDirection = ResolveDirection(delta, directionCamera.transform);
+                CharacterDirection nextDirection = ResolveDirection(delta, directionCamera.transform, currentDirection);
                 if (nextDirection != currentDirection)
                 {
                     currentDirection = nextDirection;
@@ -256,7 +257,7 @@ namespace MyProject.Characters
             }
         }
 
-        private static CharacterDirection ResolveDirection(Vector3 movement, Transform cameraTransform)
+        private CharacterDirection ResolveDirection(Vector3 movement, Transform cameraTransform, CharacterDirection previousDirection)
         {
             Vector3 right = cameraTransform.right;
             Vector3 forward = cameraTransform.forward;
@@ -270,7 +271,18 @@ namespace MyProject.Characters
 
             // The billboard faces the camera, which reverses its local horizontal axis.
             // Match the authored West/East sprite labels to the actual screen-space travel.
-            if (Mathf.Abs(horizontal) >= Mathf.Abs(vertical))
+            float absHorizontal = Mathf.Abs(horizontal);
+            float absVertical = Mathf.Abs(vertical);
+            bool previousIsHorizontal = previousDirection == CharacterDirection.West || previousDirection == CharacterDirection.East;
+            bool previousIsVertical = previousDirection == CharacterDirection.North || previousDirection == CharacterDirection.South;
+
+            // Avoid rapidly swapping sprite rows while moving diagonally near a 45-degree boundary.
+            if (previousIsHorizontal && absVertical < absHorizontal * directionHysteresis)
+                return previousDirection;
+            if (previousIsVertical && absHorizontal < absVertical * directionHysteresis)
+                return previousDirection;
+
+            if (absHorizontal >= absVertical)
                 return horizontal < 0f ? CharacterDirection.East : CharacterDirection.West;
 
             return vertical < 0f ? CharacterDirection.South : CharacterDirection.North;

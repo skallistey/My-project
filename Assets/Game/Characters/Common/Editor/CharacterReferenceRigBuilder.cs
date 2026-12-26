@@ -106,7 +106,6 @@ namespace MyProject.Characters.Editor
                 "OK");
         }
 
-        [MenuItem("My Project/Characters/Create Canonical Reference Rig", true)]
         private static bool ValidateCreate()
         {
             return Selection.activeGameObject != null;

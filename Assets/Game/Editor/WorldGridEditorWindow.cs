@@ -135,7 +135,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
 
         DrawPalette();
         EditorGUILayout.BeginHorizontal();
-        EditorGUILayout.LabelField("ЛКМ — рисовать; повторный щелчок по фиолетовой клетке — настроить связь. Ctrl+Z — отмена.",EditorStyles.miniLabel);
+        EditorGUILayout.LabelField("ЛКМ — рисовать. При выборе фиолетового цвета сразу откроется окно связи клеток. Ctrl+Z — отмена.",EditorStyles.miniLabel);
         if(GUILayout.Button("Вся карта",GUILayout.Width(85f))) viewMode=ViewMode.WorldMap;
         EditorGUILayout.EndHorizontal();
 
@@ -170,8 +170,6 @@ public sealed class WorldGridEditorWindow : EditorWindow
                         PaintCell(cell);
                         PassageCellLinkPopup.Open(targetGrid,cell);
                     }
-                    else if(selectedType==WorldGrid.CellType.Passage && targetGrid.GetCellType(cell)==WorldGrid.CellType.Passage && e.type==EventType.MouseDown)
-                        PassageCellLinkPopup.Open(targetGrid,cell);
                     else PaintCell(cell);
                     lastPaintedX=cell.x; lastPaintedZ=cell.y;
                 }

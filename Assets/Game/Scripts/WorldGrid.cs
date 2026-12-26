@@ -225,8 +225,10 @@ public sealed class WorldGrid : MonoBehaviour
         for (int x=0;x<width;x++) for(int z=0;z<depth;z++)
         {
             Vector2Int cell = WorldToCell(new Vector3(minX+(x+0.5f)*CellSize,y,minZ+(z+0.5f)*CellSize));
-            if (!lookup.TryGetValue(cell,out CellData data) || data.type == CellType.Automatic) continue;
-            Color c = GetCellTypeColor(data.type); c.a = 0.30f;
+            bool occupied = IsCellOccupied(cell);
+            if (!occupied && (!lookup.TryGetValue(cell,out CellData data) || data.type == CellType.Automatic)) continue;
+            Color c = occupied ? new Color(0.92f,0.08f,0.08f,0.28f) : GetCellTypeColor(lookup[cell].type);
+            c.a = occupied ? 0.28f : 0.30f;
             int i=vertices.Count;
             Vector3 a=transform.InverseTransformPoint(new Vector3(minX+x*CellSize,y,minZ+z*CellSize));
             Vector3 b=transform.InverseTransformPoint(new Vector3(Mathf.Min(minX+(x+1)*CellSize,maxX),y,minZ+z*CellSize));
@@ -242,6 +244,63 @@ public sealed class WorldGrid : MonoBehaviour
         runtimeCellOverlayMesh.SetColors(colors);
         runtimeCellOverlayMesh.SetTriangles(triangles,0);
         runtimeCellOverlayMesh.RecalculateBounds();
+    }
+
+    private static readonly Collider[] occupancyQueryResults = new Collider[64];
+
+    /// <summary>Returns cells covered by scene colliders, excluding the ground and the player.</summary>
+    public HashSet<Vector2Int> GetOccupiedCells(Bounds area)
+    {
+        HashSet<Vector2Int> occupied = new HashSet<Vector2Int>();
+        Collider[] sceneColliders = FindObjectsByType<Collider>(FindObjectsSortMode.None);
+        Bounds groundBounds = GroundCollider != null ? GroundCollider.bounds : GetWorldBounds();
+        float floorY = groundBounds.max.y;
+        foreach (Collider sceneCollider in sceneColliders)
+        {
+            if (sceneCollider == null || !sceneCollider.enabled || sceneCollider.isTrigger ||
+                sceneCollider == GroundCollider || sceneCollider.transform == transform ||
+                sceneCollider.transform.IsChildOf(transform))
+                continue;
+            Transform root = sceneCollider.transform.root;
+            if (root != null && root.CompareTag("Player")) continue;
+
+            Bounds objectBounds = sceneCollider.bounds;
+            if (objectBounds.max.y < floorY - 0.05f || objectBounds.min.y > floorY + 25f ||
+                !objectBounds.Intersects(area))
+                continue;
+
+            float minX = Mathf.Max(objectBounds.min.x, area.min.x);
+            float maxX = Mathf.Min(objectBounds.max.x, area.max.x) - 0.001f;
+            float minZ = Mathf.Max(objectBounds.min.z, area.min.z);
+            float maxZ = Mathf.Min(objectBounds.max.z, area.max.z) - 0.001f;
+            if (maxX < minX || maxZ < minZ) continue;
+            Vector2Int minCell = WorldToCell(new Vector3(minX, floorY, minZ));
+            Vector2Int maxCell = WorldToCell(new Vector3(maxX, floorY, maxZ));
+            for (int x = minCell.x; x <= maxCell.x; x++)
+                for (int z = minCell.y; z <= maxCell.y; z++)
+                    occupied.Add(new Vector2Int(x, z));
+        }
+        return occupied;
+    }
+
+    private bool IsCellOccupied(Vector2Int cell)
+    {
+        Vector3 center = CellCenter(cell);
+        center.y += 10f;
+        Vector3 halfExtents = new Vector3(CellSize * 0.48f, 10.05f, CellSize * 0.48f);
+        int count = Physics.OverlapBoxNonAlloc(center, halfExtents, occupancyQueryResults,
+            Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            Collider candidate = occupancyQueryResults[i];
+            if (candidate == null || candidate == GroundCollider ||
+                candidate.transform == transform || candidate.transform.IsChildOf(transform))
+                continue;
+            Transform root = candidate.transform.root;
+            if (root != null && root.CompareTag("Player")) continue;
+            return true;
+        }
+        return false;
     }
 
     private static Color GetCellTypeColor(CellType type)
@@ -361,6 +420,11 @@ public sealed class WorldGrid : MonoBehaviour
 
     public bool TryGetWalkabilityOverride(Vector2Int cell, out bool walkable)
     {
+        if (IsCellOccupied(cell))
+        {
+            walkable = false;
+            return true;
+        }
         if (lookup.TryGetValue(cell, out CellData data) && data.traversal != TraversalRule.Automatic && data.type != CellType.BuildSite)
         {
             walkable = data.traversal == TraversalRule.Walkable;

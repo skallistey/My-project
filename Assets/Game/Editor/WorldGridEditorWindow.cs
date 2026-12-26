@@ -165,8 +165,12 @@ public sealed class WorldGridEditorWindow : EditorWindow
                 Vector2Int cell=new Vector2Int(sx+lx,sz+lz);
                 if(cell.x!=lastPaintedX||cell.y!=lastPaintedZ)
                 {
-                    if(selectedType==WorldGrid.CellType.Passage && e.type==EventType.MouseDown &&
-                       targetGrid.GetCellType(cell)==WorldGrid.CellType.Passage)
+                    if(selectedType==WorldGrid.CellType.Passage && e.type==EventType.MouseDown)
+                    {
+                        PaintCell(cell);
+                        PassageCellLinkPopup.Open(targetGrid,cell);
+                    }
+                    else if(selectedType==WorldGrid.CellType.Passage && targetGrid.GetCellType(cell)==WorldGrid.CellType.Passage && e.type==EventType.MouseDown)
                         PassageCellLinkPopup.Open(targetGrid,cell);
                     else PaintCell(cell);
                     lastPaintedX=cell.x; lastPaintedZ=cell.y;

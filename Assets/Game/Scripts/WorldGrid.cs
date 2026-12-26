@@ -12,6 +12,7 @@ public sealed class WorldGrid : MonoBehaviour
 {
     public enum TraversalRule { Automatic, Walkable, Blocked }
     public enum BuildRule { Default, Allowed, Blocked }
+    public enum CellType { Automatic, Walkable, Path, BuildSite, Blocked, Passage }
 
     [Serializable]
     private sealed class CellData
@@ -20,6 +21,9 @@ public sealed class WorldGrid : MonoBehaviour
         public int z;
         public TraversalRule traversal;
         public BuildRule building;
+        public CellType type;
+        public Vector2Int linkedCell;
+        public bool hasLinkedCell;
     }
 
     [Header("Grid")]
@@ -38,6 +42,9 @@ public sealed class WorldGrid : MonoBehaviour
     private GameObject runtimeGridObject;
     private Mesh runtimeGridMesh;
     private Material runtimeGridMaterial;
+    private GameObject runtimeCellOverlayObject;
+    private Mesh runtimeCellOverlayMesh;
+    private Material runtimeCellOverlayMaterial;
     private bool runtimeGridVisible;
     private Vector2Int displayedRegion = new Vector2Int(int.MinValue, int.MinValue);
 
@@ -63,13 +70,19 @@ public sealed class WorldGrid : MonoBehaviour
         {
             runtimeGridVisible = !runtimeGridVisible;
             if (runtimeGridVisible)
+            {
                 RefreshRuntimeGridRegion(true);
-            if (runtimeGridObject != null)
-                runtimeGridObject.SetActive(runtimeGridVisible);
+                RefreshRuntimeCellOverlay(true);
+            }
+            if (runtimeGridObject != null) runtimeGridObject.SetActive(runtimeGridVisible);
+            if (runtimeCellOverlayObject != null) runtimeCellOverlayObject.SetActive(runtimeGridVisible);
         }
 
         if (runtimeGridVisible)
+        {
             RefreshRuntimeGridRegion(false);
+            RefreshRuntimeCellOverlay(false);
+        }
     }
 
     private void CreateRuntimeGrid()
@@ -102,6 +115,7 @@ public sealed class WorldGrid : MonoBehaviour
         }
 
         RefreshRuntimeGridRegion(true);
+        CreateRuntimeCellOverlay();
         runtimeGridObject.SetActive(false);
     }
 
@@ -167,6 +181,113 @@ public sealed class WorldGrid : MonoBehaviour
         runtimeGridMesh.SetIndices(indices, MeshTopology.Lines, 0);
         runtimeGridMesh.RecalculateBounds();
     }
+
+    private void CreateRuntimeCellOverlay()
+    {
+        runtimeCellOverlayObject = new GameObject("Runtime Grid Cell Colors");
+        runtimeCellOverlayObject.transform.SetParent(transform, false);
+        runtimeCellOverlayMesh = new Mesh { name = "Runtime Grid Cell Color Mesh" };
+        runtimeCellOverlayObject.AddComponent<MeshFilter>().sharedMesh = runtimeCellOverlayMesh;
+        MeshRenderer renderer = runtimeCellOverlayObject.AddComponent<MeshRenderer>();
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader != null)
+        {
+            runtimeCellOverlayMaterial = new Material(shader);
+            renderer.sharedMaterial = runtimeCellOverlayMaterial;
+        }
+        RefreshRuntimeCellOverlay(true);
+        runtimeCellOverlayObject.SetActive(false);
+    }
+
+    private void RefreshRuntimeCellOverlay(bool force)
+    {
+        if (!runtimeGridVisible || runtimeCellOverlayMesh == null || GroundCollider == null) return;
+        Bounds bounds = GroundCollider.bounds;
+        Vector2Int region = runtimePlayer != null
+            ? new Vector2Int(Mathf.Clamp(Mathf.FloorToInt((runtimePlayer.position.x - bounds.min.x) / runtimeRegionSize), 0, Mathf.Max(0, Mathf.CeilToInt(bounds.size.x / runtimeRegionSize) - 1)),
+                Mathf.Clamp(Mathf.FloorToInt((runtimePlayer.position.z - bounds.min.z) / runtimeRegionSize), 0, Mathf.Max(0, Mathf.CeilToInt(bounds.size.z / runtimeRegionSize) - 1)))
+            : Vector2Int.zero;
+        if (!force && region == displayedRegion) return;
+        float minX = bounds.min.x + region.x * runtimeRegionSize;
+        float minZ = bounds.min.z + region.y * runtimeRegionSize;
+        float maxX = Mathf.Min(minX + runtimeRegionSize, bounds.max.x);
+        float maxZ = Mathf.Min(minZ + runtimeRegionSize, bounds.max.z);
+        int width = Mathf.Max(1, Mathf.CeilToInt((maxX - minX) / CellSize));
+        int depth = Mathf.Max(1, Mathf.CeilToInt((maxZ - minZ) / CellSize));
+        var vertices = new List<Vector3>(width * depth * 4);
+        var triangles = new List<int>(width * depth * 6);
+        var colors = new List<Color>(width * depth * 4);
+        float y = bounds.max.y + runtimeGridHeightOffset * 0.65f;
+        for (int x=0;x<width;x++) for(int z=0;z<depth;z++)
+        {
+            Vector2Int cell = WorldToCell(new Vector3(minX+(x+0.5f)*CellSize,y,minZ+(z+0.5f)*CellSize));
+            if (!lookup.TryGetValue(cell,out CellData data) || data.type == CellType.Automatic) continue;
+            Color c = GetCellTypeColor(data.type); c.a = 0.30f;
+            int i=vertices.Count;
+            Vector3 a=transform.InverseTransformPoint(new Vector3(minX+x*CellSize,y,minZ+z*CellSize));
+            Vector3 b=transform.InverseTransformPoint(new Vector3(Mathf.Min(minX+(x+1)*CellSize,maxX),y,minZ+z*CellSize));
+            Vector3 d=transform.InverseTransformPoint(new Vector3(minX+x*CellSize,y,Mathf.Min(minZ+(z+1)*CellSize,maxZ)));
+            Vector3 e=transform.InverseTransformPoint(new Vector3(Mathf.Min(minX+(x+1)*CellSize,maxX),y,Mathf.Min(minZ+(z+1)*CellSize,maxZ)));
+            vertices.Add(a);vertices.Add(b);vertices.Add(d);vertices.Add(e);
+            colors.Add(c);colors.Add(c);colors.Add(c);colors.Add(c);
+            triangles.Add(i);triangles.Add(i+2);triangles.Add(i+1);
+            triangles.Add(i+1);triangles.Add(i+2);triangles.Add(i+3);
+        }
+        runtimeCellOverlayMesh.Clear();
+        runtimeCellOverlayMesh.SetVertices(vertices);
+        runtimeCellOverlayMesh.SetColors(colors);
+        runtimeCellOverlayMesh.SetTriangles(triangles,0);
+        runtimeCellOverlayMesh.RecalculateBounds();
+    }
+
+    private static Color GetCellTypeColor(CellType type)
+    {
+        switch(type)
+        {
+            case CellType.Walkable: return new Color(0.12f,0.78f,0.28f);
+            case CellType.Path: return new Color(1f,0.82f,0.08f);
+            case CellType.BuildSite: return new Color(0.12f,0.42f,1f);
+            case CellType.Blocked: return new Color(0.9f,0.12f,0.12f);
+            case CellType.Passage: return new Color(0.68f,0.2f,0.9f);
+            default: return Color.clear;
+        }
+    }
+
+    public CellType GetCellType(Vector2Int cell)
+    {
+        return lookup.TryGetValue(cell,out CellData data) ? data.type : CellType.Automatic;
+    }
+
+    public bool TryGetLinkedCell(Vector2Int cell, out Vector2Int destination)
+    {
+        if (lookup.TryGetValue(cell,out CellData data) && data.type == CellType.Passage && data.hasLinkedCell)
+        { destination=data.linkedCell; return true; }
+        destination=default; return false;
+    }
+
+    public void SetCellType(Vector2Int cell, CellType type)
+    {
+        if (!lookup.TryGetValue(cell,out CellData data))
+        {
+            data=new CellData { x=cell.x, z=cell.y };
+            cells.Add(data); lookup.Add(cell,data);
+        }
+        data.type=type;
+        if (type == CellType.Automatic && data.traversal == TraversalRule.Automatic && data.building == BuildRule.Default)
+        { cells.Remove(data); lookup.Remove(cell); }
+    }
+
+    public void LinkPassageCells(Vector2Int source, Vector2Int destination)
+    {
+        SetCellType(source,CellType.Passage);
+        CellData data=lookup[source];
+        data.linkedCell=destination;
+        data.hasLinkedCell=true;
+    }
+
+    public string GetCellId(Vector2Int cell) => $"X{cell.x} / Z{cell.y}";
 
     private void OnValidate()
     {
@@ -247,6 +368,9 @@ public sealed class WorldGrid : MonoBehaviour
     {
         if (runtimeGridMesh != null)
             Destroy(runtimeGridMesh);
+        if (runtimeCellOverlayMesh != null) Destroy(runtimeCellOverlayMesh);
+        if (runtimeCellOverlayMaterial != null) Destroy(runtimeCellOverlayMaterial);
+        if (runtimeCellOverlayObject != null) Destroy(runtimeCellOverlayObject);
         if (runtimeGridMaterial != null)
             Destroy(runtimeGridMaterial);
         if (runtimeGridObject != null)

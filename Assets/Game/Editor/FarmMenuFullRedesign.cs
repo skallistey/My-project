@@ -27,7 +27,6 @@ public static class FarmMenuFullRedesign
         EditorApplication.delayCall += ApplyOnce;
     }
 
-    [MenuItem("My Project/Main Menu/Apply Full Farm Menu Redesign")]
     public static void ApplyFullRedesign()
     {
         EditorPrefs.DeleteKey(AppliedKey);

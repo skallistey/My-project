@@ -221,11 +221,14 @@ public sealed class WorldGrid : MonoBehaviour
         var vertices = new List<Vector3>(width * depth * 4);
         var triangles = new List<int>(width * depth * 6);
         var colors = new List<Color>(width * depth * 4);
+        Bounds occupancyArea = new Bounds(new Vector3((minX+maxX)*0.5f,bounds.center.y,(minZ+maxZ)*0.5f),
+            new Vector3(maxX-minX,60f,maxZ-minZ));
+        HashSet<Vector2Int> occupiedCells = GetOccupiedCells(occupancyArea);
         float y = bounds.max.y + runtimeGridHeightOffset * 0.65f;
         for (int x=0;x<width;x++) for(int z=0;z<depth;z++)
         {
             Vector2Int cell = WorldToCell(new Vector3(minX+(x+0.5f)*CellSize,y,minZ+(z+0.5f)*CellSize));
-            bool occupied = IsCellOccupied(cell);
+            bool occupied = occupiedCells.Contains(cell);
             if (!occupied && (!lookup.TryGetValue(cell,out CellData data) || data.type == CellType.Automatic)) continue;
             Color c = occupied ? new Color(0.92f,0.08f,0.08f,0.28f) : GetCellTypeColor(lookup[cell].type);
             c.a = occupied ? 0.28f : 0.30f;

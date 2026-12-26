@@ -154,7 +154,7 @@ namespace MyProject.Characters.Editor
             AssetDatabase.Refresh();
 
             CharacterSpriteAnimationDriver[] sceneDrivers =
-                UnityEngine.Object.FindObjectsByType<CharacterSpriteAnimationDriver>(FindObjectsSortMode.None);
+                UnityEngine.Object.FindObjectsByType<CharacterSpriteAnimationDriver>();
             int assignedToPlayers = 0;
             foreach (CharacterSpriteAnimationDriver driver in sceneDrivers)
             {

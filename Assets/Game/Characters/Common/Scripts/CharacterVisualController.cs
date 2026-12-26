@@ -233,8 +233,7 @@ namespace MyProject.Characters
             SpriteBone[] spriteBones = renderer.sprite != null ? renderer.sprite.GetBones() : null;
             if (spriteBones != null && spriteBones.Length > 0)
             {
-                    Transform skeleton = parent.root.Find(VisualRootName + "/Skeleton");
-                    if (skeleton == null) skeleton = parent.root;
+                    Transform skeleton = skeletonRoot;
                     slotTransform.SetParent(skeleton, false);
                     slotTransform.localPosition = Vector3.zero;
                     slotTransform.localRotation = Quaternion.identity;

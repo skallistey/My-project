@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Управляет границами псевдолокаций и настраиваемыми двусторонними проходами.
-/// Все границы закрыты туманными стенами; проходы задаются списком в Inspector.
+/// Границы остаются невидимыми физическими барьерами; проходы задаются списком в Inspector.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class PseudoSceneTransitionSystem : MonoBehaviour
@@ -46,17 +46,14 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
     [SerializeField] private WorldGrid worldGrid;
     [SerializeField, Min(1f)] private float regionSize = 50f;
 
-    [Header("Fog boundaries")]
+    [Header("Invisible boundaries")]
     [SerializeField, Min(0.2f)] private float wallThickness = 0.8f;
     [SerializeField, Min(5f)] private float wallHeight = 36f;
-    [SerializeField, Range(0.5f, 1f)] private float fogOpacity = 0.94f;
-    [SerializeField] private Color fogColor = new Color(0.62f, 0.72f, 0.78f, 1f);
 
     [Header("Passages")]
     [SerializeField] private List<PassageDefinition> passages = new List<PassageDefinition>();
 
     private Transform generatedRoot;
-    private Material fogMaterial;
     private PseudoScenePassageTrigger activePassage;
     private bool activeGridPassage;
     private Vector3 activeGridDestination;
@@ -210,7 +207,6 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
         GameObject rootObject = new GameObject("Generated Pseudo-Scene Boundaries");
         generatedRoot = rootObject.transform;
 
-        CreateFogMaterial();
         List<Opening> verticalOpenings = new List<Opening>();
         List<Opening> horizontalOpenings = new List<Opening>();
 
@@ -382,13 +378,10 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
         if (collider != null)
             collider.isTrigger = false;
 
+        // Keep the physical boundary collider, but do not render the wall.
         MeshRenderer renderer = wall.GetComponent<MeshRenderer>();
         if (renderer != null)
-        {
-            renderer.sharedMaterial = fogMaterial;
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-        }
+            renderer.enabled = false;
 
     }
 
@@ -430,41 +423,8 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
         trigger.Initialize(this, destination, Quaternion.identity, displayName);
     }
 
-    private void CreateFogMaterial()
-    {
-        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null)
-            shader = Shader.Find("Sprites/Default");
-
-        fogMaterial = new Material(shader);
-        Color materialColor = fogColor;
-        materialColor.a = fogOpacity;
-
-        if (fogMaterial.HasProperty("_Surface"))
-            fogMaterial.SetFloat("_Surface", 1f);
-        if (fogMaterial.HasProperty("_Blend"))
-            fogMaterial.SetFloat("_Blend", 0f);
-        if (fogMaterial.HasProperty("_BaseColor"))
-            fogMaterial.SetColor("_BaseColor", materialColor);
-        else if (fogMaterial.HasProperty("_Color"))
-            fogMaterial.SetColor("_Color", materialColor);
-        if (fogMaterial.HasProperty("_ZWrite"))
-            fogMaterial.SetFloat("_ZWrite", 0f);
-        if (fogMaterial.HasProperty("_SrcBlend"))
-            fogMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-        if (fogMaterial.HasProperty("_DstBlend"))
-            fogMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-
-        fogMaterial.SetOverrideTag("RenderType", "Transparent");
-        fogMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-        fogMaterial.renderQueue = 3000;
-    }
-
     private void OnDestroy()
     {
-        if (fogMaterial != null)
-            Destroy(fogMaterial);
-
         if (generatedRoot != null)
             Destroy(generatedRoot.gameObject);
     }

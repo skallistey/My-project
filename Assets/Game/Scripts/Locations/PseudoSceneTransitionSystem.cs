@@ -52,10 +52,8 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
     [SerializeField] private Color fogColor = new Color(0.62f, 0.72f, 0.78f, 1f);
 
     [Header("Passages")]
-    [SerializeField] private Key confirmKey = Key.E;
     [SerializeField] private List<PassageDefinition> passages = new List<PassageDefinition>();
 
-    private readonly List<GameObject> generatedObjects = new List<GameObject>();
     private Transform generatedRoot;
     private Material fogMaterial;
     private PseudoScenePassageTrigger activePassage;
@@ -87,6 +85,7 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
         }
 
         BuildBoundariesAndPassages();
+        Physics.SyncTransforms();
         initialized = true;
     }
 
@@ -96,7 +95,7 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
             return;
 
         Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard[confirmKey].wasPressedThisFrame)
+        if (keyboard != null && keyboard[Key.E].wasPressedThisFrame)
             ConfirmPassage();
     }
 
@@ -121,7 +120,7 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
                 normal = { textColor = Color.white }
             });
         GUI.Label(new Rect(panel.x + 10f, panel.y + 29f, width - 20f, 20f),
-            $"{confirmKey} — подтвердить переход", new GUIStyle(GUI.skin.label)
+            "E — подтвердить переход", new GUIStyle(GUI.skin.label)
             {
                 alignment = TextAnchor.MiddleCenter,
                 fontSize = 12,
@@ -349,7 +348,6 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
             renderer.receiveShadows = false;
         }
 
-        generatedObjects.Add(wall);
     }
 
     private void CreatePassagePair(bool vertical, float boundary, float along, float width,
@@ -388,7 +386,6 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
 
         PseudoScenePassageTrigger trigger = triggerObject.AddComponent<PseudoScenePassageTrigger>();
         trigger.Initialize(this, destination, Quaternion.identity, displayName);
-        generatedObjects.Add(triggerObject);
     }
 
     private void CreateFogMaterial()
@@ -411,7 +408,13 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
             fogMaterial.SetColor("_Color", materialColor);
         if (fogMaterial.HasProperty("_ZWrite"))
             fogMaterial.SetFloat("_ZWrite", 0f);
+        if (fogMaterial.HasProperty("_SrcBlend"))
+            fogMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        if (fogMaterial.HasProperty("_DstBlend"))
+            fogMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
 
+        fogMaterial.SetOverrideTag("RenderType", "Transparent");
+        fogMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
         fogMaterial.renderQueue = 3000;
     }
 

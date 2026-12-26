@@ -1799,7 +1799,6 @@ MonoBehaviour:
   wallHeight: 36
   fogOpacity: 0.94
   fogColor: {r: 0.62, g: 0.72, b: 0.78, a: 1}
-  confirmKey:  E
   passages: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

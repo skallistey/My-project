@@ -12,8 +12,17 @@ namespace MyProject.Characters.Editor
     /// </summary>
     public static class CharacterSpriteSkinAudit
     {
+        private static readonly string[] RequiredBones =
+        {
+            "Root", "Body", "Spine", "Chest", "Neck", "Head",
+            "LeftArm", "LeftForearm", "LeftHand",
+            "RightArm", "RightForearm", "RightHand",
+            "LeftLeg", "LeftFoot", "RightLeg", "RightFoot",
+            "RightHandSocket", "LeftHandSocket", "BackSocket", "HeadSocket"
+        };
+
         [MenuItem("My Project/Characters/Audit Selected Skinned Sprite")]
-        private static readonly string[] RequiredBones =\n        {\n            "Root", "Body", "Spine", "Chest", "Neck", "Head",\n            "LeftArm", "LeftForearm", "LeftHand",\n            "RightArm", "RightForearm", "RightHand",\n            "LeftLeg", "LeftFoot", "RightLeg", "RightFoot",\n            "RightHandSocket", "LeftHandSocket", "BackSocket", "HeadSocket"\n        };\n\n        private static void AuditSelectedSprite()
+        private static void AuditSelectedSprite()
         {
             Sprite sprite = Selection.activeObject as Sprite;
             if (sprite == null)
@@ -114,12 +123,19 @@ namespace MyProject.Characters.Editor
                 warnings++;
 
             string summary = "Sprite: " + sprite.name +
-                             "\nBones: " + (bones == null ? 0 : bones.Length) +
-                             "\nBind poses: " + bindPoseCount +
-                             "\nMesh vertices: " + (vertices == null ? 0 : vertices.Length) +
-                             "\nErrors: " + errors +
-                             "\nWarnings: " + warnings +
-                             "\n\nThis audit checks rig metadata only. It cannot prove that skin weights are well distributed or that deformation looks correct in animation.";
+                             "
+Bones: " + (bones == null ? 0 : bones.Length) +
+                             "
+Bind poses: " + bindPoseCount +
+                             "
+Mesh vertices: " + (vertices == null ? 0 : vertices.Length) +
+                             "
+Errors: " + errors +
+                             "
+Warnings: " + warnings +
+                             "
+
+This audit checks rig metadata only. It cannot prove that skin weights are well distributed or that deformation looks correct in animation.";
 
             Debug.Log("[Character Sprite] Audit finished. " + summary, sprite);
             EditorUtility.DisplayDialog("Sprite Skin Audit", summary, "OK");

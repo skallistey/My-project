@@ -93,6 +93,7 @@ public sealed class PseudoSceneGroundPartition : MonoBehaviour
 
     public void RefreshTileCache()
     {
+        if (logicalGround == null) logicalGround = GetComponent<Collider>();
         CacheTiles();
     }
 
@@ -187,6 +188,7 @@ public sealed class PseudoSceneGroundPartition : MonoBehaviour
     /// <summary>Restores the serialized editor layout: every tile is parked remotely.</summary>
     public void RebuildStorageLayout()
     {
+        if (logicalGround == null) logicalGround = GetComponent<Collider>();
         CacheTiles();
         foreach (KeyValuePair<Vector2Int, Transform> pair in tiles)
             ParkTile(pair.Value, pair.Key);

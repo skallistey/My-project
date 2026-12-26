@@ -1,5 +1,6 @@
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
 using UnityEngine;
 
 /// <summary>2D logical-layout view for the physically separated ground tiles.</summary>
@@ -147,5 +148,68 @@ public sealed class PseudoSceneGroundLayoutWindow : EditorWindow
                 if (tile != null) result.Add(tile);
             }
         return result.ToArray();
+    }
+}
+
+/// <summary>
+/// Applies the requested partition to IsometricWorld when that scene is opened.
+/// The operation is idempotent and saves the scene only when fragments were missing.
+/// </summary>
+[InitializeOnLoad]
+internal static class PseudoSceneGroundSceneInstaller
+{
+    private const string TargetScenePath = "Assets/Game/Scenes/IsometricWorld.unity";
+
+    static PseudoSceneGroundSceneInstaller()
+    {
+        EditorSceneManager.sceneOpened += OnSceneOpened;
+        EditorApplication.delayCall += InstallIfTargetSceneIsAlreadyOpen;
+    }
+
+    private static void InstallIfTargetSceneIsAlreadyOpen()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.IsValid() && scene.path == TargetScenePath)
+            Install(scene);
+    }
+
+    private static void OnSceneOpened(Scene scene, OpenSceneMode mode)
+    {
+        if (scene.IsValid() && scene.path == TargetScenePath)
+            EditorApplication.delayCall += () => Install(scene);
+    }
+
+    private static void Install(Scene scene)
+    {
+        if (!scene.IsValid() || !scene.isLoaded || scene.path != TargetScenePath) return;
+
+        GameObject ground = null;
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            Transform candidate = root.transform.Find("World Ground");
+            if (root.name == "World Ground") { ground = root; break; }
+            if (candidate != null) { ground = candidate.gameObject; break; }
+        }
+        if (ground == null) return;
+
+        Collider collider = ground.GetComponent<Collider>();
+        MeshRenderer sourceRenderer = ground.GetComponent<MeshRenderer>();
+        if (collider == null || sourceRenderer == null) return;
+
+        PseudoSceneGroundPartition partition = ground.GetComponent<PseudoSceneGroundPartition>();
+        int before = ground.transform.childCount;
+        PseudoSceneGroundPartition.EnsureTileObjects(ground.transform, collider, sourceRenderer, 50f, 10000f, 60f);
+        sourceRenderer.enabled = false;
+        if (partition == null) partition = ground.AddComponent<PseudoSceneGroundPartition>();
+        partition.RebuildStorageLayout();
+
+        bool changed = before != ground.transform.childCount || !EditorUtility.IsDirty(ground);
+        if (!changed) return;
+
+        EditorUtility.SetDirty(ground);
+        EditorUtility.SetDirty(partition);
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log("IsometricWorld: World Ground разбит на физически разнесённые фрагменты. Логическая сетка и коллизия сохранены.", ground);
     }
 }

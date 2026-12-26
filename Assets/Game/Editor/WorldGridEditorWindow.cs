@@ -20,8 +20,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
     private Vector2Int selectedRegion;
     private Vector2 scroll;
     private float cellPixels = DefaultCellPixels;
-    private bool isPainting;
-    private int lastPaintedX = int.MinValue;
+        private int lastPaintedX = int.MinValue;
     private int lastPaintedZ = int.MinValue;
 
     [MenuItem("Tools/World Grid/Визуальный редактор 2D")]
@@ -46,9 +45,9 @@ public sealed class WorldGridEditorWindow : EditorWindow
     private void FindSceneComponents()
     {
         if (targetGrid == null)
-            targetGrid = FindObjectOfType<WorldGrid>();
+            targetGrid = FindAnyObjectByType<WorldGrid>();
         if (transitionSystem == null)
-            transitionSystem = FindObjectOfType<PseudoSceneTransitionSystem>();
+            transitionSystem = FindAnyObjectByType<PseudoSceneTransitionSystem>();
         Repaint();
     }
 
@@ -206,7 +205,6 @@ public sealed class WorldGridEditorWindow : EditorWindow
         if (GUILayout.Button("Авто / стереть правило")) ApplyBrush(WorldGrid.TraversalRule.Automatic, WorldGrid.BuildRule.Default, true);
         if (GUILayout.Button("Вся карта"))
         {
-            isPainting = false;
             viewMode = ViewMode.WorldMap;
         }
         EditorGUILayout.EndHorizontal();
@@ -248,13 +246,11 @@ public sealed class WorldGridEditorWindow : EditorWindow
                     lastPaintedX = cellX;
                     lastPaintedZ = cellZ;
                 }
-                isPainting = true;
                 e.Use();
             }
         }
         if (e.type == EventType.MouseUp && e.button == 0)
         {
-            isPainting = false;
             lastPaintedX = lastPaintedZ = int.MinValue;
         }
 

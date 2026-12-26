@@ -47,6 +47,7 @@ public sealed class WorldGrid : MonoBehaviour
     private Material runtimeCellOverlayMaterial;
     private bool runtimeGridVisible;
     private Vector2Int displayedRegion = new Vector2Int(int.MinValue, int.MinValue);
+    private Vector2Int overlayDisplayedRegion = new Vector2Int(int.MinValue, int.MinValue);
 
     public float CellSize => Mathf.Max(0.1f, cellSize);
     public Collider GroundCollider => groundCollider != null ? groundCollider : GetComponent<Collider>();
@@ -209,7 +210,8 @@ public sealed class WorldGrid : MonoBehaviour
             ? new Vector2Int(Mathf.Clamp(Mathf.FloorToInt((runtimePlayer.position.x - bounds.min.x) / runtimeRegionSize), 0, Mathf.Max(0, Mathf.CeilToInt(bounds.size.x / runtimeRegionSize) - 1)),
                 Mathf.Clamp(Mathf.FloorToInt((runtimePlayer.position.z - bounds.min.z) / runtimeRegionSize), 0, Mathf.Max(0, Mathf.CeilToInt(bounds.size.z / runtimeRegionSize) - 1)))
             : Vector2Int.zero;
-        if (!force && region == displayedRegion) return;
+        if (!force && region == overlayDisplayedRegion) return;
+        overlayDisplayedRegion = region;
         float minX = bounds.min.x + region.x * runtimeRegionSize;
         float minZ = bounds.min.z + region.y * runtimeRegionSize;
         float maxX = Mathf.Min(minX + runtimeRegionSize, bounds.max.x);
@@ -333,7 +335,7 @@ public sealed class WorldGrid : MonoBehaviour
 
     public bool TryGetWalkabilityOverride(Vector2Int cell, out bool walkable)
     {
-        if (lookup.TryGetValue(cell, out CellData data) && data.traversal != TraversalRule.Automatic)
+        if (lookup.TryGetValue(cell, out CellData data) && data.traversal != TraversalRule.Automatic && data.type != CellType.BuildSite)
         {
             walkable = data.traversal == TraversalRule.Walkable;
             return true;

@@ -271,7 +271,7 @@ namespace MyProject.Characters
                 case CharacterAppearanceSlot.Hair: return 50;
                 case CharacterAppearanceSlot.Hat:
                 case CharacterAppearanceSlot.Glasses: return 60;
-                case CharacterAppearanceSlot.Accessory: return 70;
+                case CharacterAppearanceSlot.Accessory: return 70;\n                case CharacterAppearanceSlot.Tool: return 80;
                 case CharacterAppearanceSlot.Shoes: return 15;
                 default: return 25;
             }

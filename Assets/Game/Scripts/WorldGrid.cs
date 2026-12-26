@@ -369,18 +369,36 @@ public sealed class WorldGrid : MonoBehaviour
 
     public void LinkPassageCells(Vector2Int source, Vector2Int destination)
     {
+        if (source == destination) return;
+
         SetCellType(source, CellType.Passage);
         SetCellType(destination, CellType.Passage);
         SetCell(source, TraversalRule.Walkable, BuildRule.Default);
         SetCell(destination, TraversalRule.Walkable, BuildRule.Default);
 
+        // Each passage point has exactly one partner. Remove any previous
+        // reciprocal links before assigning the new pair.
+        ClearReciprocalLink(source);
+        ClearReciprocalLink(destination);
+
         CellData sourceData = lookup[source];
+        CellData destinationData = lookup[destination];
         sourceData.linkedCell = destination;
         sourceData.hasLinkedCell = true;
-
-        CellData destinationData = lookup[destination];
         destinationData.linkedCell = source;
         destinationData.hasLinkedCell = true;
+    }
+
+    private void ClearReciprocalLink(Vector2Int cell)
+    {
+        if (!lookup.TryGetValue(cell, out CellData data) || !data.hasLinkedCell)
+            return;
+
+        if (lookup.TryGetValue(data.linkedCell, out CellData oldPartner) &&
+            oldPartner.hasLinkedCell && oldPartner.linkedCell == cell)
+            oldPartner.hasLinkedCell = false;
+
+        data.hasLinkedCell = false;
     }
 
     public string GetCellId(Vector2Int cell) => $"X{cell.x} / Z{cell.y}";

@@ -32,6 +32,70 @@ public sealed class PseudoSceneGroundPartition : MonoBehaviour
         }
     }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void BootstrapLoadedWorld()
+    {
+        GameObject groundObject = GameObject.Find("World Ground");
+        if (groundObject == null || groundObject.GetComponent<PseudoSceneGroundPartition>() != null)
+            return;
+
+        Collider groundCollider = groundObject.GetComponent<Collider>();
+        if (groundCollider == null) return;
+        EnsureTileObjects(groundObject.transform, groundCollider, groundObject.GetComponent<MeshRenderer>(), 50f, 10000f, 60f);
+        groundObject.AddComponent<PseudoSceneGroundPartition>();
+    }
+
+    public static void EnsureTileObjects(Transform ground, Collider collider, MeshRenderer sourceRenderer,
+        float tileSize, float storageOrigin, float storageSpacing)
+    {
+        if (ground == null || collider == null) return;
+        Bounds bounds = collider.bounds;
+        int columns = Mathf.Max(1, Mathf.CeilToInt(bounds.size.x / tileSize));
+        int rows = Mathf.Max(1, Mathf.CeilToInt(bounds.size.z / tileSize));
+
+        for (int z = 0; z < rows; z++)
+        {
+            for (int x = 0; x < columns; x++)
+            {
+                string tileName = $"Ground Tile X{x} Z{z}";
+                if (ground.Find(tileName) != null) continue;
+
+                GameObject tile = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                tile.name = tileName;
+                tile.layer = ground.gameObject.layer;
+                tile.transform.SetParent(ground, false);
+                tile.transform.localScale = new Vector3(tileSize / 10f / ground.lossyScale.x,
+                    1f / ground.lossyScale.y, tileSize / 10f / ground.lossyScale.z);
+
+                Vector3 parkedWorld = new Vector3(storageOrigin + x * storageSpacing,
+                    bounds.max.y, storageOrigin + z * storageSpacing);
+                tile.transform.localPosition = ground.InverseTransformPoint(parkedWorld);
+
+                Collider temporaryCollider = tile.GetComponent<Collider>();
+                if (temporaryCollider != null)
+                {
+                    temporaryCollider.enabled = false;
+                    if (Application.isPlaying) Destroy(temporaryCollider);
+                    else DestroyImmediate(temporaryCollider);
+                }
+
+                MeshRenderer tileRenderer = tile.GetComponent<MeshRenderer>();
+                if (tileRenderer != null && sourceRenderer != null)
+                {
+                    tileRenderer.sharedMaterial = sourceRenderer.sharedMaterial;
+                    tileRenderer.shadowCastingMode = sourceRenderer.shadowCastingMode;
+                    tileRenderer.receiveShadows = sourceRenderer.receiveShadows;
+                    tileRenderer.renderingLayerMask = sourceRenderer.renderingLayerMask;
+                }
+            }
+        }
+    }
+
+    public void RefreshTileCache()
+    {
+        CacheTiles();
+    }
+
     private void Awake()
     {
         logicalGround = GetComponent<Collider>();

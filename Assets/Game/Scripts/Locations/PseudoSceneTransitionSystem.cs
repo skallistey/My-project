@@ -114,8 +114,13 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
         if (activeGridPassage && currentCell != promptedPassageCell)
             activeGridPassage = false;
 
+        // Suppress only the immediate re-trigger on the destination cell
+        // after teleporting. Once the player leaves it, that endpoint must be
+        // usable again for the reverse trip.
         if (currentCell == suppressedPassageCell)
             return;
+        if (suppressedPassageCell != new Vector2Int(int.MinValue, int.MinValue))
+            suppressedPassageCell = new Vector2Int(int.MinValue, int.MinValue);
 
         if (!worldGrid.TryGetLinkedCell(currentCell, out Vector2Int destinationCell))
             return;

@@ -164,6 +164,9 @@ GameObject:
   - component: {fileID: 158414264}
   - component: {fileID: 158414263}
   - component: {fileID: 158414262}
+  - component: {fileID: 158414268}
+  - component: {fileID: 158414267}
+  - component: {fileID: 158414266}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -244,7 +247,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 158414260}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -294,6 +297,73 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 158414260}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &158414266
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 158414260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10000000000000000000000000000007, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MyProject.Characters.CharacterAppearanceSaveSection
+  character: {fileID: 0}
+--- !u!114 &158414267
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 158414260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d7e3b2c1a4f4d6e9b0c2a5f7e1d3c9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MyProject.Characters.CharacterSpriteAnimationDriver
+  animationSet: {fileID: 11400000, guid: 2813ec46b7e98c441975f9b5b9d13c6a, type: 2}
+  useAutomaticMovementDetection: 1
+  walkThreshold: 0.08
+  runThreshold: 4
+--- !u!114 &158414268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 158414260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10000000000000000000000000000006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MyProject.Characters.CharacterVisualController
+  catalog: {fileID: 0}
+  appearance:
+    version: 1
+    bodyType: 0
+    skinId: skin_default
+    faceId: face_default
+    eyesId: eyes_default
+    eyeColorId: eyes_brown
+    eyebrowsId: eyebrows_default
+    noseId: nose_default
+    mouthId: mouth_default
+    hairId: hair_default
+    hairColorId: hair_brown
+    beardId: beard_none
+    beardColorId: hair_brown
+    shirtId: shirt_default
+    jacketId: jacket_none
+    pantsId: pants_default
+    dressId: dress_none
+    shoesId: shoes_default
+    hatId: hat_none
+    glassesId: glasses_none
+    accessoryId: accessory_none
+    toolId: tool_none
+  directionCamera: {fileID: 0}
+  movementThreshold: 0.02
 --- !u!1 &217058584
 GameObject:
   m_ObjectHideFlags: 0

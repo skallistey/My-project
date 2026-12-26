@@ -20,7 +20,6 @@ public sealed class IsometricPlayerController : MonoBehaviour
     [SerializeField, Min(0.1f)] private float moveSpeed = 4f;
     [SerializeField, Min(0f)] private float rotationSpeed = 720f;
     [SerializeField] private float gravity = -20f;
-    [SerializeField, Min(0.05f)] private float stoppingDistance = 0.12f;
 
     [Header("Pathfinding")]
     [SerializeField, Min(0.5f)] private float gridCellSize = 0.5f;
@@ -489,15 +488,24 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private bool FindNearestWalkable(Vector2Int origin, out Vector2Int result)
     {
-        for (int radius = 1; radius < Mathf.Max(gridWidth, gridDepth); radius++)
+        // Search Manhattan rings so even fallback cell selection follows the
+        // same four-direction rules as the actual path.
+        for (int radius = 1; radius < gridWidth + gridDepth; radius++)
         {
             for (int x = -radius; x <= radius; x++)
-            for (int z = -radius; z <= radius; z++)
             {
-                if (Mathf.Abs(x) != radius && Mathf.Abs(z) != radius)
+                int z = radius - Mathf.Abs(x);
+                Vector2Int candidate = origin + new Vector2Int(x, z);
+                if (IsInsideGrid(candidate) && grid[candidate.x, candidate.y].walkable)
+                {
+                    result = candidate;
+                    return true;
+                }
+
+                if (z == 0)
                     continue;
 
-                Vector2Int candidate = origin + new Vector2Int(x, z);
+                candidate = origin + new Vector2Int(x, -z);
                 if (IsInsideGrid(candidate) && grid[candidate.x, candidate.y].walkable)
                 {
                     result = candidate;
@@ -512,27 +520,38 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private void MoveAlongPath()
     {
-        Vector3 horizontalVelocity = Vector3.zero;
+        Vector3 horizontalDelta = Vector3.zero;
+        Vector3 direction = Vector3.zero;
 
         if (waypointIndex < waypoints.Count)
         {
             Vector3 target = waypoints[waypointIndex];
-            Vector3 delta = Vector3.ProjectOnPlane(target - transform.position, Vector3.up);
-            Vector3 direction = Vector3.zero;
+            float deltaX = target.x - transform.position.x;
+            float deltaZ = target.z - transform.position.z;
+            float remainingDistance = 0f;
 
-            // Move on one world axis at a time. Finish the X offset before
-            // correcting Z, so even the initial approach cannot be diagonal.
-            if (Mathf.Abs(delta.x) > stoppingDistance &&
-                (Mathf.Abs(delta.x) >= Mathf.Abs(delta.z) || Mathf.Abs(delta.z) <= stoppingDistance))
-                direction = Vector3.right * Mathf.Sign(delta.x);
-            else if (Mathf.Abs(delta.z) > stoppingDistance)
-                direction = Vector3.forward * Mathf.Sign(delta.z);
+            // Every segment is strictly cardinal. Finish the X coordinate
+            // first, then Z; never combine both axes into one movement step.
+            if (Mathf.Abs(deltaX) > 0.0001f)
+            {
+                direction = Vector3.right * Mathf.Sign(deltaX);
+                remainingDistance = Mathf.Abs(deltaX);
+            }
+            else if (Mathf.Abs(deltaZ) > 0.0001f)
+            {
+                direction = Vector3.forward * Mathf.Sign(deltaZ);
+                remainingDistance = Mathf.Abs(deltaZ);
+            }
             else
+            {
                 waypointIndex++;
+            }
 
             if (direction.sqrMagnitude > 0f)
             {
-                horizontalVelocity = direction * moveSpeed;
+                float stepDistance = Mathf.Min(moveSpeed * Time.deltaTime, remainingDistance);
+                horizontalDelta = direction * stepDistance;
+
                 Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(
                     transform.rotation,
@@ -545,9 +564,19 @@ public sealed class IsometricPlayerController : MonoBehaviour
             verticalVelocity = -2f;
 
         verticalVelocity += gravity * Time.deltaTime;
-        Vector3 velocity = horizontalVelocity;
-        velocity.y = verticalVelocity;
-        characterController.Move(velocity * Time.deltaTime);
+        Vector3 movement = horizontalDelta;
+        movement.y = verticalVelocity * Time.deltaTime;
+        characterController.Move(movement);
+
+        // Advance only after the character has reached the exact cell-centre
+        // waypoint. This prevents early corner cutting between adjacent cells.
+        if (waypointIndex < waypoints.Count)
+        {
+            Vector3 target = waypoints[waypointIndex];
+            if (Mathf.Abs(target.x - transform.position.x) <= 0.0001f &&
+                Mathf.Abs(target.z - transform.position.z) <= 0.0001f)
+                waypointIndex++;
+        }
 
         if (waypointIndex >= waypoints.Count && waypoints.Count > 0)
         {

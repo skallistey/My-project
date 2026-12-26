@@ -28,6 +28,7 @@ namespace MyProject.Characters
         private Sprite animatedBodySprite;
         private CharacterDirection currentDirection = CharacterDirection.South;
         private Vector3 previousPosition;
+        private Vector3 smoothedVelocity;
         private bool initialized;
 
         public CharacterAppearanceData Appearance => appearance.Clone();
@@ -55,11 +56,18 @@ namespace MyProject.Characters
 
             Vector3 delta = transform.position - previousPosition;
             delta.y = 0f;
-            MovementSpeed = delta.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+            float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
+            Vector3 frameVelocity = delta / deltaTime;
+
+            // Smooth render-frame velocity so FixedUpdate-driven movement does not
+            // alternate between full-speed and zero-speed samples every other frame.
+            float smoothing = 1f - Mathf.Exp(-deltaTime * 18f);
+            smoothedVelocity = Vector3.Lerp(smoothedVelocity, frameVelocity, smoothing);
+            MovementSpeed = smoothedVelocity.magnitude;
 
             if (MovementSpeed > movementThreshold && directionCamera != null)
             {
-                CharacterDirection nextDirection = ResolveDirection(delta, directionCamera.transform, currentDirection);
+                CharacterDirection nextDirection = ResolveDirection(smoothedVelocity, directionCamera.transform, currentDirection);
                 if (nextDirection != currentDirection)
                 {
                     currentDirection = nextDirection;

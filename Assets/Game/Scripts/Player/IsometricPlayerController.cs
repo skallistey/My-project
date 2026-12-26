@@ -206,9 +206,6 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private void Start()
     {
-        // Start runs after every active scene object's Awake, so authored spawn
-        // points are available before the navigation grid is prepared.
-        SceneLoader.ApplyPendingLocationSpawn(gameObject);
         StartCoroutine(PrepareNavigationGrid());
     }
 

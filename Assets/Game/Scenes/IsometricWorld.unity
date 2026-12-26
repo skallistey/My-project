@@ -525,7 +525,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5ac0e626bc12704ea0ca13fb5838653, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IsometricCameraFollow
-  orthographicSize: 19
+  orthographicSize: 12
+  zoomSensitivity: 0.02
+  minZoom: 5
+  maxZoom: 24
+  pseudoSceneSize: 50
+  player: {fileID: 158414261}
+  worldGround: {fileID: 1537929346}
 --- !u!81 &514054697
 AudioListener:
   m_ObjectHideFlags: 0
@@ -569,7 +575,7 @@ Camera:
   far clip plane: 100
   field of view: 60
   orthographic: 1
-  orthographic size: 19
+  orthographic size: 12
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -1422,6 +1428,8 @@ MonoBehaviour:
   gridToggleKey: 97
   runtimeGridColor: {r: 0.2, g: 0.85, b: 1, a: 0.8}
   runtimeGridHeightOffset: 0.035
+  runtimeRegionSize: 50
+  runtimePlayer: {fileID: 158414261}
 --- !u!1 &1542336675
 GameObject:
   m_ObjectHideFlags: 0

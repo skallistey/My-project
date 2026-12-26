@@ -7,7 +7,7 @@ using UnityEngine;
 [RequireComponent(typeof(Camera))]
 public sealed class IsometricCameraFollow : MonoBehaviour
 {
-    [SerializeField, Min(0.1f)] private float orthographicSize = 8f;
+    [SerializeField, Min(0.1f)] private float orthographicSize = 12f;
 
     private Camera controlledCamera;
 

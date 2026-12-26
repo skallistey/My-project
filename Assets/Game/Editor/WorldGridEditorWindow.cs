@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -15,6 +16,10 @@ public sealed class WorldGridEditorWindow : EditorWindow
     private float cellPixels = DefaultCellPixels;
     private int lastPaintedX = int.MinValue;
     private int lastPaintedZ = int.MinValue;
+    private bool areaSelectionMode;
+    private bool isSelectingArea;
+    private Vector2Int selectionStart;
+    private Vector2Int selectionEnd;
 
     [MenuItem("Tools/World Grid/Визуальный редактор 2D")]
     private static void Open()
@@ -135,7 +140,10 @@ public sealed class WorldGridEditorWindow : EditorWindow
 
         DrawPalette();
         EditorGUILayout.BeginHorizontal();
-        EditorGUILayout.LabelField("ЛКМ — рисовать; ПКМ — очистить клетку. Фиолетовый цвет открывает окно связи. Ctrl+Z — отмена.",EditorStyles.miniLabel);
+        areaSelectionMode = GUILayout.Toggle(areaSelectionMode, "Выделение области", "Button", GUILayout.Width(145f));
+        EditorGUILayout.LabelField(areaSelectionMode
+            ? "ЛКМ + перетаскивание — выделить и залить область; ПКМ — очистить клетку."
+            : "ЛКМ — рисовать по одной клетке; ПКМ — очистить клетку.", EditorStyles.miniLabel);
         if(GUILayout.Button("Вся карта",GUILayout.Width(85f))) viewMode=ViewMode.WorldMap;
         EditorGUILayout.EndHorizontal();
 
@@ -154,50 +162,118 @@ public sealed class WorldGridEditorWindow : EditorWindow
         Rect canvas=GUILayoutUtility.GetRect(cw,ch,GUILayout.ExpandWidth(false),GUILayout.ExpandHeight(false));
         EditorGUI.DrawRect(canvas,new Color(.12f,.13f,.15f));
         Event e=Event.current;
-        bool paint=(e.type==EventType.MouseDown||e.type==EventType.MouseDrag)&&e.button==0&&!e.alt;
-        bool erase=e.type==EventType.MouseDown&&e.button==1&&!e.alt;
-        if((paint||erase)&&canvas.Contains(e.mousePosition))
+        if (TryGetCanvasCell(e.mousePosition, canvas, columns, rows, sx, sz, out Vector2Int hoveredCell))
         {
-            int lx=Mathf.FloorToInt((e.mousePosition.x-canvas.x)/cellPixels);
-            int lrow=Mathf.FloorToInt((e.mousePosition.y-canvas.y)/cellPixels);
-            int lz=rows-1-lrow;
-            if(lx>=0&&lx<columns&&lz>=0&&lz<rows)
+            if (areaSelectionMode)
             {
-                Vector2Int cell=new Vector2Int(sx+lx,sz+lz);
-                if(erase)
+                if (e.type == EventType.MouseDown && e.button == 0 && !e.alt)
                 {
-                    Undo.RecordObject(targetGrid,"Очистить клетку сетки");
-                    targetGrid.ClearCell(cell);
+                    isSelectingArea = true;
+                    selectionStart = selectionEnd = hoveredCell;
+                    e.Use();
+                }
+                else if (e.type == EventType.MouseDrag && isSelectingArea && e.button == 0)
+                {
+                    selectionEnd = hoveredCell;
+                    Repaint();
+                    e.Use();
+                }
+                else if (e.type == EventType.MouseUp && isSelectingArea && e.button == 0)
+                {
+                    selectionEnd = hoveredCell;
+                    FillSelectedArea(selectionStart, selectionEnd);
+                    isSelectingArea = false;
+                    e.Use();
+                }
+            }
+            else
+            {
+                bool paint = (e.type == EventType.MouseDown || e.type == EventType.MouseDrag) && e.button == 0 && !e.alt;
+                bool erase = e.type == EventType.MouseDown && e.button == 1 && !e.alt;
+                if (erase)
+                {
+                    Undo.RecordObject(targetGrid, "Очистить клетку сетки");
+                    targetGrid.ClearCell(hoveredCell);
                     EditorUtility.SetDirty(targetGrid);
-                    lastPaintedX=lastPaintedZ=int.MinValue;
+                    lastPaintedX = lastPaintedZ = int.MinValue;
+                    e.Use();
                 }
-                else if(cell.x!=lastPaintedX||cell.y!=lastPaintedZ)
+                else if (paint && (hoveredCell.x != lastPaintedX || hoveredCell.y != lastPaintedZ))
                 {
-                    if(selectedType==WorldGrid.CellType.Passage && e.type==EventType.MouseDown)
+                    if (selectedType == WorldGrid.CellType.Passage && e.type == EventType.MouseDown)
                     {
-                        PaintCell(cell);
-                        PassageCellLinkPopup.Open(targetGrid,cell);
+                        PaintCell(hoveredCell);
+                        PassageCellLinkPopup.Open(targetGrid, hoveredCell);
                     }
-                    else PaintCell(cell);
-                    lastPaintedX=cell.x; lastPaintedZ=cell.y;
+                    else PaintCell(hoveredCell);
+                    lastPaintedX = hoveredCell.x; lastPaintedZ = hoveredCell.y;
+                    e.Use();
                 }
-                e.Use();
             }
         }
-        if(e.type==EventType.MouseUp&&(e.button==0||e.button==1)) lastPaintedX=lastPaintedZ=int.MinValue;
+        if (e.type == EventType.MouseUp && (e.button == 0 || e.button == 1))
+            lastPaintedX = lastPaintedZ = int.MinValue;
 
+        Bounds occupancyArea = new Bounds(new Vector3(minX, targetGrid.GetWorldBounds().center.y, minZ),
+            new Vector3(maxX-minX, 60f, maxZ-minZ));
+        HashSet<Vector2Int> occupiedCells = targetGrid.GetOccupiedCells(occupancyArea);
         for(int x=0;x<columns;x++) for(int row=0;row<rows;row++)
         {
             int z=rows-1-row;
             Vector2Int cell=new Vector2Int(sx+x,sz+z);
-            Color color=GetCellColor(cell);
+            bool occupied = occupiedCells.Contains(cell);
+            Color color = occupied ? new Color(.92f,.08f,.08f,.52f) : GetCellColor(cell);
             Rect r=new Rect(canvas.x+x*cellPixels,canvas.y+row*cellPixels,cellPixels-1f,cellPixels-1f);
             EditorGUI.DrawRect(r,color);
-            if(targetGrid.GetCellType(cell)==WorldGrid.CellType.Passage && targetGrid.TryGetLinkedCell(cell,out Vector2Int dest))
+            if (occupied) GUI.Label(r, "■", EditorStyles.whiteBoldLabel);
+            else if(targetGrid.GetCellType(cell)==WorldGrid.CellType.Passage && targetGrid.TryGetLinkedCell(cell,out Vector2Int dest))
                 GUI.Label(r,"↔",EditorStyles.whiteBoldLabel);
+        }
+        if (isSelectingArea)
+        {
+            int left = Mathf.Min(selectionStart.x, selectionEnd.x) - sx;
+            int right = Mathf.Max(selectionStart.x, selectionEnd.x) - sx;
+            int bottom = Mathf.Min(selectionStart.y, selectionEnd.y) - sz;
+            int top = Mathf.Max(selectionStart.y, selectionEnd.y) - sz;
+            Rect selectionRect = new Rect(canvas.x + left*cellPixels, canvas.y + (rows-1-top)*cellPixels,
+                (right-left+1)*cellPixels-1f, (top-bottom+1)*cellPixels-1f);
+            DrawSelectionOutline(selectionRect);
         }
         EditorGUILayout.EndScrollView();
         if(GUI.changed) Repaint();
+    }
+
+    private bool TryGetCanvasCell(Vector2 mouse, Rect canvas, int columns, int rows, int sx, int sz, out Vector2Int cell)
+    {
+        cell = default;
+        if (!canvas.Contains(mouse)) return false;
+        int x = Mathf.FloorToInt((mouse.x-canvas.x)/cellPixels);
+        int row = Mathf.FloorToInt((mouse.y-canvas.y)/cellPixels);
+        int z = rows-1-row;
+        if (x<0 || x>=columns || z<0 || z>=rows) return false;
+        cell = new Vector2Int(sx+x,sz+z);
+        return true;
+    }
+
+    private void FillSelectedArea(Vector2Int a, Vector2Int b)
+    {
+        int minX=Mathf.Min(a.x,b.x), maxX=Mathf.Max(a.x,b.x);
+        int minZ=Mathf.Min(a.y,b.y), maxZ=Mathf.Max(a.y,b.y);
+        Undo.RecordObject(targetGrid, "Залить область сетки");
+        for(int x=minX;x<=maxX;x++)
+            for(int z=minZ;z<=maxZ;z++)
+                ApplyCellType(new Vector2Int(x,z));
+        EditorUtility.SetDirty(targetGrid);
+        Repaint();
+    }
+
+    private void DrawSelectionOutline(Rect r)
+    {
+        Color c = Color.white;
+        EditorGUI.DrawRect(new Rect(r.x,r.y,r.width,2f),c);
+        EditorGUI.DrawRect(new Rect(r.x,r.yMax-2f,r.width,2f),c);
+        EditorGUI.DrawRect(new Rect(r.x,r.y,2f,r.height),c);
+        EditorGUI.DrawRect(new Rect(r.xMax-2f,r.y,2f,r.height),c);
     }
 
     private void DrawPalette()
@@ -244,13 +320,18 @@ public sealed class WorldGridEditorWindow : EditorWindow
     private void PaintCell(Vector2Int cell)
     {
         Undo.RecordObject(targetGrid,"Раскрасить клетку сетки");
+        ApplyCellType(cell);
+        EditorUtility.SetDirty(targetGrid);
+        Repaint();
+    }
+
+    private void ApplyCellType(Vector2Int cell)
+    {
         targetGrid.SetCellType(cell,selectedType);
         if(selectedType==WorldGrid.CellType.Walkable||selectedType==WorldGrid.CellType.Path||selectedType==WorldGrid.CellType.BuildSite||selectedType==WorldGrid.CellType.Passage)
             targetGrid.SetCell(cell,WorldGrid.TraversalRule.Walkable,selectedType==WorldGrid.CellType.BuildSite?WorldGrid.BuildRule.Allowed:WorldGrid.BuildRule.Default);
         else if(selectedType==WorldGrid.CellType.Blocked)
             targetGrid.SetCell(cell,WorldGrid.TraversalRule.Blocked,WorldGrid.BuildRule.Blocked);
-        EditorUtility.SetDirty(targetGrid);
-        Repaint();
     }
 }
 

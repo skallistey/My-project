@@ -4,8 +4,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Управляет границами псевдолокаций и настраиваемыми двусторонними проходами.
-/// Границы остаются невидимыми физическими барьерами; проходы задаются списком в Inspector.
+/// Управляет настраиваемыми двусторонними переходами между участками мира.
+/// Физические и визуальные границы участков отключены; переходы задаются списком в Inspector.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class PseudoSceneTransitionSystem : MonoBehaviour
@@ -32,23 +32,12 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
         public string displayName = "Проход";
     }
 
-    private sealed class Opening
-    {
-        public float center;
-        public float width;
-        public float boundary;
-    }
-
     [Header("World")]
     [SerializeField] private Collider worldGround;
     [SerializeField] private IsometricPlayerController playerController;
     [SerializeField] private IsometricCameraFollow cameraController;
     [SerializeField] private WorldGrid worldGrid;
     [SerializeField, Min(1f)] private float regionSize = 50f;
-
-    [Header("Invisible boundaries")]
-    [SerializeField, Min(0.2f)] private float wallThickness = 0.8f;
-    [SerializeField, Min(5f)] private float wallHeight = 36f;
 
     [Header("Passages")]
     [SerializeField] private List<PassageDefinition> passages = new List<PassageDefinition>();
@@ -87,7 +76,7 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
             return;
         }
 
-        BuildBoundariesAndPassages();
+        BuildPassages();
         Physics.SyncTransforms();
         initialized = true;
     }
@@ -197,18 +186,15 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
             cameraController.RefreshAfterPassage();
     }
 
-    private void BuildBoundariesAndPassages()
+    private void BuildPassages()
     {
         Bounds bounds = worldGround.bounds;
         RegionCount = new Vector2Int(
             Mathf.Max(1, Mathf.CeilToInt(bounds.size.x / regionSize)),
             Mathf.Max(1, Mathf.CeilToInt(bounds.size.z / regionSize)));
 
-        GameObject rootObject = new GameObject("Generated Pseudo-Scene Boundaries");
+        GameObject rootObject = new GameObject("Generated Passage Triggers");
         generatedRoot = rootObject.transform;
-
-        List<Opening> verticalOpenings = new List<Opening>();
-        List<Opening> horizontalOpenings = new List<Opening>();
 
         foreach (PassageDefinition definition in passages)
         {
@@ -219,46 +205,9 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
                 continue;
             }
 
-            Opening opening = new Opening
-            {
-                center = along,
-                width = Mathf.Min(Mathf.Max(2f, definition.width), regionSize - 1f),
-                boundary = boundary
-            };
-
-            (vertical ? verticalOpenings : horizontalOpenings).Add(opening);
-            CreatePassagePair(vertical, boundary, along, opening.width, bounds.max.y,
+            float width = Mathf.Min(Mathf.Max(2f, definition.width), regionSize - 1f);
+            CreatePassagePair(vertical, boundary, along, width, bounds.max.y,
                 sourceOnPositiveSide, definition.displayName);
-        }
-
-        // Vertical walls: both outer X edges and every internal X boundary.
-        for (int boundaryIndex = 0; boundaryIndex <= RegionCount.x; boundaryIndex++)
-        {
-            float boundaryX = Mathf.Min(bounds.min.x + boundaryIndex * regionSize, bounds.max.x);
-            for (int row = 0; row < RegionCount.y; row++)
-            {
-                float start = bounds.min.z + row * regionSize;
-                float end = Mathf.Min(start + regionSize, bounds.max.z);
-                List<Opening> matching = boundaryIndex == 0 || boundaryIndex == RegionCount.x
-                    ? new List<Opening>()
-                    : GetOpenings(verticalOpenings, boundaryX, start, end);
-                CreateWallSegments(true, boundaryX, start, end, bounds.max.y, matching);
-            }
-        }
-
-        // Horizontal walls: both outer Z edges and every internal Z boundary.
-        for (int boundaryIndex = 0; boundaryIndex <= RegionCount.y; boundaryIndex++)
-        {
-            float boundaryZ = Mathf.Min(bounds.min.z + boundaryIndex * regionSize, bounds.max.z);
-            for (int column = 0; column < RegionCount.x; column++)
-            {
-                float start = bounds.min.x + column * regionSize;
-                float end = Mathf.Min(start + regionSize, bounds.max.x);
-                List<Opening> matching = boundaryIndex == 0 || boundaryIndex == RegionCount.y
-                    ? new List<Opening>()
-                    : GetOpenings(horizontalOpenings, boundaryZ, start, end);
-                CreateWallSegments(false, boundaryZ, start, end, bounds.max.y, matching);
-            }
         }
     }
 
@@ -321,68 +270,6 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
 
         error = "неизвестное направление";
         return false;
-    }
-
-    private static List<Opening> GetOpenings(List<Opening> all, float boundary, float start, float end)
-    {
-        List<Opening> result = new List<Opening>();
-        for (int i = 0; i < all.Count; i++)
-        {
-            Opening opening = all[i];
-            if (Mathf.Abs(opening.boundary - boundary) > 0.01f ||
-                opening.center + opening.width * 0.5f <= start ||
-                opening.center - opening.width * 0.5f >= end)
-                continue;
-
-            result.Add(opening);
-        }
-        result.Sort((a, b) => a.center.CompareTo(b.center));
-        return result;
-    }
-
-    private void CreateWallSegments(bool vertical, float boundary, float start, float end,
-        float groundY, List<Opening> openings)
-    {
-        float cursor = start;
-        for (int i = 0; i < openings.Count; i++)
-        {
-            Opening opening = openings[i];
-            float openingStart = Mathf.Clamp(opening.center - opening.width * 0.5f, start, end);
-            float openingEnd = Mathf.Clamp(opening.center + opening.width * 0.5f, start, end);
-            if (openingStart > cursor + 0.05f)
-                CreateWall(vertical, boundary, cursor, openingStart, groundY);
-            cursor = Mathf.Max(cursor, openingEnd);
-        }
-
-        if (cursor < end - 0.05f)
-            CreateWall(vertical, boundary, cursor, end, groundY);
-    }
-
-    private void CreateWall(bool vertical, float boundary, float start, float end, float groundY)
-    {
-        float length = end - start;
-        if (length <= 0.05f)
-            return;
-
-        GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        wall.name = vertical ? "Fog Boundary X" : "Fog Boundary Z";
-        wall.transform.SetParent(generatedRoot, true);
-        wall.transform.position = vertical
-            ? new Vector3(boundary, groundY + wallHeight * 0.5f, (start + end) * 0.5f)
-            : new Vector3((start + end) * 0.5f, groundY + wallHeight * 0.5f, boundary);
-        wall.transform.localScale = vertical
-            ? new Vector3(wallThickness, wallHeight, length)
-            : new Vector3(length, wallHeight, wallThickness);
-
-        BoxCollider collider = wall.GetComponent<BoxCollider>();
-        if (collider != null)
-            collider.isTrigger = false;
-
-        // Keep the physical boundary collider, but do not render the wall.
-        MeshRenderer renderer = wall.GetComponent<MeshRenderer>();
-        if (renderer != null)
-            renderer.enabled = false;
-
     }
 
     private void CreatePassagePair(bool vertical, float boundary, float along, float width,

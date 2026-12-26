@@ -529,22 +529,39 @@ public sealed class IsometricPlayerController : MonoBehaviour
     {
         Vector3 horizontalDelta = Vector3.zero;
         Vector3 direction = Vector3.zero;
+        const float waypointTolerance = 0.01f;
 
         if (waypointIndex < waypoints.Count)
         {
             Vector3 target = waypoints[waypointIndex];
+            Vector3 position = transform.position;
+
+            // CharacterController can leave a tiny residual distance that is
+            // smaller than MinMoveDistance. Snap only that sub-centimetre-scale
+            // remainder so the route cannot stall between two cell centres.
+            if (Mathf.Abs(target.x - position.x) <= waypointTolerance)
+            {
+                position.x = target.x;
+                transform.position = position;
+            }
+            if (Mathf.Abs(target.z - position.z) <= waypointTolerance)
+            {
+                position.z = target.z;
+                transform.position = position;
+            }
+
             float deltaX = target.x - transform.position.x;
             float deltaZ = target.z - transform.position.z;
             float remainingDistance = 0f;
 
             // Every segment is strictly cardinal. Finish the X coordinate
             // first, then Z; never combine both axes into one movement step.
-            if (Mathf.Abs(deltaX) > 0.0001f)
+            if (Mathf.Abs(deltaX) > waypointTolerance)
             {
                 direction = Vector3.right * Mathf.Sign(deltaX);
                 remainingDistance = Mathf.Abs(deltaX);
             }
-            else if (Mathf.Abs(deltaZ) > 0.0001f)
+            else if (Mathf.Abs(deltaZ) > waypointTolerance)
             {
                 direction = Vector3.forward * Mathf.Sign(deltaZ);
                 remainingDistance = Mathf.Abs(deltaZ);
@@ -575,13 +592,23 @@ public sealed class IsometricPlayerController : MonoBehaviour
         movement.y = verticalVelocity * Time.deltaTime;
         characterController.Move(movement);
 
-        // Advance only after the character has reached the exact cell-centre
-        // waypoint. This prevents early corner cutting between adjacent cells.
+        // Re-check after collision resolution. A tiny remaining offset is
+        // corrected before advancing, while larger blocked offsets are kept.
         if (waypointIndex < waypoints.Count)
         {
             Vector3 target = waypoints[waypointIndex];
-            if (Mathf.Abs(target.x - transform.position.x) <= 0.0001f &&
-                Mathf.Abs(target.z - transform.position.z) <= 0.0001f)
+            Vector3 position = transform.position;
+            bool reachedX = Mathf.Abs(target.x - position.x) <= waypointTolerance;
+            bool reachedZ = Mathf.Abs(target.z - position.z) <= waypointTolerance;
+
+            if (reachedX)
+                position.x = target.x;
+            if (reachedZ)
+                position.z = target.z;
+            if (reachedX || reachedZ)
+                transform.position = position;
+
+            if (reachedX && reachedZ)
                 waypointIndex++;
         }
 

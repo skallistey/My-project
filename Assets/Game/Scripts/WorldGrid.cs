@@ -282,6 +282,23 @@ public sealed class WorldGrid : MonoBehaviour
         { cells.Remove(data); lookup.Remove(cell); }
     }
 
+    public void ClearCell(Vector2Int cell)
+    {
+        if (lookup.TryGetValue(cell, out CellData data) && data.hasLinkedCell &&
+            lookup.TryGetValue(data.linkedCell, out CellData linkedData) &&
+            linkedData.hasLinkedCell && linkedData.linkedCell == cell)
+        {
+            // Keep the other endpoint as a passage, but remove its now-invalid link.
+            linkedData.hasLinkedCell = false;
+        }
+
+        if (lookup.TryGetValue(cell, out data))
+        {
+            cells.Remove(data);
+            lookup.Remove(cell);
+        }
+    }
+
     public void LinkPassageCells(Vector2Int source, Vector2Int destination)
     {
         SetCellType(source, CellType.Passage);

@@ -1799,7 +1799,12 @@ MonoBehaviour:
   wallHeight: 36
   fogOpacity: 0.94
   fogColor: {r: 0.62, g: 0.72, b: 0.78, a: 1}
-  passages: []
+  passages:
+  - fromRegion: {x: 4, y: 2}
+    direction: 0
+    edgeOffset: 0.5
+    width: 4
+    displayName: Тестовый проход у стартовой зоны
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

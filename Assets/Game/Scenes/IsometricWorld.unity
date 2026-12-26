@@ -3259,6 +3259,7 @@ GameObject:
   - component: {fileID: 1537929345}
   - component: {fileID: 1537929349}
   - component: {fileID: 1537929350}
+  - component: {fileID: 1537929351}
   m_Layer: 0
   m_Name: World Ground
   m_TagString: Untagged
@@ -803525,6 +803526,2316 @@ MonoBehaviour:
   regionSize: 50
   storageOrigin: 10000
   storageSpacing: 60
+--- !u!114 &1537929351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537929344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a62f8e1d8b5c4f1e9a7d3c2b6e4f8091, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldGroundSurfaceMap
+  cellSize: 0.5
+  groundCollider: {fileID: 1537929346}
+  paintedCells:
+  - x: 16
+    z: 89
+    type: 2
+  - x: 15
+    z: 89
+    type: 2
+  - x: 14
+    z: 89
+    type: 2
+  - x: 14
+    z: 88
+    type: 2
+  - x: 13
+    z: 87
+    type: 2
+  - x: 13
+    z: 86
+    type: 2
+  - x: 12
+    z: 86
+    type: 2
+  - x: 12
+    z: 85
+    type: 2
+  - x: 11
+    z: 84
+    type: 2
+  - x: 11
+    z: 83
+    type: 2
+  - x: 11
+    z: 82
+    type: 2
+  - x: 11
+    z: 81
+    type: 2
+  - x: 11
+    z: 80
+    type: 2
+  - x: 10
+    z: 79
+    type: 2
+  - x: 10
+    z: 78
+    type: 2
+  - x: 10
+    z: 77
+    type: 2
+  - x: 10
+    z: 76
+    type: 2
+  - x: 10
+    z: 75
+    type: 2
+  - x: 10
+    z: 74
+    type: 2
+  - x: 10
+    z: 73
+    type: 2
+  - x: 10
+    z: 72
+    type: 2
+  - x: 10
+    z: 71
+    type: 2
+  - x: 10
+    z: 70
+    type: 2
+  - x: 11
+    z: 70
+    type: 2
+  - x: 11
+    z: 69
+    type: 2
+  - x: 12
+    z: 69
+    type: 2
+  - x: 12
+    z: 70
+    type: 2
+  - x: 13
+    z: 71
+    type: 2
+  - x: 14
+    z: 72
+    type: 2
+  - x: 15
+    z: 73
+    type: 2
+  - x: 17
+    z: 75
+    type: 2
+  - x: 18
+    z: 77
+    type: 2
+  - x: 19
+    z: 78
+    type: 2
+  - x: 20
+    z: 80
+    type: 2
+  - x: 21
+    z: 82
+    type: 2
+  - x: 21
+    z: 83
+    type: 2
+  - x: 22
+    z: 85
+    type: 2
+  - x: 22
+    z: 87
+    type: 2
+  - x: 23
+    z: 88
+    type: 2
+  - x: 23
+    z: 89
+    type: 2
+  - x: 23
+    z: 90
+    type: 2
+  - x: 23
+    z: 91
+    type: 2
+  - x: 23
+    z: 92
+    type: 2
+  - x: 23
+    z: 93
+    type: 2
+  - x: 23
+    z: 94
+    type: 2
+  - x: 22
+    z: 94
+    type: 2
+  - x: 21
+    z: 93
+    type: 2
+  - x: 20
+    z: 92
+    type: 2
+  - x: 18
+    z: 90
+    type: 2
+  - x: 16
+    z: 87
+    type: 2
+  - x: 14
+    z: 85
+    type: 2
+  - x: 10
+    z: 80
+    type: 2
+  - x: 9
+    z: 78
+    type: 2
+  - x: 9
+    z: 77
+    type: 2
+  - x: 9
+    z: 76
+    type: 2
+  - x: 11
+    z: 77
+    type: 2
+  - x: 13
+    z: 79
+    type: 2
+  - x: 15
+    z: 81
+    type: 2
+  - x: 17
+    z: 82
+    type: 2
+  - x: 20
+    z: 84
+    type: 2
+  - x: 21
+    z: 86
+    type: 2
+  - x: 22
+    z: 88
+    type: 2
+  - x: 20
+    z: 87
+    type: 2
+  - x: 18
+    z: 86
+    type: 2
+  - x: 16
+    z: 84
+    type: 2
+  - x: 13
+    z: 82
+    type: 2
+  - x: 12
+    z: 80
+    type: 2
+  - x: 8
+    z: 76
+    type: 2
+  - x: 8
+    z: 77
+    type: 2
+  - x: 11
+    z: 79
+    type: 2
+  - x: 13
+    z: 81
+    type: 2
+  - x: 15
+    z: 83
+    type: 2
+  - x: 17
+    z: 87
+    type: 2
+  - x: 18
+    z: 89
+    type: 2
+  - x: 19
+    z: 90
+    type: 2
+  - x: 19
+    z: 89
+    type: 2
+  - x: 16
+    z: 85
+    type: 2
+  - x: 15
+    z: 84
+    type: 2
+  - x: 15
+    z: 82
+    type: 2
+  - x: 16
+    z: 83
+    type: 2
+  - x: 18
+    z: 84
+    type: 2
+  - x: 19
+    z: 87
+    type: 2
+  - x: 20
+    z: 89
+    type: 2
+  - x: 20
+    z: 90
+    type: 2
+  - x: 17
+    z: 86
+    type: 2
+  - x: 15
+    z: 80
+    type: 2
+  - x: 14
+    z: 78
+    type: 2
+  - x: 14
+    z: 76
+    type: 2
+  - x: 14
+    z: 75
+    type: 2
+  - x: 15
+    z: 78
+    type: 2
+  - x: 16
+    z: 79
+    type: 2
+  - x: 19
+    z: 85
+    type: 2
+  - x: 19
+    z: 86
+    type: 2
+  - x: 17
+    z: 84
+    type: 2
+  - x: 16
+    z: 82
+    type: 2
+  - x: 14
+    z: 79
+    type: 2
+  - x: 12
+    z: 77
+    type: 2
+  - x: 12
+    z: 75
+    type: 2
+  - x: 12
+    z: 74
+    type: 2
+  - x: 14
+    z: 77
+    type: 2
+  - x: 14
+    z: 80
+    type: 2
+  - x: 13
+    z: 77
+    type: 2
+  - x: 13
+    z: 76
+    type: 2
+  - x: 13
+    z: 74
+    type: 2
+  - x: 14
+    z: 73
+    type: 2
+  - x: 15
+    z: 74
+    type: 2
+  - x: 20
+    z: 78
+    type: 2
+  - x: 22
+    z: 80
+    type: 2
+  - x: 25
+    z: 82
+    type: 2
+  - x: 26
+    z: 83
+    type: 2
+  - x: 27
+    z: 84
+    type: 2
+  - x: 26
+    z: 84
+    type: 2
+  - x: 24
+    z: 81
+    type: 2
+  - x: 22
+    z: 78
+    type: 2
+  - x: 21
+    z: 76
+    type: 2
+  - x: 20
+    z: 74
+    type: 2
+  - x: 20
+    z: 73
+    type: 2
+  - x: 21
+    z: 73
+    type: 2
+  - x: 23
+    z: 73
+    type: 2
+  - x: 24
+    z: 73
+    type: 2
+  - x: 28
+    z: 75
+    type: 2
+  - x: 30
+    z: 75
+    type: 2
+  - x: 31
+    z: 76
+    type: 2
+  - x: 28
+    z: 73
+    type: 2
+  - x: 26
+    z: 71
+    type: 2
+  - x: 24
+    z: 69
+    type: 2
+  - x: 22
+    z: 66
+    type: 2
+  - x: 22
+    z: 65
+    type: 2
+  - x: 23
+    z: 64
+    type: 2
+  - x: 26
+    z: 63
+    type: 2
+  - x: 32
+    z: 62
+    type: 2
+  - x: 39
+    z: 63
+    type: 2
+  - x: 45
+    z: 65
+    type: 2
+  - x: 47
+    z: 66
+    type: 2
+  - x: 48
+    z: 67
+    type: 2
+  - x: 47
+    z: 69
+    type: 2
+  - x: 42
+    z: 72
+    type: 2
+  - x: 32
+    z: 74
+    type: 2
+  - x: 22
+    z: 75
+    type: 2
+  - x: 20
+    z: 75
+    type: 2
+  - x: 19
+    z: 75
+    type: 2
+  - x: 19
+    z: 74
+    type: 2
+  - x: 22
+    z: 74
+    type: 2
+  - x: 28
+    z: 74
+    type: 2
+  - x: 34
+    z: 76
+    type: 2
+  - x: 37
+    z: 77
+    type: 2
+  - x: 38
+    z: 78
+    type: 2
+  - x: 39
+    z: 78
+    type: 2
+  - x: 38
+    z: 79
+    type: 2
+  - x: 35
+    z: 79
+    type: 2
+  - x: 29
+    z: 78
+    type: 2
+  - x: 23
+    z: 77
+    type: 2
+  - x: 19
+    z: 77
+    type: 2
+  - x: 17
+    z: 76
+    type: 2
+  - x: 18
+    z: 76
+    type: 2
+  - x: 26
+    z: 79
+    type: 2
+  - x: 33
+    z: 81
+    type: 2
+  - x: 41
+    z: 84
+    type: 2
+  - x: 43
+    z: 85
+    type: 2
+  - x: 44
+    z: 86
+    type: 2
+  - x: 43
+    z: 86
+    type: 2
+  - x: 40
+    z: 87
+    type: 2
+  - x: 36
+    z: 86
+    type: 2
+  - x: 33
+    z: 85
+    type: 2
+  - x: 31
+    z: 85
+    type: 2
+  - x: 30
+    z: 84
+    type: 2
+  - x: 31
+    z: 84
+    type: 2
+  - x: 33
+    z: 83
+    type: 2
+  - x: 36
+    z: 83
+    type: 2
+  - x: 40
+    z: 84
+    type: 2
+  - x: 39
+    z: 85
+    type: 2
+  - x: 34
+    z: 82
+    type: 2
+  - x: 34
+    z: 81
+    type: 2
+  - x: 33
+    z: 80
+    type: 2
+  - x: 34
+    z: 79
+    type: 2
+  - x: 41
+    z: 79
+    type: 2
+  - x: 43
+    z: 79
+    type: 2
+  - x: 44
+    z: 79
+    type: 2
+  - x: 45
+    z: 80
+    type: 2
+  - x: 44
+    z: 80
+    type: 2
+  - x: 37
+    z: 78
+    type: 2
+  - x: 34
+    z: 77
+    type: 2
+  - x: 33
+    z: 76
+    type: 2
+  - x: 32
+    z: 75
+    type: 2
+  - x: 33
+    z: 74
+    type: 2
+  - x: 35
+    z: 74
+    type: 2
+  - x: 38
+    z: 75
+    type: 2
+  - x: 41
+    z: 76
+    type: 2
+  - x: 42
+    z: 76
+    type: 2
+  - x: 42
+    z: 77
+    type: 2
+  - x: 41
+    z: 77
+    type: 2
+  - x: 39
+    z: 77
+    type: 2
+  - x: 36
+    z: 78
+    type: 2
+  - x: 32
+    z: 78
+    type: 2
+  - x: 28
+    z: 78
+    type: 2
+  - x: 28
+    z: 79
+    type: 2
+  - x: 31
+    z: 80
+    type: 2
+  - x: 33
+    z: 82
+    type: 2
+  - x: 36
+    z: 84
+    type: 2
+  - x: 34
+    z: 85
+    type: 2
+  - x: 32
+    z: 85
+    type: 2
+  - x: 23
+    z: 83
+    type: 2
+  - x: 20
+    z: 82
+    type: 2
+  - x: 20
+    z: 81
+    type: 2
+  - x: 22
+    z: 81
+    type: 2
+  - x: 25
+    z: 81
+    type: 2
+  - x: 29
+    z: 81
+    type: 2
+  - x: 35
+    z: 82
+    type: 2
+  - x: 32
+    z: 80
+    type: 2
+  - x: 30
+    z: 79
+    type: 2
+  - x: 28
+    z: 77
+    type: 2
+  - x: 29
+    z: 77
+    type: 2
+  - x: 32
+    z: 77
+    type: 2
+  - x: 35
+    z: 77
+    type: 2
+  - x: 38
+    z: 77
+    type: 2
+  - x: 38
+    z: 76
+    type: 2
+  - x: 36
+    z: 75
+    type: 2
+  - x: 31
+    z: 72
+    type: 2
+  - x: 28
+    z: 71
+    type: 2
+  - x: 25
+    z: 69
+    type: 2
+  - x: 25
+    z: 68
+    type: 2
+  - x: 24
+    z: 67
+    type: 2
+  - x: 23
+    z: 67
+    type: 2
+  - x: 22
+    z: 67
+    type: 2
+  - x: 20
+    z: 66
+    type: 2
+  - x: 19
+    z: 66
+    type: 2
+  - x: 18
+    z: 66
+    type: 2
+  - x: 18
+    z: 65
+    type: 2
+  - x: 18
+    z: 67
+    type: 2
+  - x: 18
+    z: 69
+    type: 2
+  - x: 19
+    z: 70
+    type: 2
+  - x: 19
+    z: 72
+    type: 2
+  - x: 21
+    z: 74
+    type: 2
+  - x: 22
+    z: 76
+    type: 2
+  - x: 24
+    z: 77
+    type: 2
+  - x: 25
+    z: 78
+    type: 2
+  - x: 26
+    z: 78
+    type: 2
+  - x: 27
+    z: 78
+    type: 2
+  - x: 32
+    z: 79
+    type: 2
+  - x: 34
+    z: 80
+    type: 2
+  - x: 37
+    z: 80
+    type: 2
+  - x: 40
+    z: 81
+    type: 2
+  - x: 42
+    z: 81
+    type: 2
+  - x: 44
+    z: 82
+    type: 2
+  - x: 46
+    z: 82
+    type: 2
+  - x: 48
+    z: 82
+    type: 2
+  - x: 49
+    z: 83
+    type: 2
+  - x: 50
+    z: 83
+    type: 2
+  - x: 51
+    z: 83
+    type: 2
+  - x: 50
+    z: 82
+    type: 2
+  - x: 49
+    z: 82
+    type: 2
+  - x: 47
+    z: 81
+    type: 2
+  - x: 45
+    z: 81
+    type: 2
+  - x: 42
+    z: 80
+    type: 2
+  - x: 35
+    z: 78
+    type: 2
+  - x: 30
+    z: 77
+    type: 2
+  - x: 29
+    z: 76
+    type: 2
+  - x: 27
+    z: 75
+    type: 2
+  - x: 27
+    z: 74
+    type: 2
+  - x: 26
+    z: 73
+    type: 2
+  - x: 26
+    z: 72
+    type: 2
+  - x: 26
+    z: 70
+    type: 2
+  - x: 26
+    z: 69
+    type: 2
+  - x: 26
+    z: 68
+    type: 2
+  - x: 27
+    z: 68
+    type: 2
+  - x: 28
+    z: 68
+    type: 2
+  - x: 29
+    z: 69
+    type: 2
+  - x: 31
+    z: 70
+    type: 2
+  - x: 34
+    z: 72
+    type: 2
+  - x: 35
+    z: 73
+    type: 2
+  - x: 37
+    z: 75
+    type: 2
+  - x: 40
+    z: 78
+    type: 2
+  - x: 43
+    z: 80
+    type: 2
+  - x: 45
+    z: 82
+    type: 2
+  - x: 46
+    z: 83
+    type: 2
+  - x: 48
+    z: 84
+    type: 2
+  - x: 49
+    z: 85
+    type: 2
+  - x: 50
+    z: 85
+    type: 2
+  - x: 51
+    z: 86
+    type: 2
+  - x: 53
+    z: 86
+    type: 2
+  - x: 54
+    z: 86
+    type: 2
+  - x: 55
+    z: 86
+    type: 2
+  - x: 56
+    z: 86
+    type: 2
+  - x: 57
+    z: 86
+    type: 2
+  - x: 59
+    z: 86
+    type: 2
+  - x: 60
+    z: 86
+    type: 2
+  - x: 61
+    z: 86
+    type: 2
+  - x: 62
+    z: 86
+    type: 2
+  - x: 63
+    z: 85
+    type: 2
+  - x: 64
+    z: 85
+    type: 2
+  - x: 22
+    z: 482
+    type: 2
+  - x: 22
+    z: 481
+    type: 2
+  - x: 21
+    z: 481
+    type: 2
+  - x: 21
+    z: 480
+    type: 2
+  - x: 20
+    z: 480
+    type: 2
+  - x: 20
+    z: 479
+    type: 2
+  - x: 19
+    z: 478
+    type: 2
+  - x: 19
+    z: 477
+    type: 2
+  - x: 18
+    z: 476
+    type: 2
+  - x: 17
+    z: 475
+    type: 2
+  - x: 17
+    z: 473
+    type: 2
+  - x: 16
+    z: 471
+    type: 2
+  - x: 16
+    z: 470
+    type: 2
+  - x: 16
+    z: 469
+    type: 2
+  - x: 16
+    z: 468
+    type: 2
+  - x: 16
+    z: 467
+    type: 2
+  - x: 16
+    z: 466
+    type: 2
+  - x: 17
+    z: 466
+    type: 2
+  - x: 18
+    z: 464
+    type: 2
+  - x: 19
+    z: 463
+    type: 2
+  - x: 22
+    z: 462
+    type: 2
+  - x: 24
+    z: 461
+    type: 2
+  - x: 27
+    z: 461
+    type: 2
+  - x: 31
+    z: 462
+    type: 2
+  - x: 35
+    z: 463
+    type: 2
+  - x: 39
+    z: 466
+    type: 2
+  - x: 43
+    z: 468
+    type: 2
+  - x: 45
+    z: 471
+    type: 2
+  - x: 47
+    z: 473
+    type: 2
+  - x: 49
+    z: 476
+    type: 2
+  - x: 50
+    z: 479
+    type: 2
+  - x: 51
+    z: 482
+    type: 2
+  - x: 52
+    z: 484
+    type: 2
+  - x: 52
+    z: 486
+    type: 2
+  - x: 52
+    z: 487
+    type: 2
+  - x: 52
+    z: 489
+    type: 2
+  - x: 51
+    z: 490
+    type: 2
+  - x: 50
+    z: 490
+    type: 2
+  - x: 50
+    z: 491
+    type: 2
+  - x: 48
+    z: 492
+    type: 2
+  - x: 46
+    z: 493
+    type: 2
+  - x: 44
+    z: 494
+    type: 2
+  - x: 40
+    z: 494
+    type: 2
+  - x: 37
+    z: 494
+    type: 2
+  - x: 33
+    z: 493
+    type: 2
+  - x: 30
+    z: 491
+    type: 2
+  - x: 27
+    z: 489
+    type: 2
+  - x: 25
+    z: 488
+    type: 2
+  - x: 23
+    z: 486
+    type: 2
+  - x: 21
+    z: 484
+    type: 2
+  - x: 20
+    z: 483
+    type: 2
+  - x: 19
+    z: 481
+    type: 2
+  - x: 18
+    z: 479
+    type: 2
+  - x: 18
+    z: 477
+    type: 2
+  - x: 17
+    z: 476
+    type: 2
+  - x: 18
+    z: 472
+    type: 2
+  - x: 18
+    z: 470
+    type: 2
+  - x: 19
+    z: 469
+    type: 2
+  - x: 20
+    z: 469
+    type: 2
+  - x: 22
+    z: 468
+    type: 2
+  - x: 24
+    z: 468
+    type: 2
+  - x: 26
+    z: 467
+    type: 2
+  - x: 29
+    z: 468
+    type: 2
+  - x: 33
+    z: 469
+    type: 2
+  - x: 36
+    z: 471
+    type: 2
+  - x: 40
+    z: 473
+    type: 2
+  - x: 44
+    z: 475
+    type: 2
+  - x: 47
+    z: 477
+    type: 2
+  - x: 49
+    z: 479
+    type: 2
+  - x: 52
+    z: 481
+    type: 2
+  - x: 54
+    z: 483
+    type: 2
+  - x: 56
+    z: 484
+    type: 2
+  - x: 58
+    z: 485
+    type: 2
+  - x: 57
+    z: 485
+    type: 2
+  - x: 54
+    z: 486
+    type: 2
+  - x: 51
+    z: 486
+    type: 2
+  - x: 46
+    z: 485
+    type: 2
+  - x: 43
+    z: 483
+    type: 2
+  - x: 39
+    z: 483
+    type: 2
+  - x: 36
+    z: 481
+    type: 2
+  - x: 33
+    z: 479
+    type: 2
+  - x: 31
+    z: 478
+    type: 2
+  - x: 29
+    z: 477
+    type: 2
+  - x: 30
+    z: 477
+    type: 2
+  - x: 31
+    z: 476
+    type: 2
+  - x: 33
+    z: 476
+    type: 2
+  - x: 36
+    z: 477
+    type: 2
+  - x: 38
+    z: 478
+    type: 2
+  - x: 40
+    z: 478
+    type: 2
+  - x: 42
+    z: 479
+    type: 2
+  - x: 45
+    z: 481
+    type: 2
+  - x: 46
+    z: 482
+    type: 2
+  - x: 47
+    z: 483
+    type: 2
+  - x: 48
+    z: 484
+    type: 2
+  - x: 48
+    z: 485
+    type: 2
+  - x: 48
+    z: 486
+    type: 2
+  - x: 47
+    z: 486
+    type: 2
+  - x: 44
+    z: 488
+    type: 2
+  - x: 42
+    z: 489
+    type: 2
+  - x: 39
+    z: 490
+    type: 2
+  - x: 35
+    z: 490
+    type: 2
+  - x: 32
+    z: 489
+    type: 2
+  - x: 28
+    z: 488
+    type: 2
+  - x: 24
+    z: 486
+    type: 2
+  - x: 18
+    z: 482
+    type: 2
+  - x: 17
+    z: 481
+    type: 2
+  - x: 16
+    z: 479
+    type: 2
+  - x: 16
+    z: 478
+    type: 2
+  - x: 16
+    z: 477
+    type: 2
+  - x: 19
+    z: 474
+    type: 2
+  - x: 22
+    z: 473
+    type: 2
+  - x: 26
+    z: 473
+    type: 2
+  - x: 30
+    z: 473
+    type: 2
+  - x: 34
+    z: 474
+    type: 2
+  - x: 38
+    z: 475
+    type: 2
+  - x: 40
+    z: 476
+    type: 2
+  - x: 44
+    z: 478
+    type: 2
+  - x: 46
+    z: 480
+    type: 2
+  - x: 46
+    z: 481
+    type: 2
+  - x: 47
+    z: 482
+    type: 2
+  - x: 48
+    z: 483
+    type: 2
+  - x: 47
+    z: 485
+    type: 2
+  - x: 46
+    z: 487
+    type: 2
+  - x: 45
+    z: 487
+    type: 2
+  - x: 43
+    z: 488
+    type: 2
+  - x: 40
+    z: 488
+    type: 2
+  - x: 37
+    z: 487
+    type: 2
+  - x: 32
+    z: 486
+    type: 2
+  - x: 29
+    z: 484
+    type: 2
+  - x: 26
+    z: 482
+    type: 2
+  - x: 24
+    z: 480
+    type: 2
+  - x: 23
+    z: 479
+    type: 2
+  - x: 23
+    z: 477
+    type: 2
+  - x: 22
+    z: 476
+    type: 2
+  - x: 22
+    z: 475
+    type: 2
+  - x: 23
+    z: 475
+    type: 2
+  - x: 23
+    z: 474
+    type: 2
+  - x: 24
+    z: 474
+    type: 2
+  - x: 25
+    z: 474
+    type: 2
+  - x: 28
+    z: 475
+    type: 2
+  - x: 30
+    z: 476
+    type: 2
+  - x: 32
+    z: 477
+    type: 2
+  - x: 34
+    z: 481
+    type: 2
+  - x: 35
+    z: 482
+    type: 2
+  - x: 35
+    z: 485
+    type: 2
+  - x: 35
+    z: 486
+    type: 2
+  - x: 34
+    z: 487
+    type: 2
+  - x: 30
+    z: 490
+    type: 2
+  - x: 28
+    z: 491
+    type: 2
+  - x: 25
+    z: 491
+    type: 2
+  - x: 23
+    z: 490
+    type: 2
+  - x: 21
+    z: 489
+    type: 2
+  - x: 19
+    z: 487
+    type: 2
+  - x: 18
+    z: 485
+    type: 2
+  - x: 17
+    z: 484
+    type: 2
+  - x: 17
+    z: 482
+    type: 2
+  - x: 18
+    z: 480
+    type: 2
+  - x: 21
+    z: 477
+    type: 2
+  - x: 26
+    z: 475
+    type: 2
+  - x: 31
+    z: 475
+    type: 2
+  - x: 35
+    z: 477
+    type: 2
+  - x: 37
+    z: 479
+    type: 2
+  - x: 40
+    z: 481
+    type: 2
+  - x: 41
+    z: 483
+    type: 2
+  - x: 43
+    z: 485
+    type: 2
+  - x: 44
+    z: 490
+    type: 2
+  - x: 44
+    z: 491
+    type: 2
+  - x: 44
+    z: 492
+    type: 2
+  - x: 43
+    z: 492
+    type: 2
+  - x: 40
+    z: 493
+    type: 2
+  - x: 37
+    z: 493
+    type: 2
+  - x: 34
+    z: 493
+    type: 2
+  - x: 30
+    z: 492
+    type: 2
+  - x: 26
+    z: 489
+    type: 2
+  - x: 23
+    z: 487
+    type: 2
+  - x: 20
+    z: 484
+    type: 2
+  - x: 16
+    z: 480
+    type: 2
+  - x: 15
+    z: 478
+    type: 2
+  - x: 14
+    z: 476
+    type: 2
+  - x: 15
+    z: 475
+    type: 2
+  - x: 16
+    z: 475
+    type: 2
+  - x: 16
+    z: 474
+    type: 2
+  - x: 18
+    z: 474
+    type: 2
+  - x: 19
+    z: 475
+    type: 2
+  - x: 20
+    z: 475
+    type: 2
+  - x: 22
+    z: 477
+    type: 2
+  - x: 23
+    z: 478
+    type: 2
+  - x: 24
+    z: 481
+    type: 2
+  - x: 24
+    z: 483
+    type: 2
+  - x: 24
+    z: 485
+    type: 2
+  - x: 22
+    z: 488
+    type: 2
+  - x: 21
+    z: 488
+    type: 2
+  - x: 18
+    z: 489
+    type: 2
+  - x: 16
+    z: 489
+    type: 2
+  - x: 10
+    z: 488
+    type: 2
+  - x: 7
+    z: 486
+    type: 2
+  - x: 5
+    z: 484
+    type: 2
+  - x: 3
+    z: 481
+    type: 2
+  - x: 3
+    z: 479
+    type: 2
+  - x: 3
+    z: 476
+    type: 2
+  - x: 4
+    z: 474
+    type: 2
+  - x: 6
+    z: 472
+    type: 2
+  - x: 9
+    z: 469
+    type: 2
+  - x: 13
+    z: 467
+    type: 2
+  - x: 17
+    z: 465
+    type: 2
+  - x: 23
+    z: 464
+    type: 2
+  - x: 30
+    z: 464
+    type: 2
+  - x: 34
+    z: 464
+    type: 2
+  - x: 40
+    z: 464
+    type: 2
+  - x: 44
+    z: 465
+    type: 2
+  - x: 50
+    z: 467
+    type: 2
+  - x: 53
+    z: 470
+    type: 2
+  - x: 55
+    z: 472
+    type: 2
+  - x: 57
+    z: 476
+    type: 2
+  - x: 58
+    z: 479
+    type: 2
+  - x: 58
+    z: 483
+    type: 2
+  - x: 55
+    z: 488
+    type: 2
+  - x: 53
+    z: 489
+    type: 2
+  - x: 45
+    z: 491
+    type: 2
+  - x: 40
+    z: 491
+    type: 2
+  - x: 30
+    z: 488
+    type: 2
+  - x: 26
+    z: 486
+    type: 2
+  - x: 22
+    z: 483
+    type: 2
+  - x: 21
+    z: 475
+    type: 2
+  - x: 28
+    z: 473
+    type: 2
+  - x: 31
+    z: 473
+    type: 2
+  - x: 37
+    z: 473
+    type: 2
+  - x: 42
+    z: 475
+    type: 2
+  - x: 49
+    z: 478
+    type: 2
+  - x: 54
+    z: 480
+    type: 2
+  - x: 57
+    z: 482
+    type: 2
+  - x: 58
+    z: 484
+    type: 2
+  - x: 59
+    z: 486
+    type: 2
+  - x: 59
+    z: 487
+    type: 2
+  - x: 58
+    z: 488
+    type: 2
+  - x: 56
+    z: 489
+    type: 2
+  - x: 54
+    z: 489
+    type: 2
+  - x: 50
+    z: 489
+    type: 2
+  - x: 48
+    z: 489
+    type: 2
+  - x: 48
+    z: 488
+    type: 2
+  - x: 47
+    z: 487
+    type: 2
+  - x: 52
+    z: 483
+    type: 2
+  - x: 62
+    z: 482
+    type: 2
+  - x: 67
+    z: 482
+    type: 2
+  - x: 69
+    z: 482
+    type: 2
+  - x: 72
+    z: 482
+    type: 2
+  - x: 74
+    z: 483
+    type: 2
+  - x: 75
+    z: 483
+    type: 2
+  - x: 75
+    z: 484
+    type: 2
+  - x: 74
+    z: 484
+    type: 2
+  - x: 73
+    z: 485
+    type: 2
+  - x: 70
+    z: 485
+    type: 2
+  - x: 66
+    z: 484
+    type: 2
+  - x: 62
+    z: 483
+    type: 2
+  - x: 58
+    z: 481
+    type: 2
+  - x: 57
+    z: 480
+    type: 2
+  - x: 56
+    z: 479
+    type: 2
+  - x: 56
+    z: 478
+    type: 2
+  - x: 57
+    z: 477
+    type: 2
+  - x: 60
+    z: 477
+    type: 2
+  - x: 63
+    z: 477
+    type: 2
+  - x: 67
+    z: 478
+    type: 2
+  - x: 69
+    z: 479
+    type: 2
+  - x: 71
+    z: 480
+    type: 2
+  - x: 72
+    z: 481
+    type: 2
+  - x: 71
+    z: 483
+    type: 2
+  - x: 69
+    z: 483
+    type: 2
+  - x: 66
+    z: 483
+    type: 2
+  - x: 63
+    z: 483
+    type: 2
+  - x: 59
+    z: 481
+    type: 2
+  - x: 56
+    z: 480
+    type: 2
+  - x: 54
+    z: 478
+    type: 2
+  - x: 52
+    z: 476
+    type: 2
+  - x: 52
+    z: 475
+    type: 2
+  - x: 53
+    z: 474
+    type: 2
+  - x: 54
+    z: 474
+    type: 2
+  - x: 56
+    z: 474
+    type: 2
+  - x: 59
+    z: 475
+    type: 2
+  - x: 61
+    z: 476
+    type: 2
+  - x: 62
+    z: 477
+    type: 2
+  - x: 63
+    z: 478
+    type: 2
+  - x: 63
+    z: 480
+    type: 2
+  - x: 62
+    z: 481
+    type: 2
+  - x: 61
+    z: 481
+    type: 2
+  - x: 50
+    z: 483
+    type: 2
+  - x: 45
+    z: 482
+    type: 2
+  - x: 42
+    z: 480
+    type: 2
+  - x: 40
+    z: 479
+    type: 2
+  - x: 39
+    z: 478
+    type: 2
+  - x: 39
+    z: 477
+    type: 2
+  - x: 39
+    z: 476
+    type: 2
+  - x: 40
+    z: 474
+    type: 2
+  - x: 41
+    z: 473
+    type: 2
+  - x: 43
+    z: 471
+    type: 2
+  - x: 44
+    z: 470
+    type: 2
+  - x: 45
+    z: 470
+    type: 2
+  - x: 46
+    z: 469
+    type: 2
+  - x: 47
+    z: 469
+    type: 2
+  - x: 47
+    z: 468
+    type: 2
+  - x: 48
+    z: 468
+    type: 2
+  - x: 51
+    z: 467
+    type: 2
+  - x: 53
+    z: 466
+    type: 2
+  - x: 56
+    z: 466
+    type: 2
+  - x: 58
+    z: 466
+    type: 2
+  - x: 59
+    z: 467
+    type: 2
+  - x: 62
+    z: 468
+    type: 2
+  - x: 63
+    z: 468
+    type: 2
+  - x: 64
+    z: 469
+    type: 2
+  - x: 65
+    z: 469
+    type: 2
+  - x: 65
+    z: 470
+    type: 2
+  - x: 58
+    z: 460
+    type: 4
+  - x: 56
+    z: 460
+    type: 4
+  - x: 55
+    z: 459
+    type: 4
+  - x: 53
+    z: 459
+    type: 4
+  - x: 52
+    z: 458
+    type: 4
+  - x: 49
+    z: 457
+    type: 4
+  - x: 46
+    z: 457
+    type: 4
+  - x: 43
+    z: 456
+    type: 4
+  - x: 40
+    z: 456
+    type: 4
+  - x: 36
+    z: 455
+    type: 4
+  - x: 33
+    z: 454
+    type: 4
+  - x: 30
+    z: 453
+    type: 4
+  - x: 28
+    z: 453
+    type: 4
+  - x: 25
+    z: 452
+    type: 4
+  - x: 24
+    z: 451
+    type: 4
+  - x: 23
+    z: 451
+    type: 4
+  - x: 22
+    z: 450
+    type: 4
+  - x: 21
+    z: 449
+    type: 4
+  - x: 21
+    z: 448
+    type: 4
+  - x: 20
+    z: 447
+    type: 4
+  - x: 20
+    z: 446
+    type: 4
+  - x: 19
+    z: 446
+    type: 4
+  - x: 19
+    z: 445
+    type: 4
+  - x: 19
+    z: 444
+    type: 4
+  - x: 20
+    z: 443
+    type: 4
+  - x: 21
+    z: 442
+    type: 4
+  - x: 22
+    z: 442
+    type: 4
+  - x: 24
+    z: 441
+    type: 4
+  - x: 27
+    z: 441
+    type: 4
+  - x: 30
+    z: 442
+    type: 4
+  - x: 34
+    z: 443
+    type: 4
+  - x: 37
+    z: 445
+    type: 4
+  - x: 40
+    z: 447
+    type: 4
+  - x: 43
+    z: 449
+    type: 4
+  - x: 45
+    z: 451
+    type: 4
+  - x: 48
+    z: 452
+    type: 4
+  - x: 49
+    z: 454
+    type: 4
+  - x: 52
+    z: 455
+    type: 4
+  - x: 53
+    z: 456
+    type: 4
+  - x: 55
+    z: 457
+    type: 4
+  - x: 57
+    z: 458
+    type: 4
+  - x: 58
+    z: 459
+    type: 4
+  - x: 59
+    z: 460
+    type: 4
+  - x: 60
+    z: 461
+    type: 4
+  - x: 62
+    z: 462
+    type: 4
+  - x: 64
+    z: 462
+    type: 4
+  - x: 65
+    z: 463
+    type: 4
+  - x: 67
+    z: 463
+    type: 4
+  - x: 69
+    z: 463
+    type: 4
+  - x: 71
+    z: 464
+    type: 4
+  - x: 72
+    z: 464
+    type: 4
+  - x: 72
+    z: 463
+    type: 4
+  - x: 72
+    z: 462
+    type: 4
+  - x: 72
+    z: 461
+    type: 4
+  - x: 71
+    z: 460
+    type: 4
+  - x: 70
+    z: 459
+    type: 4
+  - x: 69
+    z: 458
+    type: 4
+  - x: 67
+    z: 457
+    type: 4
+  - x: 66
+    z: 457
+    type: 4
+  - x: 63
+    z: 456
+    type: 4
+  - x: 61
+    z: 456
+    type: 4
+  - x: 58
+    z: 456
+    type: 4
+  - x: 55
+    z: 456
+    type: 4
+  - x: 50
+    z: 457
+    type: 4
+  - x: 47
+    z: 457
+    type: 4
+  - x: 45
+    z: 457
+    type: 4
+  - x: 42
+    z: 458
+    type: 4
+  - x: 39
+    z: 458
+    type: 4
+  - x: 36
+    z: 458
+    type: 4
+  - x: 34
+    z: 458
+    type: 4
+  - x: 32
+    z: 458
+    type: 4
+  - x: 30
+    z: 458
+    type: 4
+  - x: 29
+    z: 457
+    type: 4
+  - x: 28
+    z: 457
+    type: 4
+  - x: 27
+    z: 456
+    type: 4
+  - x: 26
+    z: 456
+    type: 4
+  - x: 25
+    z: 455
+    type: 4
+  - x: 25
+    z: 454
+    type: 4
+  - x: 25
+    z: 453
+    type: 4
+  - x: 24
+    z: 453
+    type: 4
+  - x: 26
+    z: 451
+    type: 4
+  - x: 27
+    z: 450
+    type: 4
+  - x: 29
+    z: 450
+    type: 4
+  - x: 30
+    z: 450
+    type: 4
+  - x: 33
+    z: 449
+    type: 4
+  - x: 35
+    z: 449
+    type: 4
+  - x: 39
+    z: 450
+    type: 4
+  - x: 41
+    z: 450
+    type: 4
+  - x: 50
+    z: 453
+    type: 4
+  - x: 51
+    z: 453
+    type: 4
+  - x: 51
+    z: 454
+    type: 4
+  - x: 50
+    z: 454
+    type: 4
+  - x: 47
+    z: 453
+    type: 4
+  - x: 44
+    z: 453
+    type: 4
+  - x: 41
+    z: 453
+    type: 4
+  - x: 38
+    z: 452
+    type: 4
+  - x: 34
+    z: 452
+    type: 4
+  - x: 31
+    z: 451
+    type: 4
+  - x: 30
+    z: 451
+    type: 4
+  - x: 29
+    z: 449
+    type: 4
+  - x: 30
+    z: 448
+    type: 4
+  - x: 32
+    z: 448
+    type: 4
+  - x: 34
+    z: 447
+    type: 4
+  - x: 38
+    z: 447
+    type: 4
+  - x: 43
+    z: 447
+    type: 4
+  - x: 46
+    z: 447
+    type: 4
+  - x: 50
+    z: 448
+    type: 4
+  - x: 53
+    z: 449
+    type: 4
+  - x: 58
+    z: 450
+    type: 4
+  - x: 60
+    z: 450
+    type: 4
+  - x: 64
+    z: 451
+    type: 4
+  - x: 67
+    z: 452
+    type: 4
+  - x: 69
+    z: 452
+    type: 4
+  - x: 73
+    z: 454
+    type: 4
+  - x: 75
+    z: 455
+    type: 4
+  - x: 77
+    z: 457
+    type: 4
+  - x: 79
+    z: 458
+    type: 4
+  - x: 81
+    z: 459
+    type: 4
+  - x: 84
+    z: 461
+    type: 4
+  - x: 86
+    z: 463
+    type: 4
+  - x: 89
+    z: 465
+    type: 4
+  - x: 90
+    z: 466
+    type: 4
+  - x: 93
+    z: 468
+    type: 4
+  - x: 95
+    z: 470
+    type: 4
+  - x: 95
+    z: 471
+    type: 4
+  - x: 96
+    z: 473
+    type: 4
+  - x: 96
+    z: 474
+    type: 4
+  - x: 96
+    z: 475
+    type: 4
+  - x: 96
+    z: 476
+    type: 4
+  - x: 96
+    z: 477
+    type: 4
+  - x: 95
+    z: 479
+    type: 4
+  - x: 95
+    z: 480
+    type: 4
+  - x: 95
+    z: 481
+    type: 4
+  - x: 94
+    z: 482
+    type: 4
+  - x: 94
+    z: 483
+    type: 4
+  - x: 94
+    z: 484
+    type: 4
+  - x: 93
+    z: 485
+    type: 4
+  - x: 93
+    z: 486
+    type: 4
+  - x: 93
+    z: 487
+    type: 4
+  - x: 92
+    z: 487
+    type: 4
+  - x: 92
+    z: 486
+    type: 4
+  - x: 91
+    z: 484
+    type: 4
+  - x: 89
+    z: 482
+    type: 4
+  - x: 87
+    z: 479
+    type: 4
+  - x: 86
+    z: 478
+    type: 4
+  - x: 85
+    z: 475
+    type: 4
+  - x: 85
+    z: 474
+    type: 4
+  - x: 84
+    z: 473
+    type: 4
+  - x: 84
+    z: 472
+    type: 4
+  - x: 83
+    z: 470
+    type: 4
+  - x: 83
+    z: 469
+    type: 4
+  - x: 83
+    z: 468
+    type: 4
+  - x: 82
+    z: 467
+    type: 4
+  - x: 82
+    z: 466
+    type: 4
+  - x: 82
+    z: 465
+    type: 4
+  - x: 82
+    z: 463
+    type: 4
+  - x: 81
+    z: 462
+    type: 4
+  - x: 81
+    z: 461
+    type: 4
+  - x: 81
+    z: 460
+    type: 4
+  - x: 80
+    z: 459
+    type: 4
+  - x: 80
+    z: 458
+    type: 4
+  - x: 79
+    z: 457
+    type: 4
+  - x: 79
+    z: 456
+    type: 4
+  - x: 78
+    z: 455
+    type: 4
+  - x: 77
+    z: 454
+    type: 4
 --- !u!1 &1542336675
 GameObject:
   m_ObjectHideFlags: 0

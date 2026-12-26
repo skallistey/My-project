@@ -48,7 +48,7 @@ public sealed class PlayerSpawnPoint : MonoBehaviour
             characterController.enabled = true;
     }
 
-    private void PlaceAtInitialTileCenter()
+    public void PlaceAtInitialTileCenter()
     {
         GameObject groundObject = GameObject.Find(GroundObjectName);
         Collider ground = groundObject != null ? groundObject.GetComponent<Collider>() : null;

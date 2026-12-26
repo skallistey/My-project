@@ -34,7 +34,7 @@ namespace MyProject.Characters
         private float cycle, movementBlend, detectedSpeed;
         private bool ready;\n        private bool manualMotionOverride;\n\n        /// <summary>Set a deliberate animation state. Manual states are not overwritten by movement detection.</summary>\n        public void SetMotion(MotionState motion)\n        {\n            state = motion;\n            manualMotionOverride = true;\n        }\n\n        /// <summary>Return control to automatic idle/walk detection based on the Player transform.</summary>\n        public void UseAutomaticMovementDetection(bool enabled = true)\n        {\n            useAutomaticMovementDetection = enabled;\n            manualMotionOverride = false;\n        }
 
-        public MotionState State { get => state; set => state = value; }
+        public MotionState State { get => state; set => SetMotion(value); }
         public float MovementSpeed => detectedSpeed;
 
         private void Awake()
@@ -67,7 +67,7 @@ namespace MyProject.Characters
 
             float frequency = motion == MotionState.Run ? runCycleSpeed : walkCycleSpeed;
             if (motion == MotionState.Work) frequency = walkCycleSpeed * 0.72f;
-            if (movementBlend > 0.001f) cycle += Time.deltaTime * frequency;
+            if (movementBlend > 0.001f || motion == MotionState.Work) cycle += Time.deltaTime * frequency;
 
             float swing = motion == MotionState.Run ? runSwingDegrees : walkSwingDegrees;
             float wave = Mathf.Sin(cycle);

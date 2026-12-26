@@ -87,8 +87,7 @@ public sealed class WorldGrid : MonoBehaviour
 
     public bool IsBuildable(Vector2Int cell)
     {
-        if (!lookup.TryGetValue(cell, out CellData data)) return true;
-        return data.building != BuildRule.Blocked;
+        return lookup.TryGetValue(cell, out CellData data) && data.building == BuildRule.Allowed;
     }
 
     public void SetCell(Vector2Int cell, TraversalRule traversal, BuildRule building)

@@ -203,7 +203,7 @@ namespace MyProject.Characters
             }
         }
 
-        private static void RefreshSlotRenderer(
+        private void RefreshSlotRenderer(
             Transform parent,
             string objectName,
             CharacterAppearanceOption option,

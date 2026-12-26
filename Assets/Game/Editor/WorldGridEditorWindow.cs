@@ -20,6 +20,8 @@ public sealed class WorldGridEditorWindow : EditorWindow
     private bool isSelectingArea;
     private Vector2Int selectionStart;
     private Vector2Int selectionEnd;
+    private HashSet<Vector2Int> occupiedCellCache = new HashSet<Vector2Int>();
+    private double nextOccupancyRefreshTime;
 
     [MenuItem("Tools/World Grid/Визуальный редактор 2D")]
     private static void Open()
@@ -214,9 +216,14 @@ public sealed class WorldGridEditorWindow : EditorWindow
         if (e.type == EventType.MouseUp && (e.button == 0 || e.button == 1))
             lastPaintedX = lastPaintedZ = int.MinValue;
 
-        Bounds occupancyArea = new Bounds(new Vector3(minX, targetGrid.GetWorldBounds().center.y, minZ),
+        Bounds occupancyArea = new Bounds(new Vector3((minX+maxX)*0.5f, targetGrid.GetWorldBounds().center.y, (minZ+maxZ)*0.5f),
             new Vector3(maxX-minX, 60f, maxZ-minZ));
-        HashSet<Vector2Int> occupiedCells = targetGrid.GetOccupiedCells(occupancyArea);
+        if (EditorApplication.timeSinceStartup >= nextOccupancyRefreshTime)
+        {
+            occupiedCellCache = targetGrid.GetOccupiedCells(occupancyArea);
+            nextOccupancyRefreshTime = EditorApplication.timeSinceStartup + 0.5d;
+        }
+        HashSet<Vector2Int> occupiedCells = occupiedCellCache;
         for(int x=0;x<columns;x++) for(int row=0;row<rows;row++)
         {
             int z=rows-1-row;

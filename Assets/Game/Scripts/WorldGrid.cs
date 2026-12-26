@@ -459,6 +459,24 @@ public sealed class WorldGrid : MonoBehaviour
             else cell.passageId = 0;
             lookup[new Vector2Int(cell.x, cell.z)] = cell;
         }
+
+        // Repair older saved grids that contain only one side of a passage link.
+        foreach (CellData cell in cells)
+        {
+            if (cell == null || cell.type != CellType.Passage || !cell.hasLinkedCell)
+                continue;
+
+            if (lookup.TryGetValue(cell.linkedCell, out CellData partner) &&
+                partner.type == CellType.Passage)
+            {
+                partner.linkedCell = new Vector2Int(cell.x, cell.z);
+                partner.hasLinkedCell = true;
+            }
+            else
+            {
+                cell.hasLinkedCell = false;
+            }
+        }
     }
 
     public Bounds GetWorldBounds()

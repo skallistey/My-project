@@ -5,12 +5,18 @@ using UnityEngine;
 public sealed class WorldGridEditorWindow : EditorWindow
 {
     private enum PaintLayer { Navigation, Building }
+
+    // Drawing thousands of individual cell polygons on every SceneView repaint
+    // can stall the entire Unity editor. Keep previews opt-in and strictly bounded.
+    private const int MaxGridLinesPerAxis = 400;
+    private const int MaxFilledCells = 1024;
+
     private WorldGrid targetGrid;
     private PaintLayer paintLayer;
     private WorldGrid.TraversalRule traversalBrush = WorldGrid.TraversalRule.Blocked;
     private WorldGrid.BuildRule buildingBrush = WorldGrid.BuildRule.Blocked;
-    private bool showGrid = true;
-    private bool showCellFill = true;
+    private bool showGrid;
+    private bool showCellFill;
 
     [MenuItem("Tools/World Grid Editor")]
     private static void Open() => GetWindow<WorldGridEditorWindow>("World Grid");
@@ -41,7 +47,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
         }
 
         EditorGUILayout.LabelField("Размер клетки", targetGrid.CellSize.ToString("0.##") + " м");
-        EditorGUILayout.HelpBox("Размер клетки задаётся в Inspector компонента WorldGrid. Рисование выполняется прямо в Scene View.", MessageType.None);
+        EditorGUILayout.HelpBox("Предпросмотр выключен по умолчанию, чтобы не нагружать Scene View. Кисть работает и без отображения сетки.", MessageType.Info);
         showGrid = EditorGUILayout.Toggle("Показывать линии сетки", showGrid);
         showCellFill = EditorGUILayout.Toggle("Показывать заливку клеток", showCellFill);
         paintLayer = (PaintLayer)EditorGUILayout.EnumPopup("Слой кисти", paintLayer);
@@ -52,62 +58,31 @@ public sealed class WorldGridEditorWindow : EditorWindow
             buildingBrush = (WorldGrid.BuildRule)EditorGUILayout.EnumPopup("Строительство", buildingBrush);
 
         EditorGUILayout.HelpBox("В Scene View: удерживайте левую кнопку мыши и проводите по клеткам. Alt + ЛКМ оставляет управление камерой. Automatic/Default сбрасывает ручное правило.", MessageType.Info);
-        if (GUILayout.Button("Выделить Ground"))
-        {
-            if (targetGrid.GroundCollider != null)
-                Selection.activeGameObject = targetGrid.GroundCollider.gameObject;
-        }
-        if (GUILayout.Button("Обновить Scene View")) SceneView.RepaintAll();
+        if (GUILayout.Button("Выделить Ground") && targetGrid.GroundCollider != null)
+            Selection.activeGameObject = targetGrid.GroundCollider.gameObject;
     }
 
     private void OnSceneGUI(SceneView sceneView)
     {
-        if (targetGrid == null || targetGrid.GroundCollider == null) return;
+        if (targetGrid == null || targetGrid.GroundCollider == null)
+            return;
+
         Event e = Event.current;
         Bounds bounds = targetGrid.GetWorldBounds();
-        float y = bounds.max.y + 0.025f;
         float size = targetGrid.CellSize;
         int width = Mathf.CeilToInt(bounds.size.x / size);
         int depth = Mathf.CeilToInt(bounds.size.z / size);
+        if (width <= 0 || depth <= 0)
+            return;
 
-        Handles.zTest = UnityEngine.Rendering.CompareFunction.LessEqual;
-        for (int x = 0; x < width; x++)
-        for (int z = 0; z < depth; z++)
-        {
-            Vector2Int cell = new Vector2Int(x, z);
-            Vector3 min = new Vector3(bounds.min.x + x * size, y, bounds.min.z + z * size);
-            Vector3 max = new Vector3(Mathf.Min(min.x + size, bounds.max.x), y, Mathf.Min(min.z + size, bounds.max.z));
-            Vector3[] corners =
-            {
-                new Vector3(min.x, y, min.z), new Vector3(max.x, y, min.z),
-                new Vector3(max.x, y, max.z), new Vector3(min.x, y, max.z)
-            };
+        if (showGrid)
+            DrawGridLines(bounds, size, width, depth);
 
-            targetGrid.GetCellRules(cell, out var traversal, out var building);
-            Color fill = new Color(0f, 0f, 0f, 0f);
-            if (paintLayer == PaintLayer.Navigation)
-            {
-                if (traversal == WorldGrid.TraversalRule.Walkable) fill = new Color(0.1f, 0.85f, 0.25f, 0.22f);
-                else if (traversal == WorldGrid.TraversalRule.Blocked) fill = new Color(0.95f, 0.12f, 0.12f, 0.30f);
-            }
-            else
-            {
-                if (building == WorldGrid.BuildRule.Allowed) fill = new Color(0.1f, 0.45f, 1f, 0.24f);
-                else if (building == WorldGrid.BuildRule.Blocked) fill = new Color(1f, 0.7f, 0.05f, 0.28f);
-            }
+        long totalCells = (long)width * depth;
+        if (showCellFill && totalCells <= MaxFilledCells)
+            DrawCellFills(bounds, size, width, depth);
 
-            if (showCellFill && fill.a > 0f)
-            {
-                Handles.color = fill;
-                Handles.DrawSolidRectangleWithOutline(corners, fill, new Color(fill.r, fill.g, fill.b, 0.65f));
-            }
-            if (showGrid)
-            {
-                Handles.color = new Color(0.15f, 0.85f, 1f, 0.55f);
-                Handles.DrawAAPolyLine(1f, corners[0], corners[1], corners[2], corners[3], corners[0]);
-            }
-        }
-
+        // Painting is independent from preview rendering.
         if (e.alt || (e.type != EventType.MouseDown && e.type != EventType.MouseDrag) || e.button != 0)
             return;
 
@@ -125,8 +100,77 @@ public sealed class WorldGridEditorWindow : EditorWindow
             targetGrid.SetCell(paintCell, traversalBrush, currentBuilding);
         else
             targetGrid.SetCell(paintCell, currentTraversal, buildingBrush);
+
         EditorUtility.SetDirty(targetGrid);
         e.Use();
-        SceneView.RepaintAll();
+    }
+
+    private static void DrawGridLines(Bounds bounds, float size, int width, int depth)
+    {
+        float y = bounds.max.y + 0.025f;
+        Handles.zTest = UnityEngine.Rendering.CompareFunction.LessEqual;
+        Handles.color = new Color(0.15f, 0.85f, 1f, 0.55f);
+
+        // Draw a bounded number of long lines instead of four polygons per cell.
+        int xStride = Mathf.Max(1, Mathf.CeilToInt((float)width / MaxGridLinesPerAxis));
+        int zStride = Mathf.Max(1, Mathf.CeilToInt((float)depth / MaxGridLinesPerAxis));
+
+        for (int x = 0; x <= width; x += xStride)
+        {
+            float worldX = Mathf.Min(bounds.min.x + x * size, bounds.max.x);
+            Handles.DrawLine(
+                new Vector3(worldX, y, bounds.min.z),
+                new Vector3(worldX, y, bounds.max.z));
+        }
+        if (width % xStride != 0)
+            Handles.DrawLine(new Vector3(bounds.max.x, y, bounds.min.z), new Vector3(bounds.max.x, y, bounds.max.z));
+
+        for (int z = 0; z <= depth; z += zStride)
+        {
+            float worldZ = Mathf.Min(bounds.min.z + z * size, bounds.max.z);
+            Handles.DrawLine(
+                new Vector3(bounds.min.x, y, worldZ),
+                new Vector3(bounds.max.x, y, worldZ));
+        }
+        if (depth % zStride != 0)
+            Handles.DrawLine(new Vector3(bounds.min.x, y, bounds.max.z), new Vector3(bounds.max.x, y, bounds.max.z));
+    }
+
+    private void DrawCellFills(Bounds bounds, float size, int width, int depth)
+    {
+        float y = bounds.max.y + 0.026f;
+        for (int x = 0; x < width; x++)
+        for (int z = 0; z < depth; z++)
+        {
+            Vector2Int cell = new Vector2Int(x, z);
+            targetGrid.GetCellRules(cell, out var traversal, out var building);
+
+            Color fill = new Color(0f, 0f, 0f, 0f);
+            if (paintLayer == PaintLayer.Navigation)
+            {
+                if (traversal == WorldGrid.TraversalRule.Walkable) fill = new Color(0.1f, 0.85f, 0.25f, 0.22f);
+                else if (traversal == WorldGrid.TraversalRule.Blocked) fill = new Color(0.95f, 0.12f, 0.12f, 0.30f);
+            }
+            else
+            {
+                if (building == WorldGrid.BuildRule.Allowed) fill = new Color(0.1f, 0.45f, 1f, 0.24f);
+                else if (building == WorldGrid.BuildRule.Blocked) fill = new Color(1f, 0.7f, 0.05f, 0.28f);
+            }
+
+            if (fill.a <= 0f)
+                continue;
+
+            float minX = bounds.min.x + x * size;
+            float minZ = bounds.min.z + z * size;
+            Vector3[] corners =
+            {
+                new Vector3(minX, y, minZ),
+                new Vector3(Mathf.Min(minX + size, bounds.max.x), y, minZ),
+                new Vector3(Mathf.Min(minX + size, bounds.max.x), y, Mathf.Min(minZ + size, bounds.max.z)),
+                new Vector3(minX, y, Mathf.Min(minZ + size, bounds.max.z))
+            };
+            Handles.color = fill;
+            Handles.DrawSolidRectangleWithOutline(corners, fill, new Color(fill.r, fill.g, fill.b, 0.65f));
+        }
     }
 }

@@ -213,6 +213,7 @@ namespace MyProject.Characters
             if (parent == null) return;
 
             Transform slotTransform = parent.Find(objectName);
+            if (slotTransform == null) slotTransform = skeletonRoot.Find(objectName);
             if (slotTransform == null)
             {
                 slotTransform = new GameObject(objectName).transform;
@@ -229,11 +230,9 @@ namespace MyProject.Characters
 
             // Skinned artwork carries its own bone metadata and must live at the skeleton origin,
             // not underneath one of the animated bones (which would apply that transform twice).
-            if (renderer.sprite != null)
+            SpriteBone[] spriteBones = renderer.sprite != null ? renderer.sprite.GetBones() : null;
+            if (spriteBones != null && spriteBones.Length > 0)
             {
-                SpriteBone[] spriteBones = renderer.sprite.GetBones();
-                if (spriteBones != null && spriteBones.Length > 0)
-                {
                     Transform skeleton = parent.root.Find(VisualRootName + "/Skeleton");
                     if (skeleton == null) skeleton = parent.root;
                     slotTransform.SetParent(skeleton, false);
@@ -264,7 +263,12 @@ namespace MyProject.Characters
                         Debug.LogError("[Character Sprite] Sprite '" + renderer.sprite.name +
                             "' uses bones that are not present in the canonical character rig.", renderer);
                     }
-                }
+            }
+            else
+            {
+                SpriteSkin existingSkin = slotTransform.GetComponent<SpriteSkin>();
+                if (existingSkin != null) existingSkin.enabled = false;
+                if (slotTransform.parent != parent) slotTransform.SetParent(parent, false);
             }
         }
 

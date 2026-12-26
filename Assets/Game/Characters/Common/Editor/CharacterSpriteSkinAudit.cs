@@ -123,19 +123,12 @@ namespace MyProject.Characters.Editor
                 warnings++;
 
             string summary = "Sprite: " + sprite.name +
-                             "
-Bones: " + (bones == null ? 0 : bones.Length) +
-                             "
-Bind poses: " + bindPoseCount +
-                             "
-Mesh vertices: " + (vertices == null ? 0 : vertices.Length) +
-                             "
-Errors: " + errors +
-                             "
-Warnings: " + warnings +
-                             "
-
-This audit checks rig metadata only. It cannot prove that skin weights are well distributed or that deformation looks correct in animation.";
+                             "\nBones: " + (bones == null ? 0 : bones.Length) +
+                             "\nBind poses: " + bindPoseCount +
+                             "\nMesh vertices: " + (vertices == null ? 0 : vertices.Length) +
+                             "\nErrors: " + errors +
+                             "\nWarnings: " + warnings +
+                             "\n\nThis audit checks rig metadata only. It cannot prove that skin weights are well distributed or that deformation looks correct in animation.";
 
             Debug.Log("[Character Sprite] Audit finished. " + summary, sprite);
             EditorUtility.DisplayDialog("Sprite Skin Audit", summary, "OK");

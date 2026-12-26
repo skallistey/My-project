@@ -49,6 +49,9 @@ namespace MyProject.Characters
             if (!initialized)
                 return;
 
+            if (directionCamera != null && visualRoot != null)
+                visualRoot.rotation = Quaternion.LookRotation(-directionCamera.transform.forward, directionCamera.transform.up);
+
             Vector3 delta = transform.position - previousPosition;
             delta.y = 0f;
             MovementSpeed = delta.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);

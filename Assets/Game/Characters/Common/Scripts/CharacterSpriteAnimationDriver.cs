@@ -25,6 +25,13 @@ namespace MyProject.Characters
 
         public CharacterSpriteMotion Motion => motion;
 
+        public void SetAnimationSet(CharacterSpriteAnimationSet nextAnimationSet)
+        {
+            animationSet = nextAnimationSet;
+            hasLastSelection = false;
+            elapsed = 0f;
+        }
+
         public void SetMotion(CharacterSpriteMotion nextMotion)
         {
             motion = nextMotion;

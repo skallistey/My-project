@@ -255,7 +255,7 @@ public sealed class WorldGrid : MonoBehaviour
     public HashSet<Vector2Int> GetOccupiedCells(Bounds area)
     {
         HashSet<Vector2Int> occupied = new HashSet<Vector2Int>();
-        Collider[] sceneColliders = FindObjectsByType<Collider>(FindObjectsSortMode.None);
+        Collider[] sceneColliders = FindObjectsByType<Collider>();
         Bounds groundBounds = GroundCollider != null ? GroundCollider.bounds : GetWorldBounds();
         float floorY = groundBounds.max.y;
         foreach (Collider sceneCollider in sceneColliders)

@@ -100,7 +100,8 @@ namespace MyProject.Characters
             else
                 frameIndex = Mathf.Clamp(frameIndex, 0, frameCount - 1);
 
-            visual.SetAnimatedBodySprite(sequence.frames[frameIndex]);
+            Sprite frame = sequence.frames[frameIndex];
+            visual.SetAnimatedBodySprite(frame);
         }
 
         private static bool IsEmpty(CharacterSpriteFrameSequence sequence)

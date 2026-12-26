@@ -22,7 +22,6 @@ namespace MyProject.Characters
         [SerializeField, Min(0.01f)] private float movementThreshold = 0.02f;
 
         private Transform visualRoot;
-        private SortingGroup sortingGroup;
         private SpriteRenderer bodyRenderer;
         private Sprite baseBodySprite;
         private Sprite animatedBodySprite;
@@ -118,9 +117,8 @@ namespace MyProject.Characters
             visualRoot.localRotation = Quaternion.identity;
             visualRoot.localScale = Vector3.one;
 
-            sortingGroup = visualRoot.GetComponent<SortingGroup>();
-            if (sortingGroup == null)
-                sortingGroup = visualRoot.gameObject.AddComponent<SortingGroup>();
+            if (visualRoot.GetComponent<SortingGroup>() == null)
+                visualRoot.gameObject.AddComponent<SortingGroup>();
 
             initialized = true;
             RefreshAppearance();

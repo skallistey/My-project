@@ -1,7 +1,19 @@
 fileFormatVersion: 2
 guid: d1a7c6e54f8b4a4f9d2e7b6c1a5038ef
 TextureImporter:
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      213: 1010000001
+    second: body_male_south
+  - first:
+      213: 1010000002
+    second: body_male_west
+  - first:
+      213: 1010000003
+    second: body_male_east
+  - first:
+      213: 1010000004
+    second: body_male_north
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -31,7 +43,7 @@ TextureImporter:
   cubemapConvolution: 0
   seamlessCubemap: 0
   textureFormat: 1
-  maxTextureSize: 2048
+  maxTextureSize: 4096
   textureSettings:
     serializedVersion: 2
     filterMode: 1
@@ -43,16 +55,179 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 0
-  textureType: 0
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.02}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
   textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
   maxTextureSizeSet: 0
   compressionQualitySet: 0
   textureFormatSet: 0
   ignorePngGamma: 0
   applyGammaDecoding: 0
   swizzle: 50462976
-  platformSettings: []
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: body_male_south
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d5e0a7b4c9f4e2aa8c3d6f1b7e90211
+      internalID: 1010000001
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+      secondaryTextures: []
+      spriteCustomMetadata:
+        entries: []
+    - serializedVersion: 2
+      name: body_male_west
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e6f1b8c5d0a4f3bb9d4e7a2c8f01322
+      internalID: 1010000002
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+      secondaryTextures: []
+      spriteCustomMetadata:
+        entries: []
+    - serializedVersion: 2
+      name: body_male_east
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f702c9d6e1b4a4cc0e5f8b3d9a12433
+      internalID: 1010000003
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+      secondaryTextures: []
+      spriteCustomMetadata:
+        entries: []
+    - serializedVersion: 2
+      name: body_male_north
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a813dae7f2c4b5dd1f609c4eab23544
+      internalID: 1010000004
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+      secondaryTextures: []
+      spriteCustomMetadata:
+        entries: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 00000000000000000000000000000000
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      body_male_south: 1010000001
+      body_male_west: 1010000002
+      body_male_east: 1010000003
+      body_male_north: 1010000004
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
   userData:
   assetBundleName:
   assetBundleVariant:

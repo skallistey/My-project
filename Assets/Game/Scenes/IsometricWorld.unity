@@ -338,6 +338,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10000000000000000000000000000006, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MyProject.Characters.CharacterVisualController
+  targetVisualHeight: 1.7
   catalog: {fileID: 0}
   appearance:
     version: 1

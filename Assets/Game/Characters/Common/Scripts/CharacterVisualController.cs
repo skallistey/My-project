@@ -16,6 +16,7 @@ namespace MyProject.Characters
         [Header("Appearance")]
         [SerializeField] private CharacterAppearanceCatalog catalog;
         [SerializeField] private CharacterAppearanceData appearance = new CharacterAppearanceData();
+        [SerializeField, Min(0.1f)] private float targetVisualHeight = 1.7f;
 
         [Header("Direction")]
         [SerializeField] private Camera directionCamera;
@@ -178,6 +179,18 @@ namespace MyProject.Characters
                 bodyRenderer.sprite = animatedBodySprite != null ? animatedBodySprite : baseBodySprite;
                 bodyRenderer.enabled = bodyRenderer.sprite != null;
             }
+
+            ApplyVisualHeight();
+        }
+
+        private void ApplyVisualHeight()
+        {
+            if (visualRoot == null)
+                return;
+
+            float sourceHeight = baseBodySprite != null ? baseBodySprite.bounds.size.y : 0f;
+            float scale = sourceHeight > 0.001f ? targetVisualHeight / sourceHeight : 1f;
+            visualRoot.localScale = Vector3.one * scale;
         }
 
         private void RefreshSlotRenderer(CharacterAppearanceSlot slot, Sprite sprite, Color tint, int sortingOrder)

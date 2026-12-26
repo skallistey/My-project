@@ -258,8 +258,8 @@ namespace MyProject.Characters
 
                     if (valid)
                     {
-                        skin.rootBone = root;
-                        skin.boneTransforms = mappedBones;
+                        skin.SetRootBone(root);
+                        skin.SetBoneTransforms(mappedBones);
                         skin.enabled = true;
                     }
                     else

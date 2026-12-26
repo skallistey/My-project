@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// Persistent rectangular XZ grid shared by navigation, construction and editor painting.
@@ -28,10 +29,112 @@ public sealed class WorldGrid : MonoBehaviour
 
     private readonly Dictionary<Vector2Int, CellData> lookup = new Dictionary<Vector2Int, CellData>();
 
+    [Header("Runtime Grid Display")]
+    [SerializeField] private Key gridToggleKey = Key.F4;
+    [SerializeField] private Color runtimeGridColor = new Color(0.2f, 0.85f, 1f, 0.8f);
+    [SerializeField, Min(0f)] private float runtimeGridHeightOffset = 0.035f;
+    private GameObject runtimeGridObject;
+    private Mesh runtimeGridMesh;
+    private Material runtimeGridMaterial;
+    private bool runtimeGridVisible;
+
     public float CellSize => Mathf.Max(0.1f, cellSize);
     public Collider GroundCollider => groundCollider != null ? groundCollider : GetComponent<Collider>();
 
-    private void Awake() => RebuildLookup();
+    private void Awake()
+    {
+        RebuildLookup();
+        CreateRuntimeGrid();
+    }
+
+    private void Update()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null || !keyboard[gridToggleKey].wasPressedThisFrame)
+            return;
+
+        runtimeGridVisible = !runtimeGridVisible;
+        if (runtimeGridObject != null)
+            runtimeGridObject.SetActive(runtimeGridVisible);
+    }
+
+    private void CreateRuntimeGrid()
+    {
+        Collider ground = GroundCollider;
+        if (ground == null)
+            return;
+
+        Bounds bounds = ground.bounds;
+        int width = Mathf.Max(1, Mathf.CeilToInt(bounds.size.x / CellSize));
+        int depth = Mathf.Max(1, Mathf.CeilToInt(bounds.size.z / CellSize));
+
+        // Keep the overlay lightweight on very large maps by limiting line density.
+        const int maxLinesPerAxis = 400;
+        int xStride = Mathf.Max(1, Mathf.CeilToInt((float)width / maxLinesPerAxis));
+        int zStride = Mathf.Max(1, Mathf.CeilToInt((float)depth / maxLinesPerAxis));
+
+        List<Vector3> vertices = new List<Vector3>((width + depth + 2) * 4);
+        List<int> indices = new List<int>((width + depth + 2) * 4);
+        float y = bounds.max.y + runtimeGridHeightOffset;
+
+        void AddLine(Vector3 worldStart, Vector3 worldEnd)
+        {
+            int startIndex = vertices.Count;
+            vertices.Add(transform.InverseTransformPoint(worldStart));
+            vertices.Add(transform.InverseTransformPoint(worldEnd));
+            indices.Add(startIndex);
+            indices.Add(startIndex + 1);
+        }
+
+        for (int x = 0; x <= width; x += xStride)
+        {
+            float worldX = Mathf.Min(bounds.min.x + x * CellSize, bounds.max.x);
+            AddLine(new Vector3(worldX, y, bounds.min.z), new Vector3(worldX, y, bounds.max.z));
+        }
+        if (width % xStride != 0)
+            AddLine(new Vector3(bounds.max.x, y, bounds.min.z), new Vector3(bounds.max.x, y, bounds.max.z));
+
+        for (int z = 0; z <= depth; z += zStride)
+        {
+            float worldZ = Mathf.Min(bounds.min.z + z * CellSize, bounds.max.z);
+            AddLine(new Vector3(bounds.min.x, y, worldZ), new Vector3(bounds.max.x, y, worldZ));
+        }
+        if (depth % zStride != 0)
+            AddLine(new Vector3(bounds.min.x, y, bounds.max.z), new Vector3(bounds.max.x, y, bounds.max.z));
+
+        runtimeGridObject = new GameObject("Runtime Floor Grid");
+        runtimeGridObject.transform.SetParent(transform, false);
+
+        runtimeGridMesh = new Mesh { name = "Runtime Floor Grid Mesh" };
+        if (vertices.Count > 65535)
+            runtimeGridMesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        runtimeGridMesh.SetVertices(vertices);
+        runtimeGridMesh.SetIndices(indices, MeshTopology.Lines, 0);
+        runtimeGridMesh.RecalculateBounds();
+
+        MeshFilter filter = runtimeGridObject.AddComponent<MeshFilter>();
+        filter.sharedMesh = runtimeGridMesh;
+
+        MeshRenderer renderer = runtimeGridObject.AddComponent<MeshRenderer>();
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (shader == null)
+            shader = Shader.Find("Sprites/Default");
+
+        if (shader != null)
+        {
+            runtimeGridMaterial = new Material(shader) { name = "Runtime Floor Grid Material" };
+            if (runtimeGridMaterial.HasProperty("_BaseColor"))
+                runtimeGridMaterial.SetColor("_BaseColor", runtimeGridColor);
+            if (runtimeGridMaterial.HasProperty("_Color"))
+                runtimeGridMaterial.SetColor("_Color", runtimeGridColor);
+            renderer.sharedMaterial = runtimeGridMaterial;
+        }
+
+        runtimeGridObject.SetActive(false);
+    }
     private void OnValidate()
     {
         cellSize = Mathf.Max(0.1f, cellSize);
@@ -105,6 +208,16 @@ public sealed class WorldGrid : MonoBehaviour
             cells.Remove(data);
             lookup.Remove(cell);
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (runtimeGridMesh != null)
+            Destroy(runtimeGridMesh);
+        if (runtimeGridMaterial != null)
+            Destroy(runtimeGridMaterial);
+        if (runtimeGridObject != null)
+            Destroy(runtimeGridObject);
     }
 
     public void GetCellRules(Vector2Int cell, out TraversalRule traversal, out BuildRule building)

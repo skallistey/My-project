@@ -9,7 +9,7 @@ namespace MyProject.Characters
     {
         Body, Face, Eyes, Eyebrows, Nose, Mouth, Hair, Beard,
         Shirt, Jacket, Pants, Dress, Shoes, Hat, Glasses, Accessory,
-        SkinColor, EyeColor, HairColor, BeardColor
+        SkinColor, EyeColor, HairColor, BeardColor, Tool
     }
 
     /// <summary>Persistent, language-independent description of a character's appearance.</summary>

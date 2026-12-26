@@ -183,11 +183,13 @@ public sealed class WorldGridEditorWindow : EditorWindow
             { selectionEnd = hoveredCell; isSelectingArea = false; Repaint(); e.Use(); }
             else if (e.type == EventType.MouseDown && e.button == 1 && !e.alt)
             {
-                if (!ConfirmPassageRemoval(new[] { hoveredCell }, "очистить клетку")) { e.Use(); return; }
-                Undo.RecordObject(targetGrid, "Очистить клетку сетки");
-                targetGrid.ClearCell(hoveredCell);
-                EditorUtility.SetDirty(targetGrid);
-                lastPaintedX = lastPaintedZ = int.MinValue;
+                if (ConfirmPassageRemoval(new[] { hoveredCell }, "очистить клетку"))
+                {
+                    Undo.RecordObject(targetGrid, "Очистить клетку сетки");
+                    targetGrid.ClearCell(hoveredCell);
+                    EditorUtility.SetDirty(targetGrid);
+                    lastPaintedX = lastPaintedZ = int.MinValue;
+                }
                 e.Use();
             }
             else if (!selectionMode)

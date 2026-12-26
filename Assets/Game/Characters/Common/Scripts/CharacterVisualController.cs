@@ -62,7 +62,7 @@ namespace MyProject.Characters
                 if (nextDirection != currentDirection)
                 {
                     currentDirection = nextDirection;
-                    RefreshAppearance();
+                    RefreshAppearance(true);
                     DirectionChanged?.Invoke(currentDirection);
                 }
             }
@@ -77,7 +77,7 @@ namespace MyProject.Characters
 
             EnsureVisualHierarchy();
             appearance = data.Clone();
-            RefreshAppearance();
+            RefreshAppearance(false);
             AppearanceChanged?.Invoke();
         }
 
@@ -124,15 +124,17 @@ namespace MyProject.Characters
                 visualRoot.gameObject.AddComponent<SortingGroup>();
 
             initialized = true;
-            RefreshAppearance();
+            RefreshAppearance(false);
         }
 
-        private void RefreshAppearance()
+        private void RefreshAppearance(bool preserveAnimatedSprite)
         {
             if (visualRoot == null)
                 return;
 
-            animatedBodySprite = null;
+            Sprite previousAnimatedSprite = preserveAnimatedSprite ? animatedBodySprite : null;
+            if (!preserveAnimatedSprite)
+                animatedBodySprite = null;
             bodyRenderer = null;
             baseBodySprite = null;
 
@@ -159,6 +161,13 @@ namespace MyProject.Characters
                 }
 
                 RefreshSlotRenderer(slot, sprite, tint, GetSortingOrder(slot));
+            }
+
+            if (preserveAnimatedSprite && bodyRenderer != null)
+            {
+                animatedBodySprite = previousAnimatedSprite;
+                bodyRenderer.sprite = animatedBodySprite != null ? animatedBodySprite : baseBodySprite;
+                bodyRenderer.enabled = bodyRenderer.sprite != null;
             }
         }
 
@@ -259,8 +268,10 @@ namespace MyProject.Characters
             float horizontal = Vector3.Dot(movement.normalized, right);
             float vertical = Vector3.Dot(movement.normalized, forward);
 
+            // The billboard faces the camera, which reverses its local horizontal axis.
+            // Match the authored West/East sprite labels to the actual screen-space travel.
             if (Mathf.Abs(horizontal) >= Mathf.Abs(vertical))
-                return horizontal < 0f ? CharacterDirection.West : CharacterDirection.East;
+                return horizontal < 0f ? CharacterDirection.East : CharacterDirection.West;
 
             return vertical < 0f ? CharacterDirection.South : CharacterDirection.North;
         }

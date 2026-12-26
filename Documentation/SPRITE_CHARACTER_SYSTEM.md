@@ -38,7 +38,7 @@ CharacterAppearanceData и CharacterAppearanceCatalog сохраняют ста�
 
 Assets/Game/Characters/Bodies/Male/Reference/Male_FourDirection_Reference.png — лист статичной внешности мужчины с четырьмя ракурсами в горизонтальном расположении. Он является визуальным эталоном, а не готовой анимацией.
 
-Команда My Project > Characters > Import Four-Direction Sprite Sheet делит горизонтальный лист из четырёх одинаковых квадратных панелей на South, West, East и North. Команда не создаёт кости, веса или SpriteSkin.
+PNG уже настроен как Sprite (Multiple): его метаданные содержат четыре независимых среза South, West, East и North размером 512 x 512 с общим нижним pivot. После Pull Unity импортирует их автоматически. Команда My Project > Characters > Import Four-Direction Sprite Sheet оставлена только для будущих горизонтальных листов такого же формата.
 
 ## Порядок производства
 

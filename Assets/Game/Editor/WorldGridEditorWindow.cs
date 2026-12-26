@@ -38,10 +38,20 @@ public sealed class WorldGridEditorWindow : EditorWindow
         if (targetGrid == null)
         {
             EditorGUILayout.HelpBox("Добавьте компонент WorldGrid на объект Ground и назначьте его здесь.", MessageType.Info);
-            if (GUILayout.Button("Добавить WorldGrid выбранному Ground") && Selection.activeGameObject != null)
+            GameObject selectedGround = Selection.activeGameObject;
+            if (selectedGround != null)
             {
-                Undo.AddComponent<WorldGrid>(Selection.activeGameObject);
-                targetGrid = Selection.activeGameObject.GetComponent<WorldGrid>();
+                // Reuse an existing component. AddComponent must never be called
+                // when the selected Ground already owns a WorldGrid.
+                WorldGrid existingGrid = selectedGround.GetComponent<WorldGrid>();
+                if (existingGrid != null)
+                {
+                    targetGrid = existingGrid;
+                }
+                else if (GUILayout.Button("Добавить WorldGrid выбранному Ground"))
+                {
+                    targetGrid = Undo.AddComponent<WorldGrid>(selectedGround);
+                }
             }
             return;
         }

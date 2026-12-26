@@ -153,10 +153,28 @@ namespace MyProject.Characters.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
+            CharacterSpriteAnimationDriver[] sceneDrivers =
+                UnityEngine.Object.FindObjectsByType<CharacterSpriteAnimationDriver>(FindObjectsSortMode.None);
+            int assignedToPlayers = 0;
+            foreach (CharacterSpriteAnimationDriver driver in sceneDrivers)
+            {
+                SerializedObject serializedDriver = new SerializedObject(driver);
+                SerializedProperty animationSetProperty = serializedDriver.FindProperty("animationSet");
+                if (animationSetProperty == null)
+                    continue;
+
+                animationSetProperty.objectReferenceValue = animationSet;
+                serializedDriver.ApplyModifiedProperties();
+                EditorUtility.SetDirty(driver);
+                assignedToPlayers++;
+            }
+
+            AssetDatabase.SaveAssets();
+
             EditorUtility.DisplayDialog(
                 "Idle Sprite Import",
                 string.Format(
-                    "Created 16 sprite slices and assigned {0}/16 frames to:\\n{1}\\n\\nFrame rate: 2 FPS.\\nThe animation set still needs to be assigned to CharacterSpriteAnimationDriver on the Player.",
+                    "Created 16 sprite slices and assigned {0}/16 frames to:\\n{1}\\n\\nFrame rate: 2 FPS.\\nAnimation set auto-assigned to {2} scene driver(s).",
                     assignedFrames,
                     AnimationSetPath),
                 "OK");

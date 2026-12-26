@@ -285,6 +285,11 @@ public sealed class IsometricPlayerController : MonoBehaviour
             return false;
 
         waypoints.Clear();
+
+        // First align with the start cell along X, then along Z. This prevents
+        // an off-centre starting position from introducing a diagonal segment.
+        Vector3 firstCell = foundPath[0].position;
+        waypoints.Add(new Vector3(firstCell.x, transform.position.y, transform.position.z));
         for (int i = 0; i < foundPath.Count; i++)
         {
             Vector3 point = foundPath[i].position;
@@ -478,16 +483,22 @@ public sealed class IsometricPlayerController : MonoBehaviour
         if (waypointIndex < waypoints.Count)
         {
             Vector3 target = waypoints[waypointIndex];
-            Vector3 direction = Vector3.ProjectOnPlane(target - transform.position, Vector3.up);
-            if (direction.magnitude <= stoppingDistance)
-            {
-                waypointIndex++;
-            }
-            else
-            {
-                direction.Normalize();
-                horizontalVelocity = direction * moveSpeed;
+            Vector3 delta = Vector3.ProjectOnPlane(target - transform.position, Vector3.up);
+            Vector3 direction = Vector3.zero;
 
+            // Move on one world axis at a time. Finish the X offset before
+            // correcting Z, so even the initial approach cannot be diagonal.
+            if (Mathf.Abs(delta.x) > stoppingDistance &&
+                (Mathf.Abs(delta.x) >= Mathf.Abs(delta.z) || Mathf.Abs(delta.z) <= stoppingDistance))
+                direction = Vector3.right * Mathf.Sign(delta.x);
+            else if (Mathf.Abs(delta.z) > stoppingDistance)
+                direction = Vector3.forward * Mathf.Sign(delta.z);
+            else
+                waypointIndex++;
+
+            if (direction.sqrMagnitude > 0f)
+            {
+                horizontalVelocity = direction * moveSpeed;
                 Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(
                     transform.rotation,

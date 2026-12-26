@@ -50,7 +50,6 @@ public static class SceneLoader
             return;
 
         string requestedId = pendingLocationSpawnId;
-        pendingLocationSpawnId = null;
         LocationSpawnPoint[] spawnPoints = Object.FindObjectsByType<LocationSpawnPoint>();
         foreach (LocationSpawnPoint spawnPoint in spawnPoints)
         {
@@ -60,14 +59,22 @@ public static class SceneLoader
             CharacterController characterController = player.GetComponent<CharacterController>();
             if (characterController != null)
                 characterController.enabled = false;
-            player.transform.SetPositionAndRotation(spawnPoint.SpawnTransform.position, spawnPoint.SpawnTransform.rotation);
+
+            player.transform.SetPositionAndRotation(
+                spawnPoint.SpawnTransform.position,
+                spawnPoint.SpawnTransform.rotation);
+
             if (characterController != null)
                 characterController.enabled = true;
+
             Physics.SyncTransforms();
+            pendingLocationSpawnId = null;
             return;
         }
 
-        Debug.LogError($"Location spawn point '{requestedId}' was not found in scene '{SceneManager.GetActiveScene().name}'.");
+        // Keep the request so a later retry can still apply it. The player calls
+        // this from Start, after all active scene objects have completed Awake.
+        Debug.LogError($"Location spawn point '{requestedId}' was not found in scene '{SceneManager.GetActiveScene().name}'. The pending spawn request was kept.", player);
     }
 
     public static void LoadMainMenu()

@@ -24,6 +24,7 @@ namespace MyProject.Characters
         private Transform skeletonRoot;
         private SortingGroup sortingGroup;
         private CharacterDirection currentDirection = CharacterDirection.South;
+        private CharacterDirection renderedDirection = (CharacterDirection)(-1);
         private Vector3 previousPosition;
         private bool initialized;
 
@@ -47,6 +48,8 @@ namespace MyProject.Characters
             float speed = delta.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
             if (speed > movementThreshold && directionCamera != null)
                 currentDirection = ResolveDirection(delta, directionCamera.transform);
+            if (renderedDirection != currentDirection)
+                RefreshAppearance();
 
             if (animator != null && animator.runtimeAnimatorController != null)
             {
@@ -192,21 +195,21 @@ namespace MyProject.Characters
 
                 if (slot == CharacterAppearanceSlot.Shoes)
                 {
-                    RefreshSlotRenderer(GetBoneInternal("LeftFoot"), "Appearance_Shoes_Left", option, tint, GetSortingOrder(slot));
-                    RefreshSlotRenderer(GetBoneInternal("RightFoot"), "Appearance_Shoes_Right", option, tint, GetSortingOrder(slot));
+                    RefreshSlotRenderer(GetBoneInternal("LeftFoot"), "Appearance_Shoes_Left", option != null ? option.GetSprite(currentDirection) : null, tint, GetSortingOrder(slot));
+                    RefreshSlotRenderer(GetBoneInternal("RightFoot"), "Appearance_Shoes_Right", option != null ? option.GetSprite(currentDirection) : null, tint, GetSortingOrder(slot));
                     continue;
                 }
 
                 Transform parent = GetSlotParent(slot);
                 if (parent != null)
-                    RefreshSlotRenderer(parent, "Appearance_" + slot, option, tint, GetSortingOrder(slot));
+                    RefreshSlotRenderer(parent, "Appearance_" + slot, option != null ? option.GetSprite(currentDirection) : null, tint, GetSortingOrder(slot));
             }
         }
 
         private void RefreshSlotRenderer(
             Transform parent,
             string objectName,
-            CharacterAppearanceOption option,
+            Sprite sprite,
             Color tint,
             int sortingOrder)
         {
@@ -223,10 +226,11 @@ namespace MyProject.Characters
             SpriteRenderer renderer = slotTransform.GetComponent<SpriteRenderer>();
             if (renderer == null) renderer = slotTransform.gameObject.AddComponent<SpriteRenderer>();
 
-            renderer.sprite = option != null ? option.sprite : null;
+            renderer.sprite = sprite;
             renderer.color = tint;
             renderer.enabled = renderer.sprite != null;
             renderer.sortingOrder = sortingOrder;
+            renderedDirection = currentDirection;
 
             // Skinned artwork carries its own bone metadata and must live at the skeleton origin,
             // not underneath one of the animated bones (which would apply that transform twice).

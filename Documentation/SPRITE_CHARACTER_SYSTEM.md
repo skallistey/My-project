@@ -8,7 +8,7 @@ The game uses smooth, hand-painted 2D sprites for character visuals. Runtime mov
 - One shared set of skeletal motion: idle, walk and run; work is an additional upper-body motion.
 - Skin parts are SpriteSkin-compatible artwork bound to the canonical bones.
 - Clothes, hair, beard and body variants use the same bone names, hierarchy and compatible bind poses.
-- Tools and accessories attach to the existing hand, back and head sockets.
+- Tools use the dedicated `Tool` appearance slot and attach to `RightHandSocket`; accessories and headwear use the chest/head attachment points.\n- `CharacterAppearanceData.toolId` stores a stable tool ID just like hair and clothing IDs.
 - Do not create a separate skeleton or animation controller for each skin.
 
 ## Smooth visual style
@@ -38,5 +38,5 @@ Use stable, language-independent IDs in CharacterAppearanceData and CharacterApp
 6. Test all four directions with idle and walk before adding more outfits.
 7. Keep old 3D assets and experimental character files until the sprite pipeline is validated in the running project.
 
-## First milestone
+## Current implementation notes\n- The runtime hierarchy and appearance slots are a functional foundation, but they are not the finished artwork pipeline.\n- Current slot renderers are attached to bone transforms. Production clothing that must bend around elbows, knees and the torso still needs SpriteSkin meshes with authored bone weights and compatible bind poses.\n- No finished male/female art pack or production walk-cycle sprite sheets are included yet.\n\n## First milestone
 A single polished male base skin with four directions, smooth idle and walk, plus one interchangeable hair layer and one tool attachment. Female base artwork and the full wardrobe follow on the same rig.

@@ -68,9 +68,8 @@ public sealed class WorldGrid : MonoBehaviour
         int width = Mathf.Max(1, Mathf.CeilToInt(bounds.size.x / CellSize));
         int depth = Mathf.Max(1, Mathf.CeilToInt(bounds.size.z / CellSize));
 
-        // Runtime F4 overlay is intentionally coarser than the 0.5 m rule grid:
-        // 2 m display cells are easier to read at gameplay camera distance.
-        const float runtimeDisplayCellSize = 2f;
+        // F4 displays the same 1 m square cells as the WorldGrid rule grid.
+        const float runtimeDisplayCellSize = 1f;
         const int maxLinesPerAxis = 400;
         int displayStride = Mathf.Max(1, Mathf.CeilToInt(runtimeDisplayCellSize / CellSize));
         int xStride = Mathf.Max(displayStride, Mathf.CeilToInt((float)width / maxLinesPerAxis));

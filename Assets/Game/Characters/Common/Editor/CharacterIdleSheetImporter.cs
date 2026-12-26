@@ -176,7 +176,8 @@ namespace MyProject.Characters.Editor
                 string.Format(
                     "Created 16 sprite slices and assigned {0}/16 frames to:\\n{1}\\n\\nFrame rate: 2 FPS.\\nAnimation set auto-assigned to {2} scene driver(s).",
                     assignedFrames,
-                    AnimationSetPath),
+                    AnimationSetPath,
+                    assignedToPlayers),
                 "OK");
         }
 

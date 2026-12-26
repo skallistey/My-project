@@ -21,13 +21,15 @@ namespace MyProject.Characters.Editor
             Undo.RecordObject(target, "Attach Character Sprite Visuals");
             if (target.GetComponent<CharacterVisualController>() == null)
                 Undo.AddComponent<CharacterVisualController>(target);
+            if (target.GetComponent<CharacterSpriteAnimationDriver>() == null)
+                Undo.AddComponent<CharacterSpriteAnimationDriver>(target);
             if (target.GetComponent<CharacterAppearanceSaveSection>() == null)
                 Undo.AddComponent<CharacterAppearanceSaveSection>(target);
 
             EditorUtility.SetDirty(target);
             EditorUtility.DisplayDialog(
                 "Character System",
-                "Sprite-only visual adapter attached. CharacterVisualRoot is created at runtime. Existing movement and collision components are not modified.",
+                "Sprite visual controller, frame-animation driver and appearance save section attached. CharacterVisualRoot is created at runtime. Existing movement and collision components are not modified.",
                 "OK");
         }
 

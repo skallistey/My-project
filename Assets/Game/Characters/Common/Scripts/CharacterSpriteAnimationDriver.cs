@@ -101,6 +101,21 @@ namespace MyProject.Characters
                 frameIndex = Mathf.Clamp(frameIndex, 0, frameCount - 1);
 
             Sprite frame = sequence.frames[frameIndex];
+            if (frame == null)
+            {
+                for (int offset = 1; offset < frameCount; offset++)
+                {
+                    int candidate = sequence.loop
+                        ? (frameIndex + offset) % frameCount
+                        : Mathf.Min(frameIndex + offset, frameCount - 1);
+                    if (sequence.frames[candidate] != null)
+                    {
+                        frame = sequence.frames[candidate];
+                        break;
+                    }
+                }
+            }
+
             visual.SetAnimatedBodySprite(frame);
         }
 

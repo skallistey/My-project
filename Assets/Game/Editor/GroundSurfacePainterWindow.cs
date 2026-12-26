@@ -34,7 +34,21 @@ public sealed class GroundSurfacePainterWindow : EditorWindow
 
     private void OnEnable()
     {
+        Undo.undoRedoPerformed += HandleUndoRedo;
         FindOrCreateSurfaceMap();
+    }
+
+    private void OnDisable()
+    {
+        Undo.undoRedoPerformed -= HandleUndoRedo;
+    }
+
+    private void HandleUndoRedo()
+    {
+        if (surfaceMap == null) FindOrCreateSurfaceMap();
+        if (surfaceMap != null) surfaceMap.RefreshSurfaceMap();
+        SceneView.RepaintAll();
+        Repaint();
     }
 
     private void OnSelectionChange()

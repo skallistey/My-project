@@ -88,6 +88,12 @@ public sealed class WorldGroundSurfaceMap : MonoBehaviour
         }
     }
 
+    public void RefreshSurfaceMap()
+    {
+        RebuildLookup();
+        RebuildTexture();
+    }
+
     public SurfaceType GetSurface(Vector2Int cell)
     {
         return lookup.TryGetValue(cell, out SurfaceCell data) ? data.type : SurfaceType.None;

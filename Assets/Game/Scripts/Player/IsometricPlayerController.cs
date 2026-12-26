@@ -43,6 +43,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
     private int gridWidth;
     private int gridDepth;
     private PathNode[,] grid;
+    private WorldGrid worldGrid;
     private readonly Collider[] overlapBuffer = new Collider[24];
     private bool gridReady;
     private int searchVersion;
@@ -163,12 +164,10 @@ public sealed class IsometricPlayerController : MonoBehaviour
         node.heapIndex = -1;
     }
 
+    // Four-way movement only: no diagonal neighbours are ever considered.
     private static readonly Vector2Int[] Neighbours =
     {
-        new Vector2Int(1, 0), new Vector2Int(-1, 0),
-        new Vector2Int(0, 1), new Vector2Int(0, -1),
-        new Vector2Int(1, 1), new Vector2Int(1, -1),
-        new Vector2Int(-1, 1), new Vector2Int(-1, -1)
+        Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down
     };
 
     private void Awake()
@@ -188,7 +187,14 @@ public sealed class IsometricPlayerController : MonoBehaviour
         }
 
         if (groundCollider != null)
+        {
             groundY = groundCollider.bounds.max.y;
+            worldGrid = groundCollider.GetComponent<WorldGrid>();
+            if (worldGrid == null)
+                worldGrid = groundCollider.GetComponentInParent<WorldGrid>();
+            if (worldGrid != null)
+                gridCellSize = worldGrid.CellSize;
+        }
         else
             Debug.LogError("IsometricPlayerController: Ground collider was not found. Add a collider to the object named 'Ground'.", this);
 
@@ -292,6 +298,14 @@ public sealed class IsometricPlayerController : MonoBehaviour
     private IEnumerator BuildGrid()
     {
         Bounds bounds = groundCollider.bounds;
+        if (worldGrid == null)
+        {
+            worldGrid = groundCollider.GetComponent<WorldGrid>();
+            if (worldGrid == null)
+                worldGrid = groundCollider.GetComponentInParent<WorldGrid>();
+        }
+        if (worldGrid != null)
+            gridCellSize = worldGrid.CellSize;
         groundY = bounds.max.y;
         gridWidth = Mathf.Max(1, Mathf.FloorToInt(bounds.size.x / gridCellSize));
         gridDepth = Mathf.Max(1, Mathf.FloorToInt(bounds.size.z / gridCellSize));
@@ -314,7 +328,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
                 grid[x, z] = new PathNode
                 {
                     position = position,
-                    walkable = IsPositionWalkable(position),
+                    walkable = IsPositionWalkable(position, new Vector2Int(x, z)),
                     gCost = float.PositiveInfinity
                 };
 
@@ -330,8 +344,11 @@ public sealed class IsometricPlayerController : MonoBehaviour
         SceneLoader.ReportWorldPreparation(1f);
     }
 
-    private bool IsPositionWalkable(Vector3 position)
+    private bool IsPositionWalkable(Vector3 position, Vector2Int cell)
     {
+        if (worldGrid != null && worldGrid.TryGetWalkabilityOverride(cell, out bool overridden))
+            return overridden;
+
         int count = Physics.OverlapSphereNonAlloc(
             position,
             obstacleCheckRadius,
@@ -393,17 +410,12 @@ public sealed class IsometricPlayerController : MonoBehaviour
                 if (!next.walkable)
                     continue;
 
-                bool diagonal = direction.x != 0 && direction.y != 0;
-                if (diagonal &&
-                    (!grid[currentGrid.x + direction.x, currentGrid.y].walkable ||
-                     !grid[currentGrid.x, currentGrid.y + direction.y].walkable))
-                    continue;
-
                 PrepareNodeForSearch(next);
                 if (next.closed)
                     continue;
 
-                float newCost = current.gCost + (diagonal ? 1.41421356f : 1f);
+                const float newCostStep = 1f;
+                float newCost = current.gCost + newCostStep;
                 if (newCost >= next.gCost)
                     continue;
 
@@ -568,10 +580,8 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private static float Heuristic(Vector2Int a, Vector2Int b)
     {
-        int dx = Mathf.Abs(a.x - b.x);
-        int dz = Mathf.Abs(a.y - b.y);
-        int diagonal = Mathf.Min(dx, dz);
-        return diagonal * 1.41421356f + Mathf.Abs(dx - dz);
+        // Manhattan distance is admissible for four-direction movement.
+        return Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
     }
 
     private void OnDestroy()

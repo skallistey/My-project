@@ -52,7 +52,6 @@ namespace MyProject.Characters.Editor
             new Bone("HeadSocket", 5, 0.50f, 0.83f)
         };
 
-        [MenuItem("My Project/Characters/Create Canonical Reference Rig")]
         private static void CreateReferenceRig()
         {
             var selected = Selection.activeGameObject;

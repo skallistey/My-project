@@ -12,8 +12,27 @@ namespace MyProject.Characters
         public CharacterAppearanceSlot slot;
         public CharacterBodyType bodyType;
         public bool supportsBothBodyTypes = true;
+        [Tooltip("Fallback sprite when no directional artwork is assigned.")]
         public Sprite sprite;
+        [Header("Optional directional artwork")]
+        public Sprite southSprite;
+        public Sprite westSprite;
+        public Sprite eastSprite;
+        public Sprite northSprite;
         public Color tint = Color.white;
+
+        public Sprite GetSprite(CharacterDirection direction)
+        {
+            Sprite directional = null;
+            switch (direction)
+            {
+                case CharacterDirection.South: directional = southSprite; break;
+                case CharacterDirection.West: directional = westSprite; break;
+                case CharacterDirection.East: directional = eastSprite; break;
+                case CharacterDirection.North: directional = northSprite; break;
+            }
+            return directional != null ? directional : sprite;
+        }
         public string localizationKey;
         public bool isDefault;
     }

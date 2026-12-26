@@ -32,7 +32,22 @@ namespace MyProject.Characters
         private Quaternion leftLegRest, leftFootRest, rightLegRest, rightFootRest;
         private Vector3 previousPosition;
         private float cycle, movementBlend, detectedSpeed;
-        private bool ready;\n        private bool manualMotionOverride;\n\n        /// <summary>Set a deliberate animation state. Manual states are not overwritten by movement detection.</summary>\n        public void SetMotion(MotionState motion)\n        {\n            state = motion;\n            manualMotionOverride = true;\n        }\n\n        /// <summary>Return control to automatic idle/walk detection based on the Player transform.</summary>\n        public void UseAutomaticMovementDetection(bool enabled = true)\n        {\n            useAutomaticMovementDetection = enabled;\n            manualMotionOverride = false;\n        }
+        private bool ready;
+        private bool manualMotionOverride;
+
+        /// <summary>Set a deliberate animation state. Manual states are not overwritten by movement detection.</summary>
+        public void SetMotion(MotionState motion)
+        {
+            state = motion;
+            manualMotionOverride = true;
+        }
+
+        /// <summary>Return control to automatic idle/walk detection based on the Player transform.</summary>
+        public void UseAutomaticMovementDetection(bool enabled = true)
+        {
+            useAutomaticMovementDetection = enabled;
+            manualMotionOverride = false;
+        }
 
         public MotionState State { get => state; set => SetMotion(value); }
         public float MovementSpeed => detectedSpeed;

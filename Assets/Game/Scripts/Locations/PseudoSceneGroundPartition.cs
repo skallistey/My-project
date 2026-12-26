@@ -109,6 +109,11 @@ public sealed class PseudoSceneGroundPartition : MonoBehaviour
             if (playerObject != null) player = playerObject.transform;
         }
 
+        // Place the player before choosing the active visual tile. This guarantees
+        // that the first rendered pseudo-scene is always the configured spawn region.
+        if (player != null)
+            PlayerSpawnPoint.EnsurePlayerAtSpawn(player);
+
         CacheTiles();
         if (logicalGround != null && tiles.Count == 0)
         {

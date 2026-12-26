@@ -14,6 +14,7 @@ public static class SaveManager
     public const int MaxSaveNameLength = 24;
     private const string InfoFileName = "SaveInfo.json";
     private const string WorldFileName = "WorldData.json";
+    private const string InitialWorldScene = "IsometricWorld";
 
     private static WorldSaveData pendingLoad;
     private static string activeSaveId;
@@ -110,7 +111,7 @@ public static class SaveManager
         };
 
         WorldSaveData world = CaptureCurrentWorld();
-        world.sceneName = "IsometricWorld";
+        world.sceneName = InitialWorldScene;
         WriteJsonAtomic(Path.Combine(directory, InfoFileName), JsonUtility.ToJson(new SaveInfoWrapper { info = info }, true));
         WriteJsonAtomic(Path.Combine(directory, WorldFileName), JsonUtility.ToJson(world, true));
         activeSaveId = id;
@@ -127,12 +128,11 @@ public static class SaveManager
         try
         {
             WorldSaveData data = JsonUtility.FromJson<WorldSaveData>(File.ReadAllText(worldPath));
-            if (data == null || data.saveVersion > CurrentSaveVersion || string.IsNullOrEmpty(data.sceneName))
+            if (data == null || data.saveVersion > CurrentSaveVersion)
                 return false;
 
-            // Legacy saves created before IsometricWorld existed should open the current world.
-            if (data.sceneName == "IsometricPrototype")
-                data.sceneName = "IsometricWorld";
+            // Every save starts in the same initial world/pseudo-scene, regardless of its legacy scene field.
+            data.sceneName = InitialWorldScene;
 
             pendingLoad = data;
             activeSaveId = saveId;
@@ -202,7 +202,7 @@ public static class SaveManager
             info.playTimeSeconds = Time.timeSinceLevelLoad;
             info.saveVersion = CurrentSaveVersion;
             WorldSaveData world = CaptureCurrentWorld();
-            world.sceneName = SceneManager.GetActiveScene().name;
+            world.sceneName = InitialWorldScene;
             WriteJsonAtomic(infoPath, JsonUtility.ToJson(new SaveInfoWrapper { info = info }, true));
             WriteJsonAtomic(Path.Combine(directory, WorldFileName), JsonUtility.ToJson(world, true));
 
@@ -251,17 +251,9 @@ public static class SaveManager
     {
         WorldSaveData data = new WorldSaveData
         {
-            sceneName = SceneManager.GetActiveScene().name,
+            sceneName = InitialWorldScene,
             playTimeSeconds = Time.timeSinceLevelLoad
         };
-
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null)
-        {
-            data.hasPlayerPosition = true;
-            data.playerPosition = player.transform.position;
-            data.playerRotation = player.transform.rotation;
-        }
 
         foreach (IGameSaveSection section in SaveSections)
         {
@@ -276,23 +268,18 @@ public static class SaveManager
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        if (scene.name != InitialWorldScene)
+            return;
+
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+        if (playerObject != null)
+            PlayerSpawnPoint.EnsurePlayerAtSpawn(playerObject.transform);
+
         if (pendingLoad == null)
             return;
 
         WorldSaveData data = pendingLoad;
         pendingLoad = null;
-
-        if (data.hasPlayerPosition)
-        {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null)
-            {
-                CharacterController controller = player.GetComponent<CharacterController>();
-                if (controller != null) controller.enabled = false;
-                player.transform.SetPositionAndRotation(data.playerPosition, data.playerRotation);
-                if (controller != null) controller.enabled = true;
-            }
-        }
 
         foreach (IGameSaveSection section in SaveSections)
         {

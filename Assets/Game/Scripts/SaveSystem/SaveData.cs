@@ -29,10 +29,7 @@ public sealed class SaveSection
 public sealed class WorldSaveData
 {
     public int saveVersion = 1;
-    public string sceneName = "IsometricPrototype";
-    public bool hasPlayerPosition;
-    public Vector3 playerPosition;
-    public Quaternion playerRotation = Quaternion.identity;
+    public string sceneName = "IsometricWorld";
     public float playTimeSeconds;
     public List<SaveSection> sections = new List<SaveSection>();
 

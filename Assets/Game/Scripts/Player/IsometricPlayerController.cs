@@ -23,7 +23,7 @@ public sealed class IsometricPlayerController : MonoBehaviour
     [SerializeField, Min(0.05f)] private float stoppingDistance = 0.12f;
 
     [Header("Pathfinding")]
-    [SerializeField, Min(0.5f)] private float gridCellSize = 2f;
+    [SerializeField, Min(0.5f)] private float gridCellSize = 0.5f;
     private const int MaxNavigationCells = 30000;
     [SerializeField, Min(0.05f)] private float obstacleCheckRadius = 0.55f;
     [SerializeField] private LayerMask obstacleLayers = ~0;
@@ -173,7 +173,6 @@ public sealed class IsometricPlayerController : MonoBehaviour
 
     private void Awake()
     {
-        gridCellSize = Mathf.Max(2f, gridCellSize);
         characterController = GetComponent<CharacterController>();
         SceneLoader.ApplyPendingLocationSpawn(gameObject);
 

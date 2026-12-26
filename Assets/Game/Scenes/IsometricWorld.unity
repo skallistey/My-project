@@ -207,7 +207,7 @@ MonoBehaviour:
   rotationSpeed: 720
   gravity: -20
   stoppingDistance: 0.12
-  gridCellSize: 0.5
+  gridCellSize: 2
   obstacleCheckRadius: 0.55
   obstacleLayers:
     serializedVersion: 2

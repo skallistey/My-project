@@ -37,6 +37,9 @@ public static class SceneLoader
         if (string.IsNullOrWhiteSpace(spawnId))
             throw new System.ArgumentException("Spawn ID cannot be empty.", nameof(spawnId));
 
+        if (driver != null)
+            return;
+
         pendingLocationSpawnId = spawnId;
         Load(sceneName);
     }

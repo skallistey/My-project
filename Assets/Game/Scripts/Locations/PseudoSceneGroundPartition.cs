@@ -110,6 +110,12 @@ public sealed class PseudoSceneGroundPartition : MonoBehaviour
         }
 
         CacheTiles();
+        if (logicalGround != null && tiles.Count == 0)
+        {
+            EnsureTileObjects(transform, logicalGround, GetComponent<MeshRenderer>(), regionSize, storageOrigin, storageSpacing);
+            CacheTiles();
+        }
+
         if (logicalGround == null || player == null || tiles.Count == 0)
         {
             Debug.LogError("PseudoSceneGroundPartition: missing logical ground, player, or partition tiles.", this);

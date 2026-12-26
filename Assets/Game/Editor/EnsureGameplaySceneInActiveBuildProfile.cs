@@ -13,7 +13,6 @@ internal static class EnsureGameplaySceneInActiveBuildProfile
         EditorApplication.delayCall += EnsureSceneIsIncluded;
     }
 
-    [MenuItem("My Project/Build Settings/Repair Gameplay Scene List")]
     private static void EnsureSceneIsIncluded()
     {
         if (EditorApplication.isCompiling || EditorApplication.isUpdating)

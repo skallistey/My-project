@@ -803503,7 +803503,7 @@ MonoBehaviour:
     linkedCell: {x: 0, y: 0}
     hasLinkedCell: 0
     passageId: 0
-  nextPassageId: 5
+  nextPassageId: 6
   gridToggleKey: 97
   runtimeGridColor: {r: 0.2, g: 0.85, b: 1, a: 0.8}
   runtimeGridHeightOffset: 0.035

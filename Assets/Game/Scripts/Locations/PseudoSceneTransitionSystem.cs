@@ -43,6 +43,7 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
     [SerializeField] private Collider worldGround;
     [SerializeField] private IsometricPlayerController playerController;
     [SerializeField] private IsometricCameraFollow cameraController;
+    [SerializeField] private WorldGrid worldGrid;
     [SerializeField, Min(1f)] private float regionSize = 50f;
 
     [Header("Fog boundaries")]
@@ -57,6 +58,9 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
     private Transform generatedRoot;
     private Material fogMaterial;
     private PseudoScenePassageTrigger activePassage;
+    private bool activeGridPassage;
+    private Vector3 activeGridDestination;
+    private Vector2Int suppressedPassageCell = new Vector2Int(int.MinValue, int.MinValue);
     private bool initialized;
 
     public Vector2Int RegionCount { get; private set; }
@@ -76,6 +80,8 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
             playerController = GetComponent<IsometricPlayerController>();
         if (cameraController == null)
             cameraController = FindAnyObjectByType<IsometricCameraFollow>();
+        if (worldGrid == null)
+            worldGrid = FindAnyObjectByType<WorldGrid>();
 
         if (worldGround == null)
         {
@@ -91,17 +97,42 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
 
     private void Update()
     {
-        if (!initialized || activePassage == null || PauseMenuController.IsPaused || Time.timeScale <= 0f)
+        if (!initialized || PauseMenuController.IsPaused || Time.timeScale <= 0f)
             return;
 
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard[Key.E].wasPressedThisFrame)
-            ConfirmPassage();
+        if (activePassage == null && !activeGridPassage)
+            CheckForLinkedCellPassage();
+
+        if (activePassage != null || activeGridPassage)
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard[Key.E].wasPressedThisFrame)
+                ConfirmPassage();
+        }
+    }
+
+    private void CheckForLinkedCellPassage()
+    {
+        if (worldGrid == null || playerController == null)
+            return;
+
+        Vector2Int currentCell = worldGrid.WorldToCell(playerController.transform.position);
+        if (currentCell == suppressedPassageCell)
+            return;
+
+        suppressedPassageCell = new Vector2Int(int.MinValue, int.MinValue);
+        if (!worldGrid.TryGetLinkedCell(currentCell, out Vector2Int destinationCell))
+            return;
+
+        activeGridDestination = worldGrid.CellCenter(destinationCell);
+        activeGridDestination.y = playerController.transform.position.y;
+        activeGridPassage = true;
+        playerController.CancelMovement();
     }
 
     private void OnGUI()
     {
-        if (!initialized || activePassage == null || PauseMenuController.IsPaused)
+        if (!initialized || (activePassage == null && !activeGridPassage) || PauseMenuController.IsPaused)
             return;
 
         const float width = 380f;
@@ -112,7 +143,7 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
         GUI.DrawTexture(panel, Texture2D.whiteTexture);
         GUI.color = Color.white;
         GUI.Label(new Rect(panel.x + 10f, panel.y + 6f, width - 20f, 22f),
-            $"ПЕРЕЙТИ: {activePassage.DisplayName}", new GUIStyle(GUI.skin.label)
+            $"ПЕРЕЙТИ: {(activePassage != null ? activePassage.DisplayName : "Связанная клетка")}", new GUIStyle(GUI.skin.label)
             {
                 alignment = TextAnchor.MiddleCenter,
                 fontSize = 15,
@@ -146,14 +177,25 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
 
     private void ConfirmPassage()
     {
-        PseudoScenePassageTrigger passage = activePassage;
-        activePassage = null;
-        if (passage == null || playerController == null)
+        if (playerController == null)
             return;
 
-        playerController.TeleportTo(passage.DestinationPosition, passage.DestinationRotation);
-        Physics.SyncTransforms();
+        if (activeGridPassage)
+        {
+            Vector2Int destinationCell = worldGrid != null ? worldGrid.WorldToCell(activeGridDestination) : default;
+            activeGridPassage = false;
+            suppressedPassageCell = destinationCell;
+            playerController.TeleportTo(activeGridDestination, playerController.transform.rotation);
+        }
+        else
+        {
+            PseudoScenePassageTrigger passage = activePassage;
+            activePassage = null;
+            if (passage == null) return;
+            playerController.TeleportTo(passage.DestinationPosition, passage.DestinationRotation);
+        }
 
+        Physics.SyncTransforms();
         if (cameraController != null)
             cameraController.RefreshAfterPassage();
     }

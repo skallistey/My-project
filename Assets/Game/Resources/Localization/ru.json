@@ -1,0 +1,265 @@
+{
+  "language": "ru",
+  "entries": [
+    {
+      "key": "GAME_TITLE",
+      "value": "Маленькая ферма"
+    },
+    {
+      "key": "MENU_NEW_GAME",
+      "value": "Начать новую игру"
+    },
+    {
+      "key": "MENU_LOAD",
+      "value": "Загрузить сохранение"
+    },
+    {
+      "key": "MENU_SETTINGS",
+      "value": "Настройки"
+    },
+    {
+      "key": "MENU_EXIT",
+      "value": "Выход"
+    },
+    {
+      "key": "MENU_BACK",
+      "value": "Назад"
+    },
+    {
+      "key": "SETTINGS_LANGUAGE",
+      "value": "Язык"
+    },
+    {
+      "key": "LANGUAGE_RU",
+      "value": "Русский"
+    },
+    {
+      "key": "LANGUAGE_UK",
+      "value": "Українська"
+    },
+    {
+      "key": "LANGUAGE_EN",
+      "value": "English"
+    },
+    {
+      "key": "CONFIRM_DELETE_SAVE",
+      "value": "Удалить выбранное сохранение? Это действие нельзя отменить."
+    },
+    {
+      "key": "CONFIRM_NEW_GAME",
+      "value": "Создать новую игру? Существующие сохранения останутся без изменений."
+    },
+    {
+      "key": "COMMON_CONFIRM",
+      "value": "Создать"
+    },
+    {
+      "key": "SAVE_LOAD",
+      "value": "Загрузить"
+    },
+    {
+      "key": "SAVE_SLOT_NAME",
+      "value": "Сохранение {0}"
+    },
+    {
+      "key": "SAVE_DAY",
+      "value": "День {0}"
+    },
+    {
+      "key": "SAVE_PLAY_TIME",
+      "value": "Время игры: {0}"
+    },
+    {
+      "key": "SAVE_DELETE",
+      "value": "Удалить"
+    },
+    {
+      "key": "SETTINGS_GENERAL",
+      "value": "Общие настройки"
+    },
+    {
+      "key": "SETTINGS_VIDEO",
+      "value": "Видео"
+    },
+    {
+      "key": "SETTINGS_AUDIO",
+      "value": "Аудио"
+    },
+    {
+      "key": "SETTINGS_VIDEO_DESCRIPTION",
+      "value": "Настройки изображения и качества графики будут добавлены здесь."
+    },
+    {
+      "key": "SETTINGS_AUDIO_DESCRIPTION",
+      "value": "Настройки громкости музыки и звуков будут добавлены здесь."
+    },
+    {
+      "key": "VIDEO_RESOLUTION",
+      "value": "Разрешение экрана"
+    },
+    {
+      "key": "VIDEO_DISPLAY_MODE",
+      "value": "Режим отображения"
+    },
+    {
+      "key": "VIDEO_FULLSCREEN",
+      "value": "Полный экран"
+    },
+    {
+      "key": "VIDEO_WINDOWED",
+      "value": "Оконный"
+    },
+    {
+      "key": "VIDEO_BORDERLESS",
+      "value": "Безрамочный"
+    },
+    {
+      "key": "VIDEO_BRIGHTNESS",
+      "value": "Яркость"
+    },
+    {
+      "key": "VIDEO_VSYNC",
+      "value": "Вертикальная синхронизация"
+    },
+    {
+      "key": "VIDEO_QUALITY",
+      "value": "Качество графики"
+    },
+    {
+      "key": "AUDIO_MUSIC",
+      "value": "Громкость музыки"
+    },
+    {
+      "key": "AUDIO_MUSIC_ENABLED",
+      "value": "Музыка"
+    },
+    {
+      "key": "AUDIO_EFFECTS",
+      "value": "Громкость эффектов"
+    },
+    {
+      "key": "AUDIO_EFFECTS_ENABLED",
+      "value": "Звуковые эффекты"
+    },
+    {
+      "key": "AUDIO_MASTER",
+      "value": "Общая громкость"
+    },
+    {
+      "key": "COMMON_ON",
+      "value": "Включено"
+    },
+    {
+      "key": "COMMON_OFF",
+      "value": "Выключено"
+    },
+    {
+      "key": "VIDEO_APPLY",
+      "value": "Применить"
+    },
+    {
+      "key": "VIDEO_CONFIRM",
+      "value": "Подтвердить"
+    },
+    {
+      "key": "VIDEO_SETTINGS_SAVED",
+      "value": "Настройки видео сохранены."
+    },
+    {
+      "key": "VIDEO_UNSAVED_MESSAGE",
+      "value": "Изменения настроек видео не сохранены. Если выйти, они будут отменены. Выйти без сохранения?"
+    },
+    {
+      "key": "VIDEO_DISCARD",
+      "value": "Отменить изменения и выйти"
+    },
+    {
+      "key": "VIDEO_KEEP_EDITING",
+      "value": "Продолжить настройку"
+    },
+    {
+      "key": "VIDEO_PREVIEW_APPLIED",
+      "value": "Настройки применены. Нажмите «Подтвердить», чтобы сохранить."
+    },
+    {
+      "key": "PAUSE_TITLE",
+      "value": "Пауза"
+    },
+    {
+      "key": "PAUSE_CONTINUE",
+      "value": "Продолжить"
+    },
+    {
+      "key": "PAUSE_SAVE",
+      "value": "Сохранить"
+    },
+    {
+      "key": "PAUSE_EXIT",
+      "value": "Выход в главное меню"
+    },
+    {
+      "key": "PAUSE_SAVE_TITLE",
+      "value": "Новое сохранение"
+    },
+    {
+      "key": "PAUSE_SAVE_HINT",
+      "value": "Название сохранения (до 24 символов)"
+    },
+    {
+      "key": "PAUSE_SAVE_CONFIRM",
+      "value": "Сохранить"
+    },
+    {
+      "key": "PAUSE_SAVE_CANCEL",
+      "value": "Назад"
+    },
+    {
+      "key": "PAUSE_SAVE_EMPTY",
+      "value": "Введите название сохранения."
+    },
+    {
+      "key": "PAUSE_SAVE_SUCCESS",
+      "value": "Игра сохранена."
+    },
+    {
+      "key": "PAUSE_SAVE_FAILED",
+      "value": "Не удалось создать сохранение."
+    },
+    {
+      "key": "AUTOSAVE_INTERVAL",
+      "value": "Интервал автосохранения (минуты)"
+    },
+    {
+      "key": "AUTOSAVE_COUNT",
+      "value": "Количество автосохранений"
+    },
+    {
+      "key": "AUTOSAVE_SLOT_NAME",
+      "value": "Автосохранение {0}"
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_MESSAGE",
+      "value": "Вы давно не сохранялись. Если выйти сейчас, игровой прогресс после последнего сохранения будет потерян."
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_SAVE",
+      "value": "Сохранить"
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_FORCE",
+      "value": "Всё равно выйти"
+    }
+,    {
+      "key": "LOADING_TITLE",
+      "value": "Загрузка мира"
+    },
+    {
+      "key": "LOADING_PREPARING",
+      "value": "Подготавливаем игровой мир и навигацию…"
+    },
+    {
+      "key": "LOADING_READY",
+      "value": "Мир готов!"
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "language": "en",
+  "entries": [
+    {
+      "key": "GAME_TITLE",
+      "value": "Little Farm"
+    },
+    {
+      "key": "MENU_NEW_GAME",
+      "value": "New Game"
+    },
+    {
+      "key": "MENU_LOAD",
+      "value": "Load Game"
+    },
+    {
+      "key": "MENU_SETTINGS",
+      "value": "Settings"
+    },
+    {
+      "key": "MENU_EXIT",
+      "value": "Exit"
+    },
+    {
+      "key": "MENU_BACK",
+      "value": "Back"
+    },
+    {
+      "key": "SETTINGS_LANGUAGE",
+      "value": "Language"
+    },
+    {
+      "key": "LANGUAGE_RU",
+      "value": "Русский"
+    },
+    {
+      "key": "LANGUAGE_UK",
+      "value": "Українська"
+    },
+    {
+      "key": "LANGUAGE_EN",
+      "value": "English"
+    },
+    {
+      "key": "CONFIRM_DELETE_SAVE",
+      "value": "Delete this save? This action cannot be undone."
+    },
+    {
+      "key": "CONFIRM_NEW_GAME",
+      "value": "Start a new game? Existing saves will remain untouched."
+    },
+    {
+      "key": "COMMON_CONFIRM",
+      "value": "Create"
+    },
+    {
+      "key": "SAVE_LOAD",
+      "value": "Load"
+    },
+    {
+      "key": "SAVE_SLOT_NAME",
+      "value": "Save {0}"
+    },
+    {
+      "key": "SAVE_DAY",
+      "value": "Day {0}"
+    },
+    {
+      "key": "SAVE_PLAY_TIME",
+      "value": "Play time: {0}"
+    },
+    {
+      "key": "SAVE_DELETE",
+      "value": "Delete"
+    },
+    {
+      "key": "SETTINGS_GENERAL",
+      "value": "General"
+    },
+    {
+      "key": "SETTINGS_VIDEO",
+      "value": "Video"
+    },
+    {
+      "key": "SETTINGS_AUDIO",
+      "value": "Audio"
+    },
+    {
+      "key": "SETTINGS_VIDEO_DESCRIPTION",
+      "value": "Display and graphics quality settings will be added here."
+    },
+    {
+      "key": "SETTINGS_AUDIO_DESCRIPTION",
+      "value": "Music and sound volume settings will be added here."
+    },
+    {
+      "key": "VIDEO_RESOLUTION",
+      "value": "Screen resolution"
+    },
+    {
+      "key": "VIDEO_DISPLAY_MODE",
+      "value": "Display mode"
+    },
+    {
+      "key": "VIDEO_FULLSCREEN",
+      "value": "Fullscreen"
+    },
+    {
+      "key": "VIDEO_WINDOWED",
+      "value": "Windowed"
+    },
+    {
+      "key": "VIDEO_BORDERLESS",
+      "value": "Borderless"
+    },
+    {
+      "key": "VIDEO_BRIGHTNESS",
+      "value": "Brightness"
+    },
+    {
+      "key": "VIDEO_VSYNC",
+      "value": "Vertical sync"
+    },
+    {
+      "key": "VIDEO_QUALITY",
+      "value": "Graphics quality"
+    },
+    {
+      "key": "AUDIO_MUSIC",
+      "value": "Music volume"
+    },
+    {
+      "key": "AUDIO_MUSIC_ENABLED",
+      "value": "Music"
+    },
+    {
+      "key": "AUDIO_EFFECTS",
+      "value": "Effects volume"
+    },
+    {
+      "key": "AUDIO_EFFECTS_ENABLED",
+      "value": "Sound effects"
+    },
+    {
+      "key": "AUDIO_MASTER",
+      "value": "Master volume"
+    },
+    {
+      "key": "COMMON_ON",
+      "value": "On"
+    },
+    {
+      "key": "COMMON_OFF",
+      "value": "Off"
+    },
+    {
+      "key": "VIDEO_APPLY",
+      "value": "Apply"
+    },
+    {
+      "key": "VIDEO_CONFIRM",
+      "value": "Confirm"
+    },
+    {
+      "key": "VIDEO_SETTINGS_SAVED",
+      "value": "Video settings saved."
+    },
+    {
+      "key": "VIDEO_UNSAVED_MESSAGE",
+      "value": "Video settings have unsaved changes. Leaving now will discard them. Leave without saving?"
+    },
+    {
+      "key": "VIDEO_DISCARD",
+      "value": "Discard changes and leave"
+    },
+    {
+      "key": "VIDEO_KEEP_EDITING",
+      "value": "Continue editing"
+    },
+    {
+      "key": "VIDEO_PREVIEW_APPLIED",
+      "value": "Settings applied. Press Confirm to save."
+    },
+    {
+      "key": "PAUSE_TITLE",
+      "value": "Paused"
+    },
+    {
+      "key": "PAUSE_CONTINUE",
+      "value": "Continue"
+    },
+    {
+      "key": "PAUSE_SAVE",
+      "value": "Save"
+    },
+    {
+      "key": "PAUSE_EXIT",
+      "value": "Exit to Main Menu"
+    },
+    {
+      "key": "PAUSE_SAVE_TITLE",
+      "value": "New Save"
+    },
+    {
+      "key": "PAUSE_SAVE_HINT",
+      "value": "Save name (up to 24 characters)"
+    },
+    {
+      "key": "PAUSE_SAVE_CONFIRM",
+      "value": "Save"
+    },
+    {
+      "key": "PAUSE_SAVE_CANCEL",
+      "value": "Back"
+    },
+    {
+      "key": "PAUSE_SAVE_EMPTY",
+      "value": "Enter a save name."
+    },
+    {
+      "key": "PAUSE_SAVE_SUCCESS",
+      "value": "Game saved."
+    },
+    {
+      "key": "PAUSE_SAVE_FAILED",
+      "value": "Could not create the save."
+    },
+    {
+      "key": "AUTOSAVE_INTERVAL",
+      "value": "Autosave interval (minutes)"
+    },
+    {
+      "key": "AUTOSAVE_COUNT",
+      "value": "Number of autosaves"
+    },
+    {
+      "key": "AUTOSAVE_SLOT_NAME",
+      "value": "Autosave {0}"
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_MESSAGE",
+      "value": "You have not saved for a while. If you leave now, progress since the last save will be lost."
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_SAVE",
+      "value": "Save"
+    },
+    {
+      "key": "PAUSE_UNSAVED_EXIT_FORCE",
+      "value": "Exit anyway"
+    }
+,    {
+      "key": "LOADING_TITLE",
+      "value": "Loading World"
+    },
+    {
+      "key": "LOADING_PREPARING",
+      "value": "Preparing the world and navigation…"
+    },
+    {
+      "key": "LOADING_READY",
+      "value": "World ready!"
+    }
+  ]
+}

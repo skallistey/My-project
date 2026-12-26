@@ -75,7 +75,7 @@ public sealed class PseudoSceneTransitionSystem : MonoBehaviour
         if (playerController == null)
             playerController = GetComponent<IsometricPlayerController>();
         if (cameraController == null)
-            cameraController = FindObjectOfType<IsometricCameraFollow>();
+            cameraController = FindAnyObjectByType<IsometricCameraFollow>();
 
         if (worldGround == null)
         {

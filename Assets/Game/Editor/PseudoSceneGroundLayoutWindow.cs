@@ -31,6 +31,37 @@ public sealed class PseudoSceneGroundLayoutWindow : EditorWindow
     private void FindPartition()
     {
         if (partition == null) partition = FindAnyObjectByType<PseudoSceneGroundPartition>();
+        if (partition != null) partition.RefreshTileCache();
+        Repaint();
+    }
+
+    private void BuildPartitionInOpenScene()
+    {
+        GameObject ground = GameObject.Find("World Ground");
+        if (ground == null)
+        {
+            EditorUtility.DisplayDialog("Разбивка псевдосцен", "В сцене не найден объект World Ground.", "OK");
+            return;
+        }
+
+        Collider collider = ground.GetComponent<Collider>();
+        MeshRenderer sourceRenderer = ground.GetComponent<MeshRenderer>();
+        if (collider == null || sourceRenderer == null)
+        {
+            EditorUtility.DisplayDialog("Разбивка псевдосцен", "World Ground должен содержать Collider и MeshRenderer.", "OK");
+            return;
+        }
+
+        Undo.RegisterFullObjectHierarchyUndo(ground, "Разбить World Ground на фрагменты");
+        PseudoSceneGroundPartition.EnsureTileObjects(ground.transform, collider, sourceRenderer, 50f, 10000f, 60f);
+        sourceRenderer.enabled = false;
+        partition = ground.GetComponent<PseudoSceneGroundPartition>();
+        if (partition == null) partition = Undo.AddComponent<PseudoSceneGroundPartition>(ground);
+        partition.RebuildStorageLayout();
+        EditorUtility.SetDirty(ground);
+        EditorUtility.SetDirty(partition);
+        EditorSceneManager.MarkSceneDirty(ground.scene);
+        Selection.activeGameObject = ground;
         Repaint();
     }
 
@@ -42,7 +73,9 @@ public sealed class PseudoSceneGroundLayoutWindow : EditorWindow
 
         if (partition == null)
         {
-            EditorGUILayout.HelpBox("В открытой сцене не найден World Ground с PseudoSceneGroundPartition.", MessageType.Warning);
+            EditorGUILayout.HelpBox("Сцена ещё не разбита на фрагменты. Создай 40 отдельных участков World Ground; они сохранят общие логические координаты.", MessageType.Info);
+            if (GUILayout.Button("Разбить World Ground на физические фрагменты"))
+                BuildPartitionInOpenScene();
             if (GUILayout.Button("Найти компонент")) FindPartition();
             return;
         }

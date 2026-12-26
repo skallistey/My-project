@@ -57,10 +57,11 @@ namespace MyProject.Characters
             if (!ready) return;
 
             MotionState motion = state;
-            if (useAutomaticMovementDetection)
+            if (useAutomaticMovementDetection && !manualMotionOverride)
                 motion = detectedSpeed > 0.08f ? MotionState.Walk : MotionState.Idle;
 
-            float targetBlend = motion == MotionState.Idle ? 0f : 1f;
+            // Work is an upper-body action; keep the legs planted.
+            float targetBlend = motion == MotionState.Walk || motion == MotionState.Run ? 1f : 0f;
             movementBlend = Mathf.MoveTowards(movementBlend, targetBlend,
                 movementBlendSpeed * Time.deltaTime);
 

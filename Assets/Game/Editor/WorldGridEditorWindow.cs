@@ -135,7 +135,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
 
         DrawPalette();
         EditorGUILayout.BeginHorizontal();
-        EditorGUILayout.LabelField("ЛКМ — рисовать. При выборе фиолетового цвета сразу откроется окно связи клеток. Ctrl+Z — отмена.",EditorStyles.miniLabel);
+        EditorGUILayout.LabelField("ЛКМ — рисовать; ПКМ — очистить клетку. Фиолетовый цвет открывает окно связи. Ctrl+Z — отмена.",EditorStyles.miniLabel);
         if(GUILayout.Button("Вся карта",GUILayout.Width(85f))) viewMode=ViewMode.WorldMap;
         EditorGUILayout.EndHorizontal();
 
@@ -155,7 +155,8 @@ public sealed class WorldGridEditorWindow : EditorWindow
         EditorGUI.DrawRect(canvas,new Color(.12f,.13f,.15f));
         Event e=Event.current;
         bool paint=(e.type==EventType.MouseDown||e.type==EventType.MouseDrag)&&e.button==0&&!e.alt;
-        if(paint&&canvas.Contains(e.mousePosition))
+        bool erase=e.type==EventType.MouseDown&&e.button==1&&!e.alt;
+        if((paint||erase)&&canvas.Contains(e.mousePosition))
         {
             int lx=Mathf.FloorToInt((e.mousePosition.x-canvas.x)/cellPixels);
             int lrow=Mathf.FloorToInt((e.mousePosition.y-canvas.y)/cellPixels);
@@ -163,7 +164,14 @@ public sealed class WorldGridEditorWindow : EditorWindow
             if(lx>=0&&lx<columns&&lz>=0&&lz<rows)
             {
                 Vector2Int cell=new Vector2Int(sx+lx,sz+lz);
-                if(cell.x!=lastPaintedX||cell.y!=lastPaintedZ)
+                if(erase)
+                {
+                    Undo.RecordObject(targetGrid,"Очистить клетку сетки");
+                    targetGrid.ClearCell(cell);
+                    EditorUtility.SetDirty(targetGrid);
+                    lastPaintedX=lastPaintedZ=int.MinValue;
+                }
+                else if(cell.x!=lastPaintedX||cell.y!=lastPaintedZ)
                 {
                     if(selectedType==WorldGrid.CellType.Passage && e.type==EventType.MouseDown)
                     {
@@ -176,7 +184,7 @@ public sealed class WorldGridEditorWindow : EditorWindow
                 e.Use();
             }
         }
-        if(e.type==EventType.MouseUp&&e.button==0) lastPaintedX=lastPaintedZ=int.MinValue;
+        if(e.type==EventType.MouseUp&&(e.button==0||e.button==1)) lastPaintedX=lastPaintedZ=int.MinValue;
 
         for(int x=0;x<columns;x++) for(int row=0;row<rows;row++)
         {

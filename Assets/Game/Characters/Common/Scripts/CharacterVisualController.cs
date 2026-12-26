@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
-using UnityEngine.Rendering;\nusing UnityEngine.U2D;\nusing UnityEngine.U2D.Animation;
+using UnityEngine.Rendering;
+using UnityEngine.U2D;
+using UnityEngine.U2D.Animation;
 
 namespace MyProject.Characters
 {
@@ -343,7 +345,7 @@ namespace MyProject.Characters
                 case CharacterAppearanceSlot.Hat:
                 case CharacterAppearanceSlot.Glasses: return 60;
                 case CharacterAppearanceSlot.Accessory: return 70;
-                case CharacterAppearanceSlot.Tool: return 80;\n                case CharacterAppearanceSlot.Tool: return 80;
+                case CharacterAppearanceSlot.Tool: return 80;
                 case CharacterAppearanceSlot.Shoes: return 15;
                 default: return 25;
             }
